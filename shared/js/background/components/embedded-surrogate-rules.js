@@ -7,15 +7,25 @@
  * surrogate scripts bundled with the extension. The rules are generated with
  * ddg2dnr from the surrogate subset of the native app's tracker data set (TDS),
  * so that both use the same TDS version.
+ *
+ * Tracker Allowlist entries from the privacy configuration for those trackers
+ * become allow rules, which take priority over the redirects, so that
+ * allowlisted surrogate scripts load as normal (as the native content blocker
+ * doesn't block them either).
  */
 import browser from 'webextension-polyfill';
 import { generateTdsRuleset } from '@duckduckgo/ddg2dnr/lib/tds';
-import { generateDNRRule } from '@duckduckgo/ddg2dnr/lib/utils';
+import { generateTrackerAllowlistRules } from '@duckduckgo/ddg2dnr/lib/trackerAllowlist';
+import { generateDNRRule, getTrackerEntryDomain } from '@duckduckgo/ddg2dnr/lib/utils';
 
 /** Name of the getResourceIfNew resource with the surrogate subset of the native TDS. */
 const RESOURCE_NAME = 'surrogateTds';
-/** Records the TDS version the current rules were generated from. */
+/** Records the TDS and config versions the current rules were generated from. */
 const ETAG_RULE_ID = 1;
+const ETAG_SEPARATOR = '::';
+const UNKNOWN_VERSION = 'unknown';
+/** Config version used when no privacy configuration is available. */
+const NO_CONFIG_VERSION = 'none';
 const FIRST_RULE_ID = ETAG_RULE_ID + 1;
 const ETAG_REQUEST_DOMAIN = 'etag.invalid';
 const SURROGATE_PATH_PREFIX = '/web_accessible_resources/';
@@ -24,17 +34,50 @@ const REFRESH_ALARM_NAME = 'refreshSurrogateRules';
 const REFRESH_PERIOD_MINUTES = 30;
 
 /**
- * @param {string} version
+ * @typedef {{ tds: string, config: string }} InstalledVersions
+ */
+
+/**
+ * @param {InstalledVersions} versions
  * @returns {chrome.declarativeNetRequest.Rule}
  */
-function generateEtagRule(version) {
+function generateEtagRule({ tds, config }) {
     return generateDNRRule({
         id: ETAG_RULE_ID,
         priority: 1,
         actionType: 'allow',
-        urlFilter: version,
+        urlFilter: `${tds}${ETAG_SEPARATOR}${config}`,
         requestDomains: [ETAG_REQUEST_DOMAIN],
     });
+}
+
+/**
+ * Tracker Allowlist rules for the trackers in the given (surrogate-only) TDS.
+ * Entries for other trackers can't affect a surrogate redirect, so are left out.
+ *
+ * The native content blocker applies the allowlist entries regardless of the
+ * feature's state, so the state is not checked here either.
+ * @param {object | null} config
+ *   The privacy configuration.
+ * @param {object} tds
+ *   The surrogate subset of the TDS.
+ * @returns {Omit<chrome.declarativeNetRequest.Rule, 'id'>[]}
+ */
+export function generateSurrogateAllowlistRules(config, tds) {
+    const allowlistedTrackers = config?.features?.trackerAllowlist?.settings?.allowlistedTrackers;
+    if (!allowlistedTrackers) {
+        return [];
+    }
+
+    const surrogateAllowlistedTrackers = Object.fromEntries(
+        Object.entries(allowlistedTrackers).filter(([domain]) => getTrackerEntryDomain(tds.trackers, domain)),
+    );
+    const allowlistConfig = {
+        features: {
+            trackerAllowlist: { state: 'enabled', settings: { allowlistedTrackers: surrogateAllowlistedTrackers } },
+        },
+    };
+    return Array.from(generateTrackerAllowlistRules(allowlistConfig), ({ rule }) => rule);
 }
 
 /**
@@ -72,11 +115,13 @@ export default class EmbeddedSurrogateRules {
     /**
      * @param {{
      *  nativeMessaging: import('./native-messaging').NativeMessagingInterface;
+     *  getConfig?: () => Promise<object>;
      *  log?: (message: string) => void;
      * }} options
      */
-    constructor({ nativeMessaging, log = () => {} }) {
+    constructor({ nativeMessaging, getConfig = async () => null, log = () => {} }) {
         this.nativeMessaging = nativeMessaging;
+        this.getConfig = getConfig;
         this.log = log;
         /** @type {Promise<Set<string>> | null} */
         this._supportedSurrogates = null;
@@ -93,18 +138,19 @@ export default class EmbeddedSurrogateRules {
     }
 
     /**
-     * The TDS version the current dynamic rules were generated from, if any.
-     * @returns {Promise<string>}
+     * The TDS and config versions the current dynamic rules were generated from.
+     * @returns {Promise<InstalledVersions>}
      */
-    async getInstalledVersion() {
+    async getInstalledVersions() {
         const rules = await chrome.declarativeNetRequest.getDynamicRules();
-        const etagRule = rules.find((rule) => rule.id === ETAG_RULE_ID);
-        return etagRule?.condition.urlFilter || 'unknown';
+        const etag = rules.find((rule) => rule.id === ETAG_RULE_ID)?.condition.urlFilter;
+        const [tds, config] = etag?.split(ETAG_SEPARATOR) || [];
+        return { tds: tds || UNKNOWN_VERSION, config: config || UNKNOWN_VERSION };
     }
 
     /**
-     * Fetches the surrogate tracker data from the native app if it changed, and
-     * replaces the dynamic rules with ones generated from it.
+     * Fetches the surrogate tracker data and the privacy configuration, and if
+     * either changed, replaces the dynamic rules with ones generated from them.
      * @returns {Promise<void>}
      */
     refresh() {
@@ -113,8 +159,23 @@ export default class EmbeddedSurrogateRules {
     }
 
     async _refresh() {
-        const installedVersion = await this.getInstalledVersion();
-        const result = await this.nativeMessaging.request('getResourceIfNew', { name: RESOURCE_NAME, version: installedVersion });
+        const installed = await this.getInstalledVersions();
+
+        let config = null;
+        try {
+            config = await this.getConfig();
+        } catch (e) {
+            // Better to keep redirecting surrogates without the allowlist, than not at all.
+            this.log(`surrogate rules: no privacy config, tracker allowlist not applied: ${e}`);
+        }
+        const configVersion = config ? `${config.version}` : NO_CONFIG_VERSION;
+        const configChanged = configVersion !== installed.config;
+
+        // The TDS isn't kept by the extension, so it is requested again if only the config changed.
+        const result = await this.nativeMessaging.request('getResourceIfNew', {
+            name: RESOURCE_NAME,
+            version: configChanged ? UNKNOWN_VERSION : installed.tds,
+        });
         if (!result?.updated) {
             return;
         }
@@ -133,11 +194,20 @@ export default class EmbeddedSurrogateRules {
             { surrogatesOnly: true },
         );
 
+        const allowlistRules = generateSurrogateAllowlistRules(config, result.data).map((rule, i) => ({
+            ...rule,
+            id: FIRST_RULE_ID + ruleset.length + i,
+        }));
+
+        const versions = { tds: result.version, config: configVersion };
         const existingRules = await chrome.declarativeNetRequest.getDynamicRules();
         await chrome.declarativeNetRequest.updateDynamicRules({
             removeRuleIds: existingRules.map((rule) => rule.id),
-            addRules: [generateEtagRule(result.version), ...ruleset],
+            addRules: [generateEtagRule(versions), ...ruleset, ...allowlistRules],
         });
-        this.log(`surrogate rules: installed ${ruleset.length} rules for TDS ${result.version} (was ${installedVersion})`);
+        this.log(
+            `surrogate rules: installed ${ruleset.length} surrogate and ${allowlistRules.length} allowlist rules ` +
+                `for TDS ${versions.tds}, config ${versions.config} (was ${installed.tds}, ${installed.config})`,
+        );
     }
 }

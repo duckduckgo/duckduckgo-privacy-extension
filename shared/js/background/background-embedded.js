@@ -73,6 +73,7 @@ const cpm = new CookiePromptManagement({
 
 const surrogateRules = new EmbeddedSurrogateRules({
     nativeMessaging,
+    getConfig: () => cpmMessaging.refreshRemoteConfig(),
     log: (message) => cpmMessaging.logMessage(message),
 });
 
