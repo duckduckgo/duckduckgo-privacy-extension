@@ -24,6 +24,7 @@ import browser from 'webextension-polyfill';
 import CookiePromptManagement from './components/cookie-prompt-management';
 import { CPMEmbeddedMessaging } from './components/cpm-embedded-messaging';
 import { createSiteRankLookup } from './components/cpm-site-rank';
+import EmbeddedSurrogateRules from './components/embedded-surrogate-rules';
 import MessageRouter from './components/message-router';
 import initReloader from './devbuild-reloader';
 import topSites from '../../data/bundled/site-buckets.json';
@@ -70,18 +71,25 @@ const cpm = new CookiePromptManagement({
     siteRankLookup: createSiteRankLookup(topSites),
 });
 
+const surrogateRules = new EmbeddedSurrogateRules({
+    nativeMessaging,
+    log: (message) => cpmMessaging.logMessage(message),
+});
+
 /**
  * Components exposed for debugging and native app integration
  * @type {{
  *  messaging: MessageRouter;
  *  cpm: CookiePromptManagement;
  *  userAllowlist: UserAllowlistSync;
+ *  surrogateRules: EmbeddedSurrogateRules;
  * }}
  */
 const components = {
     messaging,
     cpm,
     userAllowlist,
+    surrogateRules,
 };
 
 Promise.all([
