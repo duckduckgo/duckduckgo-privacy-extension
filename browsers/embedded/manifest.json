@@ -35,10 +35,32 @@
         "storage",
         "tabs",
         "webNavigation",
-        "nativeMessaging"
+        "nativeMessaging",
+        "declarativeNetRequest",
+        "declarativeNetRequestFeedback",
+        "declarativeNetRequestWithHostAccess"
     ],
     "host_permissions": [
         "*://*/*"
+    ],
+    "declarative_net_request": {
+        "rule_resources": [
+            {
+                "id": "surrogates",
+                "enabled": true,
+                "path": "surrogate-rules.json"
+            }
+        ]
+    },
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "/web_accessible_resources/*"
+            ],
+            "matches": [
+                "<all_urls>"
+            ]
+        }
     ],
     "browser_specific_settings": {
         "duckduckgo": {
