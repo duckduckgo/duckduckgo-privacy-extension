@@ -133,6 +133,7 @@ export const BROWSERS = Object.keys(BROWSER_PROFILES);
  *   dev: boolean,
  *   reloader: boolean,
  *   cpmSkipBlankFrames: boolean,
+ *   debug?: boolean,
  *   cssPlatform: 'chrome-mv3'|'firefox',
  *   out: ReturnType<typeof outputPaths>,
  * }} BuildConfig

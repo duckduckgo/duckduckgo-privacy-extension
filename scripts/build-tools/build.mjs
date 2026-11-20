@@ -1,7 +1,7 @@
 /**
  * Builds the extension.
  *
- *   node scripts/build-tools/build.mjs --browser <chrome|firefox|embedded|chromium-embedded> --type <dev|release> [--clean] [--watch] [--no-reloader]
+ *   node scripts/build-tools/build.mjs --browser <chrome|firefox|embedded|chromium-embedded> --type <dev|release> [--clean] [--watch] [--no-reloader] [--debug]
  *
  * Output goes to build/<browser>/<type>. It runs on Linux, macOS and Windows
  * with no tools beyond Node and the npm dependencies.
@@ -32,7 +32,7 @@ import { generateSmarterEncryptionRules } from './lib/smarterEncryption.mjs';
 import { compileStyles } from './lib/styles.mjs';
 import { writeSurrogatesList } from './lib/surrogates.mjs';
 
-const USAGE = `Usage: node scripts/build-tools/build.mjs ${TARGET_USAGE} [--clean] [--watch] [--no-reloader]`;
+const USAGE = `Usage: node scripts/build-tools/build.mjs ${TARGET_USAGE} [--clean] [--watch] [--no-reloader] [--debug]`;
 
 /** @typedef {import('./lib/config.mjs').BuildConfig} BuildConfig */
 
@@ -189,6 +189,7 @@ async function main() {
             clean: { type: 'boolean' },
             watch: { type: 'boolean' },
             reloader: { type: 'boolean', default: true },
+            debug: { type: 'boolean', default: false },
             help: { type: 'boolean', short: 'h' },
         },
         allowNegative: true,
@@ -197,7 +198,7 @@ async function main() {
         console.log(USAGE);
         process.exit(0);
     }
-    const config = resolveTarget(values, USAGE);
+    const config = { ...resolveTarget(values, USAGE), debug: values.debug };
 
     process.chdir(ROOT_DIR);
     if (!fs.existsSync('node_modules/esbuild')) {
