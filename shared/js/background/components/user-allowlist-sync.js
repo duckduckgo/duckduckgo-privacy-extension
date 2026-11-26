@@ -47,6 +47,8 @@ export class UserAllowlistSync {
         this._settings = settingsApi;
         /** Counts received change events, so a pull that started before one can't overwrite it. */
         this._eventCount = 0;
+        /** @type {Set<(domains: string[]) => void>} */
+        this._listeners = new Set();
         /** Settings can't be written until they have loaded, so updates wait for this, in the order they arrive. */
         this._settingsReady = Promise.resolve(settingsApi.ready());
 
@@ -102,6 +104,17 @@ export class UserAllowlistSync {
         }
         this._settings.updateSetting(ALLOWLIST_SETTING, allowlist);
         this._settings.updateSetting(ALLOWLIST_VERSION_SETTING, result.version);
+        for (const listener of this._listeners) {
+            listener(this.domains);
+        }
+    }
+
+    /**
+     * Calls `listener` with the new list each time the allowlist changes.
+     * @param {(domains: string[]) => void} listener
+     */
+    onChange(listener) {
+        this._listeners.add(listener);
     }
 
     /** @returns {string[]} */

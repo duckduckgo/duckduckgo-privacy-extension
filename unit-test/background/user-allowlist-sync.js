@@ -101,6 +101,21 @@ describe('UserAllowlistSync', () => {
         expect(sync.version).toBe('v2');
     });
 
+    it('tells listeners about a new list, but not about an unchanged one', async () => {
+        const sync = createSync();
+        const listener = jasmine.createSpy('listener');
+        sync.onChange(listener);
+        settingsApi.load();
+        await sync.ready;
+
+        nativeMessaging.emit(ALLOWLIST_CHANGED_SUBSCRIPTION, { version: 'v2', domains: ['a.com'] });
+        await settingsApi.ready();
+        nativeMessaging.emit(ALLOWLIST_CHANGED_SUBSCRIPTION, { version: 'v2', domains: ['a.com'] });
+        await settingsApi.ready();
+
+        expect(listener.calls.allArgs()).toEqual([[['a.com']]]);
+    });
+
     it('applies a change event that arrives before settings load', async () => {
         const sync = createSync();
         nativeMessaging.emit(ALLOWLIST_CHANGED_SUBSCRIPTION, { version: 'v2', domains: ['early.com'] });
