@@ -35,6 +35,7 @@ const REFRESH_PERIOD_MINUTES = 30;
 
 /**
  * @typedef {{ tds: string, config: string }} InstalledVersions
+ * @typedef {import('@duckduckgo/ddg2dnr/lib/utils').PrivacyConfiguration} PrivacyConfiguration
  */
 
 /**
@@ -57,14 +58,15 @@ function generateEtagRule({ tds, config }) {
  *
  * The native content blocker applies the allowlist entries regardless of the
  * feature's state, so the state is not checked here either.
- * @param {object | null} config
+ * @param {PrivacyConfiguration | null} config
  *   The privacy configuration.
- * @param {object} tds
+ * @param {{ trackers: Record<string, object> }} tds
  *   The surrogate subset of the TDS.
  * @returns {Omit<chrome.declarativeNetRequest.Rule, 'id'>[]}
  */
 export function generateSurrogateAllowlistRules(config, tds) {
-    const allowlistedTrackers = config?.features?.trackerAllowlist?.settings?.allowlistedTrackers;
+    const trackerAllowlist = config?.features?.trackerAllowlist;
+    const allowlistedTrackers = trackerAllowlist?.settings?.allowlistedTrackers;
     if (!allowlistedTrackers) {
         return [];
     }
@@ -72,11 +74,17 @@ export function generateSurrogateAllowlistRules(config, tds) {
     const surrogateAllowlistedTrackers = Object.fromEntries(
         Object.entries(allowlistedTrackers).filter(([domain]) => getTrackerEntryDomain(tds.trackers, domain)),
     );
-    const allowlistConfig = {
+    // Cast: the config schema's `features` type doesn't accept a spread of itself.
+    const allowlistConfig = /** @type {PrivacyConfiguration} */ ({
+        ...config,
         features: {
-            trackerAllowlist: { state: 'enabled', settings: { allowlistedTrackers: surrogateAllowlistedTrackers } },
+            trackerAllowlist: {
+                ...trackerAllowlist,
+                state: 'enabled',
+                settings: { ...trackerAllowlist.settings, allowlistedTrackers: surrogateAllowlistedTrackers },
+            },
         },
-    };
+    });
     return Array.from(generateTrackerAllowlistRules(allowlistConfig), ({ rule }) => rule);
 }
 
@@ -115,7 +123,7 @@ export default class EmbeddedSurrogateRules {
     /**
      * @param {{
      *  nativeMessaging: import('./native-messaging').NativeMessagingInterface;
-     *  getConfig?: () => Promise<object>;
+     *  getConfig?: () => Promise<PrivacyConfiguration | null>;
      *  log?: (message: string) => void;
      * }} options
      */
@@ -161,6 +169,7 @@ export default class EmbeddedSurrogateRules {
     async _refresh() {
         const installed = await this.getInstalledVersions();
 
+        /** @type {PrivacyConfiguration | null} */
         let config = null;
         try {
             config = await this.getConfig();
