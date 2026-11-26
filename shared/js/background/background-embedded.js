@@ -25,6 +25,7 @@ import CookiePromptManagement from './components/cookie-prompt-management';
 import { CPMEmbeddedMessaging } from './components/cpm-embedded-messaging';
 import { createSiteRankLookup } from './components/cpm-site-rank';
 import EmbeddedSurrogateRules from './components/embedded-surrogate-rules';
+import { SurrogateRedirectionSetting, SURROGATE_REDIRECTION_FEATURE } from './components/surrogate-redirection-setting';
 import MessageRouter from './components/message-router';
 import initReloader from './devbuild-reloader';
 import topSites from '../../data/bundled/site-buckets.json';
@@ -61,6 +62,12 @@ const cpmMessaging = new CPMEmbeddedMessaging(nativeMessaging);
 // Created synchronously at the top level so it subscribes in the background's first turn, which lets WebKit wake
 // the background to deliver native subscription events.
 const userAllowlist = new UserAllowlistSync(new NativeMessaging('ddgInternalExtension', 'userAllowlist'));
+// Also subscribes in the first turn, for the same reason.
+const surrogateRedirection = new SurrogateRedirectionSetting({
+    subscriptionMessaging: new NativeMessaging('ddgInternalExtension', SURROGATE_REDIRECTION_FEATURE),
+    queryMessaging: nativeMessaging,
+    log: (message) => cpmMessaging.logMessage(message),
+});
 
 // MessageRouter sets up browser.runtime.onMessage dispatching from the shared
 // message registry. It must be created before components that register handlers.
@@ -74,6 +81,8 @@ const cpm = new CookiePromptManagement({
 const surrogateRules = new EmbeddedSurrogateRules({
     nativeMessaging,
     getConfig: () => cpmMessaging.refreshRemoteConfig(),
+    redirectionSetting: surrogateRedirection,
+    userAllowlist,
     log: (message) => cpmMessaging.logMessage(message),
 });
 
@@ -83,6 +92,7 @@ const surrogateRules = new EmbeddedSurrogateRules({
  *  messaging: MessageRouter;
  *  cpm: CookiePromptManagement;
  *  userAllowlist: UserAllowlistSync;
+ *  surrogateRedirection: SurrogateRedirectionSetting;
  *  surrogateRules: EmbeddedSurrogateRules;
  * }}
  */
@@ -90,6 +100,7 @@ const components = {
     messaging,
     cpm,
     userAllowlist,
+    surrogateRedirection,
     surrogateRules,
 };
 

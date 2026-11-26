@@ -11,12 +11,20 @@
  * Tracker Allowlist entries from the privacy configuration for those trackers
  * become allow rules, which take priority over the redirects, so that
  * allowlisted surrogate scripts load as normal (as the native content blocker
- * doesn't block them either).
+ * doesn't block them either). On sites on the user's allowlist, an
+ * allowAllRequests rule stops all redirects, as the native content blocker
+ * blocks nothing there.
+ *
+ * The rules are only installed while the native app has handed surrogates to
+ * the extension (see SurrogateRedirectionSetting). Otherwise, all of them are
+ * removed.
  */
 import browser from 'webextension-polyfill';
 import { generateTdsRuleset } from '@duckduckgo/ddg2dnr/lib/tds';
 import { generateTrackerAllowlistRules } from '@duckduckgo/ddg2dnr/lib/trackerAllowlist';
 import { generateDNRRule, getTrackerEntryDomain } from '@duckduckgo/ddg2dnr/lib/utils';
+import { USER_ALLOWLISTED_PRIORITY } from '@duckduckgo/ddg2dnr/lib/rulePriorities';
+import { USER_ALLOWLIST_RULE_ID } from '../dnr-utils';
 
 /** Name of the getResourceIfNew resource with the surrogate subset of the native TDS. */
 const RESOURCE_NAME = 'surrogateTds';
@@ -32,11 +40,18 @@ const SURROGATE_PATH_PREFIX = '/web_accessible_resources/';
 const SURROGATE_LIST_PATH = '/data/surrogates.txt';
 const REFRESH_ALARM_NAME = 'refreshSurrogateRules';
 const REFRESH_PERIOD_MINUTES = 30;
+/** A lower case, ASCII (punycode) hostname, as DNR requestDomains need. */
+const VALID_HOSTNAME = /^[a-z0-9-]+(\.[a-z0-9-]+)*$/;
 
 /**
  * @typedef {{ tds: string, config: string }} InstalledVersions
  * @typedef {import('@duckduckgo/ddg2dnr/lib/utils').PrivacyConfiguration} PrivacyConfiguration
+ * @typedef {Pick<import('./surrogate-redirection-setting').SurrogateRedirectionSetting, 'enabled' | 'ready' | 'onChange'>} RedirectionSetting
+ * @typedef {Pick<import('./user-allowlist-sync').UserAllowlistSync, 'domains' | 'onChange'>} UserAllowlist
  */
+
+/** For callers that don't follow the native setting: redirection is always on. */
+const ALWAYS_ENABLED = { enabled: true, ready: Promise.resolve(), onChange() {} };
 
 /**
  * @param {InstalledVersions} versions
@@ -89,6 +104,35 @@ export function generateSurrogateAllowlistRules(config, tds) {
 }
 
 /**
+ * The rule that stops surrogate redirects on the sites the user has turned
+ * protections off for, or null if there are none.
+ * @param {string[]} domains
+ * @returns {chrome.declarativeNetRequest.Rule | null}
+ */
+export function generateUserAllowlistRule(domains) {
+    const requestDomains = new Set();
+    for (const domain of domains) {
+        // Native's list is checked: an invalid domain would make the whole rule update fail.
+        try {
+            const hostname = new URL(`https://${domain}`).hostname;
+            if (VALID_HOSTNAME.test(hostname)) {
+                requestDomains.add(hostname);
+            }
+        } catch (e) {}
+    }
+    if (requestDomains.size === 0) {
+        return null;
+    }
+    return generateDNRRule({
+        id: USER_ALLOWLIST_RULE_ID,
+        priority: USER_ALLOWLISTED_PRIORITY,
+        actionType: 'allowAllRequests',
+        resourceTypes: ['main_frame'],
+        requestDomains: [...requestDomains],
+    });
+}
+
+/**
  * Filenames of the surrogate scripts bundled with the extension, read from the
  * build's surrogate list (lines of the form `domain.com/<file> application/javascript`).
  * @returns {Promise<Set<string>>}
@@ -124,16 +168,27 @@ export default class EmbeddedSurrogateRules {
      * @param {{
      *  nativeMessaging: import('./native-messaging').NativeMessagingInterface;
      *  getConfig?: () => Promise<PrivacyConfiguration | null>;
+     *  redirectionSetting?: RedirectionSetting;
+     *  userAllowlist?: UserAllowlist | null;
      *  log?: (message: string) => void;
      * }} options
      */
-    constructor({ nativeMessaging, getConfig = async () => null, log = () => {} }) {
+    constructor({
+        nativeMessaging,
+        getConfig = async () => null,
+        redirectionSetting = ALWAYS_ENABLED,
+        userAllowlist = null,
+        log = () => {},
+    }) {
         this.nativeMessaging = nativeMessaging;
         this.getConfig = getConfig;
+        this.redirectionSetting = redirectionSetting;
+        this.userAllowlist = userAllowlist;
         this.log = log;
         /** @type {Promise<Set<string>> | null} */
         this._supportedSurrogates = null;
-        // Serialises refreshes, so that rule updates never interleave.
+        // Serialises rule updates, so that they never interleave.
+        /** @type {Promise<void>} */
         this._lock = Promise.resolve();
 
         browser.alarms.onAlarm.addListener((alarm) => {
@@ -142,7 +197,11 @@ export default class EmbeddedSurrogateRules {
             }
         });
         browser.alarms.create(REFRESH_ALARM_NAME, { periodInMinutes: REFRESH_PERIOD_MINUTES });
-        this.ready = this.refresh();
+        redirectionSetting.onChange(() => this.refresh());
+        userAllowlist?.onChange(() => this.updateUserAllowlistRule());
+        // Until the setting is known, the installed rules are left as they are. A refresh that finds nothing new
+        // leaves the user allowlist rule alone, so it is brought up to date separately.
+        this.ready = redirectionSetting.ready.then(() => this.refresh()).then(() => this.updateUserAllowlistRule());
     }
 
     /**
@@ -162,11 +221,58 @@ export default class EmbeddedSurrogateRules {
      * @returns {Promise<void>}
      */
     refresh() {
-        this._lock = this._lock.then(() => this._refresh()).catch((e) => this.log(`surrogate rules: refresh failed: ${e}`));
+        return this._enqueue('refresh', () => this._refresh());
+    }
+
+    /**
+     * Updates only the user allowlist rule, when surrogate rules are installed.
+     * @returns {Promise<void>}
+     */
+    updateUserAllowlistRule() {
+        return this._enqueue('user allowlist update', async () => {
+            const rules = await chrome.declarativeNetRequest.getDynamicRules();
+            if (!this.redirectionSetting.enabled || !rules.some((rule) => rule.id === ETAG_RULE_ID)) {
+                return;
+            }
+            const rule = this._userAllowlistRule();
+            await chrome.declarativeNetRequest.updateDynamicRules({
+                removeRuleIds: [USER_ALLOWLIST_RULE_ID],
+                addRules: rule ? [rule] : [],
+            });
+            this.log(`surrogate rules: user allowlist rule updated (${rule?.condition.requestDomains?.length ?? 0} domains)`);
+        });
+    }
+
+    /**
+     * Runs `task` after the ones queued before it, so that rule updates never interleave.
+     * @param {string} name
+     * @param {() => Promise<void>} task
+     * @returns {Promise<void>}
+     */
+    _enqueue(name, task) {
+        this._lock = this._lock.then(task).catch((e) => this.log(`surrogate rules: ${name} failed: ${e}`));
         return this._lock;
     }
 
+    /** @returns {chrome.declarativeNetRequest.Rule | null} */
+    _userAllowlistRule() {
+        return generateUserAllowlistRule(this.userAllowlist?.domains ?? []);
+    }
+
+    async _removeAllRules() {
+        const existingRules = await chrome.declarativeNetRequest.getDynamicRules();
+        if (existingRules.length === 0) {
+            return;
+        }
+        await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existingRules.map((rule) => rule.id), addRules: [] });
+        this.log(`surrogate rules: removed ${existingRules.length} rules, as surrogate redirection is disabled`);
+    }
+
     async _refresh() {
+        if (!this.redirectionSetting.enabled) {
+            await this._removeAllRules();
+            return;
+        }
         const installed = await this.getInstalledVersions();
 
         /** @type {PrivacyConfiguration | null} */
@@ -208,14 +314,20 @@ export default class EmbeddedSurrogateRules {
             id: FIRST_RULE_ID + ruleset.length + i,
         }));
 
+        if (FIRST_RULE_ID + ruleset.length + allowlistRules.length > USER_ALLOWLIST_RULE_ID) {
+            throw new Error(`too many rules (${ruleset.length + allowlistRules.length})`);
+        }
+        const userAllowlistRule = this._userAllowlistRule();
+
         const versions = { tds: result.version, config: configVersion };
         const existingRules = await chrome.declarativeNetRequest.getDynamicRules();
         await chrome.declarativeNetRequest.updateDynamicRules({
             removeRuleIds: existingRules.map((rule) => rule.id),
-            addRules: [generateEtagRule(versions), ...ruleset, ...allowlistRules],
+            addRules: [generateEtagRule(versions), ...ruleset, ...allowlistRules, ...(userAllowlistRule ? [userAllowlistRule] : [])],
         });
         this.log(
-            `surrogate rules: installed ${ruleset.length} surrogate and ${allowlistRules.length} allowlist rules ` +
+            `surrogate rules: installed ${ruleset.length} surrogate and ${allowlistRules.length} allowlist rules, ` +
+                `${userAllowlistRule ? 'with' : 'without'} a user allowlist rule, ` +
                 `for TDS ${versions.tds}, config ${versions.config} (was ${installed.tds}, ${installed.config})`,
         );
     }

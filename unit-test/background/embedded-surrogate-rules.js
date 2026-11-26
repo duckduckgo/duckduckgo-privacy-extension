@@ -1,5 +1,6 @@
 import browser from 'webextension-polyfill';
 import EmbeddedSurrogateRules, { generateSurrogateAllowlistRules } from '../../shared/js/background/components/embedded-surrogate-rules';
+import { USER_ALLOWLIST_RULE_ID } from '../../shared/js/background/dnr-utils';
 
 const SURROGATE_LIST = 'domain.com/analytics.js application/javascript\n\ndomain.com/ga.js application/javascript\n\n';
 
@@ -39,6 +40,20 @@ const GA_ALLOWLIST = {
 };
 
 const isEtagRule = (rule) => rule.condition.requestDomains?.[0] === 'etag.invalid';
+
+/** A stand-in for SurrogateRedirectionSetting or UserAllowlistSync, whose value tests change with `set`. */
+function fakeSource(key, value, ready = Promise.resolve()) {
+    const listeners = [];
+    return {
+        [key]: value,
+        ready,
+        onChange: (listener) => listeners.push(listener),
+        set(newValue) {
+            this[key] = newValue;
+            listeners.forEach((listener) => listener(newValue));
+        },
+    };
+}
 
 describe('EmbeddedSurrogateRules', () => {
     let nativeMessaging;
@@ -190,6 +205,115 @@ describe('EmbeddedSurrogateRules', () => {
             expect(log).toHaveBeenCalledWith(jasmine.stringContaining('config unavailable'));
             expect(dynamicRules.some((rule) => rule.action.type === 'redirect')).toBeTrue();
             expect(await surrogateRules.getInstalledVersions()).toEqual({ tds: 'etag-1', config: 'none' });
+        });
+    });
+
+    describe('surrogate redirection setting', () => {
+        it('installs nothing while redirection is disabled', async () => {
+            const redirectionSetting = fakeSource('enabled', false);
+            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, redirectionSetting });
+            await surrogateRules.ready;
+
+            expect(nativeMessaging.request).not.toHaveBeenCalled();
+            expect(dynamicRules).toEqual([]);
+        });
+
+        it('installs the rules when redirection turns on, and removes them all when it turns off', async () => {
+            const redirectionSetting = fakeSource('enabled', false);
+            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, redirectionSetting });
+            await surrogateRules.ready;
+
+            redirectionSetting.set(true);
+            await surrogateRules.refresh();
+            expect(dynamicRules.some((rule) => rule.action.type === 'redirect')).toBeTrue();
+
+            redirectionSetting.set(false);
+            await surrogateRules.refresh();
+            expect(dynamicRules).toEqual([]);
+
+            // Turning on again regenerates the rules, as the versions they were made from were removed too.
+            nativeMessaging.request.calls.reset();
+            redirectionSetting.set(true);
+            await surrogateRules.refresh();
+            expect(nativeMessaging.request).toHaveBeenCalledWith('getResourceIfNew', { name: 'surrogateTds', version: 'unknown' });
+            expect(dynamicRules.some((rule) => rule.action.type === 'redirect')).toBeTrue();
+        });
+
+        it('leaves the installed rules alone until the setting is known', async () => {
+            let settingKnown;
+            const redirectionSetting = fakeSource(
+                'enabled',
+                false,
+                new Promise((resolve) => {
+                    settingKnown = resolve;
+                }),
+            );
+            dynamicRules = [
+                {
+                    id: 1,
+                    priority: 1,
+                    action: { type: 'allow' },
+                    condition: { urlFilter: 'etag-1::none', requestDomains: ['etag.invalid'] },
+                },
+            ];
+            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, redirectionSetting });
+            await Promise.resolve();
+            expect(chrome.declarativeNetRequest.updateDynamicRules).not.toHaveBeenCalled();
+
+            redirectionSetting.enabled = true;
+            settingKnown();
+            await surrogateRules.ready;
+            expect(nativeMessaging.request).toHaveBeenCalledWith('getResourceIfNew', { name: 'surrogateTds', version: 'etag-1' });
+        });
+    });
+
+    describe('user allowlist', () => {
+        const userAllowlistRule = () => dynamicRules.find((rule) => rule.id === USER_ALLOWLIST_RULE_ID);
+
+        it('stops redirects on allowlisted sites with a higher priority allowAllRequests rule', async () => {
+            const userAllowlist = fakeSource('domains', ['Example.COM', 'not a domain', 'other.example']);
+            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, userAllowlist });
+            await surrogateRules.ready;
+
+            const rule = userAllowlistRule();
+            expect(rule.action.type).toBe('allowAllRequests');
+            expect(rule.condition.resourceTypes).toEqual(['main_frame']);
+            expect(rule.condition.requestDomains).toEqual(['example.com', 'other.example']);
+            for (const other of dynamicRules.filter((r) => r !== rule)) {
+                expect(rule.priority).toBeGreaterThan(other.priority);
+            }
+        });
+
+        it('updates only the user allowlist rule when the allowlist changes', async () => {
+            const userAllowlist = fakeSource('domains', []);
+            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, userAllowlist });
+            await surrogateRules.ready;
+            expect(userAllowlistRule()).toBeUndefined();
+            const otherRules = [...dynamicRules];
+            chrome.declarativeNetRequest.updateDynamicRules.calls.reset();
+
+            userAllowlist.set(['site.example']);
+            await surrogateRules.updateUserAllowlistRule();
+            expect(userAllowlistRule().condition.requestDomains).toEqual(['site.example']);
+            expect(dynamicRules.filter((rule) => rule.id !== USER_ALLOWLIST_RULE_ID)).toEqual(otherRules);
+            for (const [{ removeRuleIds }] of chrome.declarativeNetRequest.updateDynamicRules.calls.allArgs()) {
+                expect(removeRuleIds).toEqual([USER_ALLOWLIST_RULE_ID]);
+            }
+
+            userAllowlist.set([]);
+            await surrogateRules.updateUserAllowlistRule();
+            expect(userAllowlistRule()).toBeUndefined();
+        });
+
+        it('adds no rule while redirection is disabled', async () => {
+            const redirectionSetting = fakeSource('enabled', false);
+            const userAllowlist = fakeSource('domains', []);
+            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, redirectionSetting, userAllowlist });
+            await surrogateRules.ready;
+
+            userAllowlist.set(['site.example']);
+            await surrogateRules.updateUserAllowlistRule();
+            expect(dynamicRules).toEqual([]);
         });
     });
 });
