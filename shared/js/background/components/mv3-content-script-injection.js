@@ -11,7 +11,13 @@
 // Frames with no URL of their own to match against (about:blank, about:srcdoc,
 // blob: and data:) are only injected into when matchOriginAsFallback is set.
 // Without it, a page can read the unprotected APIs from a frame it creates.
+//
+// The chromium-embedded build also runs the message bridge (isolated.js) in
+// the isolated world of top-level https documents. It must run before the
+// other two scripts: it takes the main-world script's secret from the same
+// one-shot event as content-scope-messaging.js, which stops the event.
 
+/* global BUILD_TARGET */
 import browser from 'webextension-polyfill';
 
 export async function registerContentScripts(scripts) {
@@ -35,6 +41,18 @@ export default class MV3ContentScriptInjection {
 
     async registerScripts() {
         await registerContentScripts([
+            ...(BUILD_TARGET === 'chromium-embedded'
+                ? [
+                      {
+                          id: '0-message-bridge-isolated-world',
+                          allFrames: false,
+                          js: ['public/js/isolated.js'],
+                          runAt: 'document_start',
+                          world: 'ISOLATED',
+                          matches: ['https://*/*'],
+                      },
+                  ]
+                : []),
             {
                 id: '1-script-injection-isolated-world',
                 allFrames: true,
