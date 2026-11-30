@@ -1,5 +1,6 @@
 /**
- * Produces public/js/inject.js from the content-scope-scripts package.
+ * Produces public/js/inject.js from the content-scope-scripts package, and
+ * public/js/isolated.js (the message bridge) for builds that ship it.
  *
  * Releases of content-scope-scripts ship prebuilt bundles, which are used
  * as-is. When the package is instead npm-linked to a local checkout (detected
@@ -22,9 +23,10 @@ const INJECTED_DIR = `${CSS_DIR}/injected`;
 const BUILD_DIR = `${CSS_DIR}/build`;
 const LOCALES_BUILD = `${BUILD_DIR}/locales`;
 const prebuiltInject = (cssPlatform) => `${BUILD_DIR}/${cssPlatform}/inject.js`;
+const prebuiltIsolated = (cssPlatform) => `${BUILD_DIR}/${cssPlatform}/isolated.js`;
 
 /** Sources that a rebuild of a linked checkout depends on. */
-const SOURCE_DIRS = [`${INJECTED_DIR}/src`, `${INJECTED_DIR}/entry-points`, `${INJECTED_DIR}/scripts`];
+const SOURCE_DIRS = [`${INJECTED_DIR}/src`, `${INJECTED_DIR}/entry-points`, `${INJECTED_DIR}/scripts`, `${CSS_DIR}/messaging`];
 const LOCALE_INPUTS = [`${INJECTED_DIR}/src/locales`, `${INJECTED_DIR}/scripts`, PACKAGE_JSON];
 const BUNDLE_INPUTS = [...SOURCE_DIRS, PACKAGE_JSON, LOCALES_BUILD];
 
@@ -53,7 +55,7 @@ export function watchedPaths({ ntp }) {
  * Rebuilds the linked content-scope-scripts checkout if needed.
  * @param {import('./config.mjs').BuildConfig} config
  */
-function rebuildLinkedCheckout({ cssPlatform }) {
+function rebuildLinkedCheckout({ cssPlatform, messageBridge }) {
     if (isStale(`${CSS_DIR}/node_modules`, [PACKAGE_JSON])) {
         runNpm(['install'], CSS_DIR);
         touch(`${CSS_DIR}/node_modules`);
@@ -62,7 +64,8 @@ function rebuildLinkedCheckout({ cssPlatform }) {
         runNpm(['run', 'build-locales'], INJECTED_DIR);
         touch(LOCALES_BUILD);
     }
-    if (isStale(prebuiltInject(cssPlatform), BUNDLE_INPUTS)) {
+    // One npm script builds every entry point, the isolated bundle included.
+    if (isStale(prebuiltInject(cssPlatform), BUNDLE_INPUTS) || (messageBridge && isStale(prebuiltIsolated(cssPlatform), BUNDLE_INPUTS))) {
         runNpm(['run', `build-${cssPlatform}`], INJECTED_DIR);
     }
 }
@@ -99,4 +102,7 @@ export function buildInjectScript(config) {
         rebuildLinkedCheckout(config);
     }
     bundleContentScopeScripts(`${config.out.js}/inject.js`, prebuiltInject(config.cssPlatform));
+    if (config.messageBridge) {
+        bundleContentScopeScripts(`${config.out.js}/isolated.js`, prebuiltIsolated(config.cssPlatform));
+    }
 }
