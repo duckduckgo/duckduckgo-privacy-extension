@@ -258,15 +258,30 @@ export function getEnabledFeaturesAboutBlank(url) {
     return enabledFeatures;
 }
 
+// Enabled features per site, for the config they were computed from. Every
+// request asks for its site's features, so recomputing them over the whole
+// config each time keeps the background busy while pages load.
+const enabledFeaturesCache = { config: null, bySite: new Map() };
+const ENABLED_FEATURES_CACHE_SIZE = 500;
+
 export function getEnabledFeatures(url) {
-    if (!tdsStorage.config.features) return [];
-    const enabledFeatures = [];
-    for (const feature in tdsStorage.config.features) {
-        if (isFeatureEnabled(feature) && brokenListIndex(url, tdsStorage.config.features[feature].exceptions || []) === -1) {
-            enabledFeatures.push(feature);
-        }
+    const config = tdsStorage.config;
+    if (!config.features) return [];
+    if (enabledFeaturesCache.config !== config || enabledFeaturesCache.bySite.size >= ENABLED_FEATURES_CACHE_SIZE) {
+        enabledFeaturesCache.config = config;
+        enabledFeaturesCache.bySite.clear();
     }
-    return enabledFeatures;
+    let enabledFeatures = enabledFeaturesCache.bySite.get(url);
+    if (!enabledFeatures) {
+        enabledFeatures = [];
+        for (const feature in config.features) {
+            if (isFeatureEnabled(feature, config) && brokenListIndex(url, config.features[feature].exceptions || []) === -1) {
+                enabledFeatures.push(feature);
+            }
+        }
+        enabledFeaturesCache.bySite.set(url, enabledFeatures);
+    }
+    return [...enabledFeatures];
 }
 
 export function brokenListIndex(url, list) {
