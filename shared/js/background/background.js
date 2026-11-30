@@ -42,6 +42,7 @@ import { AppUseMetric, SearchMetric, DashboardUseMetric, RefreshMetric } from '.
 import { CPMStandaloneMessaging } from './components/cpm-standalone-messaging';
 import CookiePromptManagement from './components/cookie-prompt-management';
 import NTPMessaging from './components/ntp-messaging';
+import HistoryMessaging from './components/history-messaging';
 import NTPActivity from './components/ntp-activity';
 import { NewTabTrackerStats } from './newtab-tracker-stats';
 import { TrackerStats } from './classes/tracker-stats';
@@ -154,6 +155,7 @@ if (BUILD_TARGET === 'chromium-embedded') {
     statsRestored.then(() => newTabTrackerStats.registerDataCollection());
     components.ntpActivity = new NTPActivity();
     components.ntpMessaging = new NTPMessaging({ settings, newTabTrackerStats, statsRestored, ntpActivity: components.ntpActivity });
+    components.historyMessaging = new HistoryMessaging();
 }
 console.log(new Date(), 'Loaded components:', components);
 // @ts-ignore

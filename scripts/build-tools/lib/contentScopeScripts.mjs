@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CONTENT_SCOPE_SCRIPTS_DIR as CSS_DIR } from './config.mjs';
 import { ensureDir, isStale, touch } from './fs.mjs';
-import { NTP_BUILD_DIR } from './ntp.mjs';
+import { HISTORY_BUILD_DIR, NTP_BUILD_DIR } from './ntp.mjs';
 import { runNpm } from './run.mjs';
 
 const TRACKER_LOOKUP = 'shared/data/bundled/tracker-lookup.json';
@@ -46,7 +46,7 @@ export function watchedPaths({ ntp }) {
     if (!isContentScopeScriptsLinked()) {
         return [BUILD_DIR];
     }
-    return [...SOURCE_DIRS, PACKAGE_JSON, ...(ntp ? [NTP_BUILD_DIR] : [])];
+    return [...SOURCE_DIRS, PACKAGE_JSON, ...(ntp ? [NTP_BUILD_DIR, HISTORY_BUILD_DIR] : [])];
 }
 
 /**

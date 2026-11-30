@@ -65,7 +65,7 @@ const CONTENT_SCOPE_SCRIPTS_BUILDS = { chrome: 'chrome-mv3', firefox: 'firefox' 
  * @property {boolean} ui Ships the shared pages, dashboard, styles, fonts and surrogates.
  * @property {boolean} autofill Ships the autofill assets.
  * @property {boolean} smarterEncryption Bundles Smarter Encryption declarativeNetRequest rules.
- * @property {boolean} [ntp] Ships the New Tab Page.
+ * @property {boolean} [ntp] Ships the New Tab Page and the History page.
  * @property {{in: string, out: string}[]} jsBundles
  * @property {{in: string, out: string}[]} scssBundles
  * @property {string[]} [htmlExcludes] Pages under shared/html not to ship.
@@ -144,6 +144,7 @@ function outputPaths(buildDir) {
         dashboard: `${buildDir}/dashboard`,
         surrogates: `${buildDir}/web_accessible_resources`,
         ntp: `${buildDir}/ntp`,
+        history: `${buildDir}/history`,
     };
 }
 

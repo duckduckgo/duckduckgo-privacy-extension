@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { AUTOFILL_DIR, BROWSERS_DIR, DASHBOARD_DIR, SURROGATES_DIR } from './config.mjs';
 import { copy, copyEntries } from './fs.mjs';
-import { copyNtp } from './ntp.mjs';
+import { copyHistory, copyNtp } from './ntp.mjs';
 
 const isJs = (name) => name.endsWith('.js');
 
@@ -48,5 +48,6 @@ export function copyStaticFiles({ browser, platform, ui, autofill, ntp, htmlExcl
 
     if (ntp) {
         copyNtp(out.ntp);
+        copyHistory(out.history);
     }
 }
