@@ -19,6 +19,10 @@ const browserWrapper = require('./wrapper');
 
 export async function registeredContentScript(options, sender, req) {
     const sessionKey = await utils.getSessionKey();
+    // When this message wakes the service worker, the privacy config may not
+    // have loaded yet, and the site's enabled features would come back empty.
+    // Content scripts ask only once, so the page would stay unprotected.
+    await globalThis.components?.remoteConfig?.ready;
     const argumentsObject = getArgumentsObject(sender.tab.id, sender, options?.documentUrl || req.documentUrl, sessionKey);
     if (!argumentsObject) {
         // No info for the tab available, do nothing.
