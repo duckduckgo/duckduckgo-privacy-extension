@@ -261,6 +261,7 @@ export function getEnabledFeaturesAboutBlank(url) {
 // Enabled features per site, for the config they were computed from. Every
 // request asks for its site's features, so recomputing them over the whole
 // config each time keeps the background busy while pages load.
+/** @type {{ config: object | null, bySite: Map<string, string[]> }} */
 const enabledFeaturesCache = { config: null, bySite: new Map() };
 const ENABLED_FEATURES_CACHE_SIZE = 500;
 

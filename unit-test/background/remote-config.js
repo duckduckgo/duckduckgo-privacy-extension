@@ -2,6 +2,7 @@ import browser from 'webextension-polyfill';
 
 import RemoteConfig from '../../shared/js/background/components/remote-config';
 import messageHandlers from '../../shared/js/background/message-registry';
+import { forgetExtensionVersion } from '../../shared/js/background/wrapper';
 
 class MockSettings {
     constructor() {
@@ -24,6 +25,10 @@ function constructMockRemoteConfig() {
 }
 
 describe('rollouts', () => {
+    afterEach(() => {
+        forgetExtensionVersion();
+    });
+
     // Rollout tests: specs copied from the Android browser project.
     // https://github.com/duckduckgo/Android/blob/develop/feature-toggles/feature-toggles-impl/src/test/java/com/duckduckgo/feature/toggles/codegen/ContributesRemoteFeatureCodeGeneratorTest.kt#L624
     it('test staged rollout for default-enabled feature flag', () => {
@@ -394,6 +399,7 @@ describe('rollouts', () => {
         spyOn(browser.runtime, 'getManifest').and.callFake(() => ({
             version: mockExtensionVersion,
         }));
+        forgetExtensionVersion();
         // all disabled
         config.updateConfig({
             features: {
@@ -620,6 +626,7 @@ describe('rollouts', () => {
 
         // resume rollout and update app version
         mockExtensionVersion = '2024.12.25';
+        forgetExtensionVersion();
         config.updateConfig({
             features: {
                 testFeature: {
@@ -692,6 +699,11 @@ describe('rollouts', () => {
 describe('supported versions', () => {
     beforeEach(() => {
         spyOn(browser.runtime, 'getManifest').and.returnValue({ version: '2026.10.6' });
+        forgetExtensionVersion();
+    });
+
+    afterEach(() => {
+        forgetExtensionVersion();
     });
 
     function configWithSubFeature(subFeature) {

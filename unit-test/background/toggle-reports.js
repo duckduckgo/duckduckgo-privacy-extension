@@ -3,6 +3,7 @@ import settings from '../../shared/js/background/settings';
 import ToggleReports from '../../shared/js/background/components/toggle-reports';
 import tabManager from '../../shared/js/background/tab-manager';
 import tdsStorageStub from '../helpers/tds';
+import tdsStorage from '../../shared/js/background/storage/tds';
 
 describe('ToggleReports', () => {
     let currentTabDetails = null;
@@ -23,6 +24,16 @@ describe('ToggleReports', () => {
     const fourDaysTime = today + oneDay * 4;
     const fiveDaysTime = today + oneDay * 5;
     const sixDaysTime = today + oneDay * 6;
+
+    /**
+     * Enabled features are cached per config object, as a config update
+     * replaces the object. Replace it here too, so the change is seen.
+     * @param {string} state
+     */
+    function setToggleReportsState(state) {
+        toggleReportsConfig.state = state;
+        tdsStorage.config = { ...tdsStorage.config };
+    }
 
     beforeAll(async () => {
         // Ensure the test configuration is being used, and keep a reference to
@@ -239,11 +250,11 @@ describe('ToggleReports', () => {
         expect(await ToggleReports.shouldDisplay()).toEqual(true);
 
         // Feature disabled.
-        toggleReportsConfig.state = 'disabled';
+        setToggleReportsState('disabled');
         expect(await ToggleReports.shouldDisplay()).toEqual(false);
 
         // Feature enabled + no responses.
-        toggleReportsConfig.state = 'enabled';
+        setToggleReportsState('enabled');
         expect(await ToggleReports.shouldDisplay()).toEqual(true);
 
         // Feature disabled for the tab.

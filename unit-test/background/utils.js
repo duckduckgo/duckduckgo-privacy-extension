@@ -1,5 +1,6 @@
 const browser = require('webextension-polyfill');
 const utils = require('../../shared/js/background/utils');
+const { forgetExtensionVersion } = require('../../shared/js/background/wrapper');
 const tdsStorage = require('../../shared/js/background/storage/tds').default;
 const tds = require('./../data/tds');
 const load = require('./../helpers/utils.js');
@@ -286,6 +287,11 @@ describe('utils.satisfiesMaxVersion', () => {
 describe('utils.isFeatureEnabled supported versions', () => {
     beforeEach(() => {
         spyOn(browser.runtime, 'getManifest').and.returnValue({ version: '2026.10.6' });
+        forgetExtensionVersion();
+    });
+
+    afterEach(() => {
+        forgetExtensionVersion();
     });
 
     // Feature version keys, outcome

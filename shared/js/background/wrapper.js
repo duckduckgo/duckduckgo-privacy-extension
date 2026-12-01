@@ -13,6 +13,14 @@ export function getExtensionVersion() {
     return extensionVersion;
 }
 
+/**
+ * Makes the next getExtensionVersion() read the manifest again. The version
+ * can't change while the extension runs; this is for tests that stub it.
+ */
+export function forgetExtensionVersion() {
+    extensionVersion = undefined;
+}
+
 export function openExtensionPage(path) {
     browser.tabs.create({ url: getExtensionURL(path) });
 }
