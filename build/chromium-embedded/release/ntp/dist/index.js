@@ -48,18 +48,18 @@
   ));
 
   // ../node_modules/preact/dist/preact.module.js
-  function m(n3, l5) {
-    for (var u4 in l5) n3[u4] = l5[u4];
+  function m(n3, l4) {
+    for (var u4 in l4) n3[u4] = l4[u4];
     return n3;
   }
   function b(n3) {
     n3 && n3.parentNode && n3.parentNode.removeChild(n3);
   }
-  function k(l5, u4, t4) {
+  function k(l4, u4, t4) {
     var i5, r4, o4, e4 = {};
     for (o4 in u4) "key" == o4 ? i5 = u4[o4] : "ref" == o4 ? r4 = u4[o4] : e4[o4] = u4[o4];
-    if (arguments.length > 2 && (e4.children = arguments.length > 3 ? n.call(arguments, 2) : t4), "function" == typeof l5 && null != l5.defaultProps) for (o4 in l5.defaultProps) void 0 === e4[o4] && (e4[o4] = l5.defaultProps[o4]);
-    return x(l5, e4, i5, r4, null);
+    if (arguments.length > 2 && (e4.children = arguments.length > 3 ? n.call(arguments, 2) : t4), "function" == typeof l4 && null != l4.defaultProps) for (o4 in l4.defaultProps) void 0 === e4[o4] && (e4[o4] = l4.defaultProps[o4]);
+    return x(l4, e4, i5, r4, null);
   }
   function x(n3, t4, i5, r4, o4) {
     var e4 = { type: n3, props: t4, key: i5, ref: r4, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: null == o4 ? ++u : o4, __i: -1, __u: 0 };
@@ -68,12 +68,12 @@
   function S(n3) {
     return n3.children;
   }
-  function C(n3, l5) {
-    this.props = n3, this.context = l5;
+  function C(n3, l4) {
+    this.props = n3, this.context = l4;
   }
-  function $(n3, l5) {
-    if (null == l5) return n3.__ ? $(n3.__, n3.__i + 1) : null;
-    for (var u4; l5 < n3.__k.length; l5++) if (null != (u4 = n3.__k[l5]) && null != u4.__e) return u4.__e;
+  function $(n3, l4) {
+    if (null == l4) return n3.__ ? $(n3.__, n3.__i + 1) : null;
+    for (var u4; l4 < n3.__k.length; l4++) if (null != (u4 = n3.__k[l4]) && null != u4.__e) return u4.__e;
     return "function" == typeof n3.type ? $(n3) : null;
   }
   function I(n3) {
@@ -83,8 +83,8 @@
     }
   }
   function P(n3) {
-    if (null != (n3 = n3.__) && null != n3.__c) return n3.__e = n3.__c.base = null, n3.__k.some(function(l5) {
-      if (null != l5 && null != l5.__e) return n3.__e = n3.__c.base = l5.__e;
+    if (null != (n3 = n3.__) && null != n3.__c) return n3.__e = n3.__c.base = null, n3.__k.some(function(l4) {
+      if (null != l4 && null != l4.__e) return n3.__e = n3.__c.base = l4.__e;
     }), P(n3);
   }
   function A(n3) {
@@ -92,66 +92,66 @@
   }
   function H() {
     try {
-      for (var n3, l5 = 1; i.length; ) i.length > l5 && i.sort(e), n3 = i.shift(), l5 = i.length, I(n3);
+      for (var n3, l4 = 1; i.length; ) i.length > l4 && i.sort(e), n3 = i.shift(), l4 = i.length, I(n3);
     } finally {
       i.length = H.__r = 0;
     }
   }
-  function L(n3, l5, u4, t4, i5, r4, o4, e4, f4, c4, a4) {
-    var s4, h5, p5, v4, y5, _5, g6 = t4 && t4.__k || w, m5 = l5.length;
-    for (f4 = T(u4, l5, g6, f4, m5), s4 = 0; s4 < m5; s4++) null != (p5 = u4.__k[s4]) && (h5 = -1 != p5.__i && g6[p5.__i] || d, p5.__i = s4, _5 = q(n3, p5, h5, i5, r4, o4, e4, f4, c4, a4), v4 = p5.__e, p5.ref && h5.ref != p5.ref && (h5.ref && J(h5.ref, null, p5), a4.push(p5.ref, p5.__c || v4, p5)), null == y5 && null != v4 && (y5 = v4), 4 & p5.__u ? (f4 = j(p5, f4, n3), h5.__e && (h5.__e = null)) : "function" == typeof p5.type && void 0 !== _5 ? f4 = _5 : v4 && (f4 = v4.nextSibling), p5.__u &= -7);
+  function L(n3, l4, u4, t4, i5, r4, o4, e4, f4, c4, a4) {
+    var s4, h5, p5, v4, y5, _5, g6 = t4 && t4.__k || w, m5 = l4.length;
+    for (f4 = T(u4, l4, g6, f4, m5), s4 = 0; s4 < m5; s4++) null != (p5 = u4.__k[s4]) && (h5 = -1 != p5.__i && g6[p5.__i] || d, p5.__i = s4, _5 = q(n3, p5, h5, i5, r4, o4, e4, f4, c4, a4), v4 = p5.__e, p5.ref && h5.ref != p5.ref && (h5.ref && J(h5.ref, null, p5), a4.push(p5.ref, p5.__c || v4, p5)), null == y5 && null != v4 && (y5 = v4), 4 & p5.__u ? (f4 = j(p5, f4, n3), h5.__e && (h5.__e = null)) : "function" == typeof p5.type && void 0 !== _5 ? f4 = _5 : v4 && (f4 = v4.nextSibling), p5.__u &= -7);
     return u4.__e = y5, f4;
   }
-  function T(n3, l5, u4, t4, i5) {
+  function T(n3, l4, u4, t4, i5) {
     var r4, o4, e4, f4, c4, a4 = u4.length, s4 = a4, h5 = 0;
-    for (n3.__k = new Array(i5), r4 = 0; r4 < i5; r4++) null != (o4 = l5[r4]) && "boolean" != typeof o4 && "function" != typeof o4 ? ("string" == typeof o4 || "number" == typeof o4 || "bigint" == typeof o4 || o4.constructor == String ? o4 = n3.__k[r4] = x(null, o4, null, null, null) : g(o4) ? o4 = n3.__k[r4] = x(S, { children: o4 }, null, null, null) : void 0 === o4.constructor && o4.__b > 0 ? o4 = n3.__k[r4] = x(o4.type, o4.props, o4.key, o4.ref ? o4.ref : null, o4.__v) : n3.__k[r4] = o4, f4 = r4 + h5, o4.__ = n3, o4.__b = n3.__b + 1, e4 = null, -1 != (c4 = o4.__i = O(o4, u4, f4, s4)) && (s4--, (e4 = u4[c4]) && (e4.__u |= 2)), null == e4 || null == e4.__v ? (-1 == c4 && (i5 > a4 ? h5-- : i5 < a4 && h5++), "function" != typeof o4.type && (o4.__u |= 4)) : c4 != f4 && (c4 == f4 - 1 ? h5-- : c4 == f4 + 1 ? h5++ : (c4 > f4 ? h5-- : h5++, o4.__u |= 4))) : n3.__k[r4] = null;
+    for (n3.__k = new Array(i5), r4 = 0; r4 < i5; r4++) null != (o4 = l4[r4]) && "boolean" != typeof o4 && "function" != typeof o4 ? ("string" == typeof o4 || "number" == typeof o4 || "bigint" == typeof o4 || o4.constructor == String ? o4 = n3.__k[r4] = x(null, o4, null, null, null) : g(o4) ? o4 = n3.__k[r4] = x(S, { children: o4 }, null, null, null) : void 0 === o4.constructor && o4.__b > 0 ? o4 = n3.__k[r4] = x(o4.type, o4.props, o4.key, o4.ref ? o4.ref : null, o4.__v) : n3.__k[r4] = o4, f4 = r4 + h5, o4.__ = n3, o4.__b = n3.__b + 1, e4 = null, -1 != (c4 = o4.__i = O(o4, u4, f4, s4)) && (s4--, (e4 = u4[c4]) && (e4.__u |= 2)), null == e4 || null == e4.__v ? (-1 == c4 && (i5 > a4 ? h5-- : i5 < a4 && h5++), "function" != typeof o4.type && (o4.__u |= 4)) : c4 != f4 && (c4 == f4 - 1 ? h5-- : c4 == f4 + 1 ? h5++ : (c4 > f4 ? h5-- : h5++, o4.__u |= 4))) : n3.__k[r4] = null;
     if (s4) for (r4 = 0; r4 < a4; r4++) null != (e4 = u4[r4]) && 0 == (2 & e4.__u) && (e4.__e == t4 && (t4 = $(e4)), K(e4, e4));
     return t4;
   }
-  function j(n3, l5, u4) {
+  function j(n3, l4, u4) {
     var t4, i5;
     if ("function" == typeof n3.type) {
-      for (t4 = n3.__k, i5 = 0; t4 && i5 < t4.length; i5++) t4[i5] && (t4[i5].__ = n3, l5 = j(t4[i5], l5, u4));
-      return l5;
+      for (t4 = n3.__k, i5 = 0; t4 && i5 < t4.length; i5++) t4[i5] && (t4[i5].__ = n3, l4 = j(t4[i5], l4, u4));
+      return l4;
     }
-    n3.__e != l5 && (l5 && n3.type && !l5.parentNode && (l5 = $(n3)), l5 = u4.insertBefore(n3.__e, l5 || null));
+    n3.__e != l4 && (l4 && n3.type && !l4.parentNode && (l4 = $(n3)), l4 = u4.insertBefore(n3.__e, l4 || null));
     do {
-      l5 = l5 && l5.nextSibling;
-    } while (null != l5 && 8 == l5.nodeType);
-    return l5;
+      l4 = l4 && l4.nextSibling;
+    } while (null != l4 && 8 == l4.nodeType);
+    return l4;
   }
-  function F(n3, l5) {
-    return l5 = l5 || [], null == n3 || "boolean" == typeof n3 || (g(n3) ? n3.some(function(n4) {
-      F(n4, l5);
-    }) : l5.push(n3)), l5;
+  function F(n3, l4) {
+    return l4 = l4 || [], null == n3 || "boolean" == typeof n3 || (g(n3) ? n3.some(function(n4) {
+      F(n4, l4);
+    }) : l4.push(n3)), l4;
   }
-  function O(n3, l5, u4, t4) {
-    var i5, r4, o4, e4 = n3.key, f4 = n3.type, c4 = l5[u4], a4 = null != c4 && 0 == (2 & c4.__u);
+  function O(n3, l4, u4, t4) {
+    var i5, r4, o4, e4 = n3.key, f4 = n3.type, c4 = l4[u4], a4 = null != c4 && 0 == (2 & c4.__u);
     if (null === c4 && null == e4 || a4 && e4 == c4.key && f4 == c4.type) return u4;
     if (t4 > (a4 ? 1 : 0)) {
-      for (i5 = u4 - 1, r4 = u4 + 1; i5 >= 0 || r4 < l5.length; ) if (null != (c4 = l5[o4 = i5 >= 0 ? i5-- : r4++]) && 0 == (2 & c4.__u) && e4 == c4.key && f4 == c4.type) return o4;
+      for (i5 = u4 - 1, r4 = u4 + 1; i5 >= 0 || r4 < l4.length; ) if (null != (c4 = l4[o4 = i5 >= 0 ? i5-- : r4++]) && 0 == (2 & c4.__u) && e4 == c4.key && f4 == c4.type) return o4;
     }
     return -1;
   }
-  function z(n3, l5, u4) {
-    "-" == l5[0] ? n3.setProperty(l5, null == u4 ? "" : u4) : n3[l5] = null == u4 ? "" : "number" != typeof u4 || _.test(l5) ? u4 : u4 + "px";
+  function z(n3, l4, u4) {
+    "-" == l4[0] ? n3.setProperty(l4, null == u4 ? "" : u4) : n3[l4] = null == u4 ? "" : "number" != typeof u4 || _.test(l4) ? u4 : u4 + "px";
   }
-  function N(n3, l5, u4, t4, i5) {
+  function N(n3, l4, u4, t4, i5) {
     var r4, o4;
-    n: if ("style" == l5) if ("string" == typeof u4) n3.style.cssText = u4;
+    n: if ("style" == l4) if ("string" == typeof u4) n3.style.cssText = u4;
     else {
-      if ("string" == typeof t4 && (n3.style.cssText = t4 = ""), t4) for (l5 in t4) u4 && l5 in u4 || z(n3.style, l5, "");
-      if (u4) for (l5 in u4) t4 && u4[l5] == t4[l5] || z(n3.style, l5, u4[l5]);
+      if ("string" == typeof t4 && (n3.style.cssText = t4 = ""), t4) for (l4 in t4) u4 && l4 in u4 || z(n3.style, l4, "");
+      if (u4) for (l4 in u4) t4 && u4[l4] == t4[l4] || z(n3.style, l4, u4[l4]);
     }
-    else if ("o" == l5[0] && "n" == l5[1]) r4 = l5 != (l5 = l5.replace(s, "$1")), o4 = l5.toLowerCase(), l5 = o4 in n3 || "onFocusOut" == l5 || "onFocusIn" == l5 ? o4.slice(2) : l5.slice(2), n3.l || (n3.l = {}), n3.l[l5 + r4] = u4, u4 ? t4 ? u4[a] = t4[a] : (u4[a] = h, n3.addEventListener(l5, r4 ? v : p, r4)) : n3.removeEventListener(l5, r4 ? v : p, r4);
+    else if ("o" == l4[0] && "n" == l4[1]) r4 = l4 != (l4 = l4.replace(s, "$1")), o4 = l4.toLowerCase(), l4 = o4 in n3 || "onFocusOut" == l4 || "onFocusIn" == l4 ? o4.slice(2) : l4.slice(2), n3.l || (n3.l = {}), n3.l[l4 + r4] = u4, u4 ? t4 ? u4[a] = t4[a] : (u4[a] = h, n3.addEventListener(l4, r4 ? v : p, r4)) : n3.removeEventListener(l4, r4 ? v : p, r4);
     else {
-      if ("http://www.w3.org/2000/svg" == i5) l5 = l5.replace(/xlink(H|:h)/, "h").replace(/sName$/, "s");
-      else if ("width" != l5 && "height" != l5 && "href" != l5 && "list" != l5 && "form" != l5 && "tabIndex" != l5 && "download" != l5 && "rowSpan" != l5 && "colSpan" != l5 && "role" != l5 && "popover" != l5 && l5 in n3) try {
-        n3[l5] = null == u4 ? "" : u4;
+      if ("http://www.w3.org/2000/svg" == i5) l4 = l4.replace(/xlink(H|:h)/, "h").replace(/sName$/, "s");
+      else if ("width" != l4 && "height" != l4 && "href" != l4 && "list" != l4 && "form" != l4 && "tabIndex" != l4 && "download" != l4 && "rowSpan" != l4 && "colSpan" != l4 && "role" != l4 && "popover" != l4 && l4 in n3) try {
+        n3[l4] = null == u4 ? "" : u4;
         break n;
       } catch (n4) {
       }
-      "function" == typeof u4 || (null == u4 || false === u4 && "-" != l5[4] ? n3.removeAttribute(l5) : n3.setAttribute(l5, "popover" == l5 && 1 == u4 ? "" : u4));
+      "function" == typeof u4 || (null == u4 || false === u4 && "-" != l4[4] ? n3.removeAttribute(l4) : n3.setAttribute(l4, "popover" == l4 && 1 == u4 ? "" : u4));
     }
   }
   function V(n3) {
@@ -165,29 +165,29 @@
     };
   }
   function q(n3, u4, t4, i5, r4, o4, e4, f4, c4, a4) {
-    var s4, h5, p5, v4, y5, d5, _5, k4, x5, M3, I2, P4, A5, H3, T6, j5, F4 = u4.type;
+    var s4, h5, p5, v4, y5, d5, _5, k4, x5, M4, I2, P4, A5, H3, T6, j5, F4 = u4.type;
     if (void 0 !== u4.constructor) return null;
     128 & t4.__u && (c4 = !!(32 & t4.__u), o4 = [f4 = u4.__e = t4.__e]), (s4 = l.__b) && s4(u4);
     n: if ("function" == typeof F4) {
       h5 = e4.length;
       try {
-        if (x5 = u4.props, M3 = F4.prototype && F4.prototype.render, I2 = (s4 = F4.contextType) && i5[s4.__c], P4 = s4 ? I2 ? I2.props.value : s4.__ : i5, t4.__c ? k4 = (p5 = u4.__c = t4.__c).__ = p5.__E : (M3 ? u4.__c = p5 = new F4(x5, P4) : (u4.__c = p5 = new C(x5, P4), p5.constructor = F4, p5.render = Q), I2 && I2.sub(p5), p5.state || (p5.state = {}), p5.__n = i5, v4 = p5.__d = true, p5.__h = [], p5._sb = []), M3 && null == p5.__s && (p5.__s = p5.state), M3 && null != F4.getDerivedStateFromProps && (p5.__s == p5.state && (p5.__s = m({}, p5.__s)), m(p5.__s, F4.getDerivedStateFromProps(x5, p5.__s))), y5 = p5.props, d5 = p5.state, p5.__v = u4, v4) M3 && null == F4.getDerivedStateFromProps && null != p5.componentWillMount && p5.componentWillMount(), M3 && null != p5.componentDidMount && p5.__h.push(p5.componentDidMount);
+        if (x5 = u4.props, M4 = F4.prototype && F4.prototype.render, I2 = (s4 = F4.contextType) && i5[s4.__c], P4 = s4 ? I2 ? I2.props.value : s4.__ : i5, t4.__c ? k4 = (p5 = u4.__c = t4.__c).__ = p5.__E : (M4 ? u4.__c = p5 = new F4(x5, P4) : (u4.__c = p5 = new C(x5, P4), p5.constructor = F4, p5.render = Q), I2 && I2.sub(p5), p5.state || (p5.state = {}), p5.__n = i5, v4 = p5.__d = true, p5.__h = [], p5._sb = []), M4 && null == p5.__s && (p5.__s = p5.state), M4 && null != F4.getDerivedStateFromProps && (p5.__s == p5.state && (p5.__s = m({}, p5.__s)), m(p5.__s, F4.getDerivedStateFromProps(x5, p5.__s))), y5 = p5.props, d5 = p5.state, p5.__v = u4, v4) M4 && null == F4.getDerivedStateFromProps && null != p5.componentWillMount && p5.componentWillMount(), M4 && null != p5.componentDidMount && p5.__h.push(p5.componentDidMount);
         else {
-          if (M3 && null == F4.getDerivedStateFromProps && x5 !== y5 && null != p5.componentWillReceiveProps && p5.componentWillReceiveProps(x5, P4), u4.__v == t4.__v || !p5.__e && null != p5.shouldComponentUpdate && false === p5.shouldComponentUpdate(x5, p5.__s, P4)) {
+          if (M4 && null == F4.getDerivedStateFromProps && x5 !== y5 && null != p5.componentWillReceiveProps && p5.componentWillReceiveProps(x5, P4), u4.__v == t4.__v || !p5.__e && null != p5.shouldComponentUpdate && false === p5.shouldComponentUpdate(x5, p5.__s, P4)) {
             u4.__v != t4.__v && (p5.props = x5, p5.state = p5.__s, p5.__d = false), u4.__e = t4.__e, u4.__k = t4.__k, u4.__k.some(function(n4) {
               n4 && (n4.__ = u4);
             }), w.push.apply(p5.__h, p5._sb), p5._sb = [], p5.__h.length && e4.push(p5), f4 = $(t4);
             break n;
           }
-          null != p5.componentWillUpdate && p5.componentWillUpdate(x5, p5.__s, P4), M3 && null != p5.componentDidUpdate && p5.__h.push(function() {
+          null != p5.componentWillUpdate && p5.componentWillUpdate(x5, p5.__s, P4), M4 && null != p5.componentDidUpdate && p5.__h.push(function() {
             p5.componentDidUpdate(y5, d5, _5);
           });
         }
-        if (p5.context = P4, p5.props = x5, p5.__P = n3, p5.__e = false, A5 = l.__r, H3 = 0, M3) p5.state = p5.__s, p5.__d = false, A5 && A5(u4), s4 = p5.render(p5.props, p5.state, p5.context), w.push.apply(p5.__h, p5._sb), p5._sb = [];
+        if (p5.context = P4, p5.props = x5, p5.__P = n3, p5.__e = false, A5 = l.__r, H3 = 0, M4) p5.state = p5.__s, p5.__d = false, A5 && A5(u4), s4 = p5.render(p5.props, p5.state, p5.context), w.push.apply(p5.__h, p5._sb), p5._sb = [];
         else do {
           p5.__d = false, A5 && A5(u4), s4 = p5.render(p5.props, p5.state, p5.context), p5.state = p5.__s;
         } while (p5.__d && ++H3 < 25);
-        p5.state = p5.__s, null != p5.getChildContext && (i5 = m(m({}, i5), p5.getChildContext())), M3 && !v4 && null != p5.getSnapshotBeforeUpdate && (_5 = p5.getSnapshotBeforeUpdate(y5, d5)), T6 = null != s4 && s4.type === S && null == s4.key ? E(s4.props.children) : s4, f4 = L(n3, g(T6) ? T6 : [T6], u4, t4, i5, r4, o4, e4, f4, c4, a4), p5.base = u4.__e, u4.__u &= -161, p5.__h.length && e4.push(p5), k4 && (p5.__E = p5.__ = null);
+        p5.state = p5.__s, null != p5.getChildContext && (i5 = m(m({}, i5), p5.getChildContext())), M4 && !v4 && null != p5.getSnapshotBeforeUpdate && (_5 = p5.getSnapshotBeforeUpdate(y5, d5)), T6 = null != s4 && s4.type === S && null == s4.key ? E(s4.props.children) : s4, f4 = L(n3, g(T6) ? T6 : [T6], u4, t4, i5, r4, o4, e4, f4, c4, a4), p5.base = u4.__e, u4.__u &= -161, p5.__h.length && e4.push(p5), k4 && (p5.__E = p5.__ = null);
       } catch (n4) {
         if (e4.length = h5, u4.__v = null, c4 || null != o4) {
           if (n4.then) {
@@ -264,22 +264,22 @@
     if (i5 = n3.__k) for (r4 = 0; r4 < i5.length; r4++) i5[r4] && K(i5[r4], u4, t4 || "function" != typeof n3.type);
     t4 || b(n3.__e), n3.__c = n3.__ = n3.__e = void 0;
   }
-  function Q(n3, l5, u4) {
+  function Q(n3, l4, u4) {
     return this.constructor(n3, u4);
   }
   function R(u4, t4, i5) {
     var r4, o4, e4, f4;
     t4 == document && (t4 = document.documentElement), l.__ && l.__(u4, t4), o4 = (r4 = "function" == typeof i5) ? null : i5 && i5.__k || t4.__k, e4 = [], f4 = [], q(t4, u4 = (!r4 && i5 || t4).__k = k(S, null, [u4]), o4 || d, d, t4.namespaceURI, !r4 && i5 ? [i5] : o4 ? null : t4.firstChild ? n.call(t4.childNodes) : null, e4, !r4 && i5 ? i5 : o4 ? o4.__e : t4.firstChild, r4, f4), D(e4, u4, f4), u4.props.children = null;
   }
-  function W(l5, u4, t4) {
-    var i5, r4, o4, e4, f4 = m({}, l5.props);
-    for (o4 in l5.type && l5.type.defaultProps && (e4 = l5.type.defaultProps), u4) "key" == o4 ? i5 = u4[o4] : "ref" == o4 ? r4 = u4[o4] : f4[o4] = void 0 === u4[o4] && null != e4 ? e4[o4] : u4[o4];
-    return arguments.length > 2 && (f4.children = arguments.length > 3 ? n.call(arguments, 2) : t4), x(l5.type, f4, i5 || l5.key, r4 || l5.ref, null);
+  function W(l4, u4, t4) {
+    var i5, r4, o4, e4, f4 = m({}, l4.props);
+    for (o4 in l4.type && l4.type.defaultProps && (e4 = l4.type.defaultProps), u4) "key" == o4 ? i5 = u4[o4] : "ref" == o4 ? r4 = u4[o4] : f4[o4] = void 0 === u4[o4] && null != e4 ? e4[o4] : u4[o4];
+    return arguments.length > 2 && (f4.children = arguments.length > 3 ? n.call(arguments, 2) : t4), x(l4.type, f4, i5 || l4.key, r4 || l4.ref, null);
   }
   function X(n3) {
-    function l5(n4) {
+    function l4(n4) {
       var u4, t4;
-      return this.getChildContext || (u4 = /* @__PURE__ */ new Set(), (t4 = {})[l5.__c] = this, this.getChildContext = function() {
+      return this.getChildContext || (u4 = /* @__PURE__ */ new Set(), (t4 = {})[l4.__c] = this, this.getChildContext = function() {
         return t4;
       }, this.componentWillUnmount = function() {
         u4 = null;
@@ -289,15 +289,15 @@
         });
       }, this.sub = function(n5) {
         u4.add(n5);
-        var l6 = n5.componentWillUnmount;
+        var l5 = n5.componentWillUnmount;
         n5.componentWillUnmount = function() {
-          u4 && u4.delete(n5), l6 && l6.call(n5);
+          u4 && u4.delete(n5), l5 && l5.call(n5);
         };
       }), n4.children;
     }
-    return l5.__c = "__cC" + y++, l5.__ = n3, l5.Provider = l5.__l = (l5.Consumer = function(n4, l6) {
-      return n4.children(l6);
-    }).contextType = l5, l5;
+    return l4.__c = "__cC" + y++, l4.__ = n3, l4.Provider = l4.__l = (l4.Consumer = function(n4, l5) {
+      return n4.children(l5);
+    }).contextType = l4, l4;
   }
   var n, l, u, t, i, r, o, e, f, c, a, s, h, p, v, y, d, w, _, g;
   var init_preact_module = __esm({
@@ -306,22 +306,22 @@
       w = [];
       _ = /acit|ex(?:s|g|n|p|$)|rph|grid|ows|mnc|ntw|ine[ch]|zoo|^ord|itera/i;
       g = Array.isArray;
-      n = w.slice, l = { __e: function(n3, l5, u4, t4) {
-        for (var i5, r4, o4; l5 = l5.__; ) if ((i5 = l5.__c) && !i5.__) try {
+      n = w.slice, l = { __e: function(n3, l4, u4, t4) {
+        for (var i5, r4, o4; l4 = l4.__; ) if ((i5 = l4.__c) && !i5.__) try {
           if ((r4 = i5.constructor) && null != r4.getDerivedStateFromError && (i5.setState(r4.getDerivedStateFromError(n3)), o4 = i5.__d), null != i5.componentDidCatch && (i5.componentDidCatch(n3, t4 || {}), o4 = i5.__d), o4) return i5.__E = i5;
-        } catch (l6) {
-          n3 = l6;
+        } catch (l5) {
+          n3 = l5;
         }
         throw n3;
       } }, u = 0, t = function(n3) {
         return null != n3 && void 0 === n3.constructor;
-      }, C.prototype.setState = function(n3, l5) {
+      }, C.prototype.setState = function(n3, l4) {
         var u4;
-        u4 = null != this.__s && this.__s != this.state ? this.__s : this.__s = m({}, this.state), "function" == typeof n3 && (n3 = n3(m({}, u4), this.props)), n3 && m(u4, n3), null != n3 && this.__v && (l5 && this._sb.push(l5), A(this));
+        u4 = null != this.__s && this.__s != this.state ? this.__s : this.__s = m({}, this.state), "function" == typeof n3 && (n3 = n3(m({}, u4), this.props)), n3 && m(u4, n3), null != n3 && this.__v && (l4 && this._sb.push(l4), A(this));
       }, C.prototype.forceUpdate = function(n3) {
         this.__v && (this.__e = true, n3 && this.__h.push(n3), A(this));
-      }, C.prototype.render = S, i = [], o = "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, e = function(n3, l5) {
-        return n3.__v.__b - l5.__v.__b;
+      }, C.prototype.render = S, i = [], o = "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, e = function(n3, l4) {
+        return n3.__v.__b - l4.__v.__b;
       }, H.__r = 0, f = Math.random().toString(8), c = "__d" + f, a = "__a" + f, s = /(PointerCapture)$|Capture$/i, h = 0, p = V(false), v = V(true), y = 0;
     }
   });
@@ -596,28 +596,28 @@
         while (void 0 !== i6) {
           var t5 = i6.S;
           if (t5.v === i6.v) {
-            for (var n4 = t5.t; void 0 !== n4; n4 = n4.x) if (n4.i === i6.i) n4.i = t5.i;
+            for (var r5 = t5.t; void 0 !== r5; r5 = r5.x) if (r5.i === i6.i) r5.i = t5.i;
           }
           i6 = i6.o;
         }
       })();
       while (void 0 !== h3) {
-        var n3 = h3;
+        var r4 = h3;
         h3 = void 0;
         s3++;
-        while (void 0 !== n3) {
-          var r4 = n3.u;
-          n3.u = void 0;
-          n3.f &= -3;
-          if (!(8 & n3.f) && w3(n3)) try {
-            n3.c();
-          } catch (n4) {
+        while (void 0 !== r4) {
+          var n3 = r4.u;
+          r4.u = void 0;
+          r4.f &= -3;
+          if (!(8 & r4.f) && w3(r4)) try {
+            r4.c();
+          } catch (r5) {
             if (!t4) {
-              i5 = n4;
+              i5 = r5;
               t4 = true;
             }
           }
-          n3 = r4;
+          r4 = n3;
         }
       }
       s3 = 0;
@@ -625,9 +625,9 @@
       if (t4) throw i5;
     } else v3--;
   }
-  function n2(i5) {
+  function r3(i5) {
     if (v3 > 0) return i5();
-    e3 = ++u3;
+    u3 = ++e3;
     v3++;
     try {
       return i5();
@@ -636,17 +636,17 @@
     }
   }
   function f3(i5) {
-    var t4 = o3, n3 = r3;
+    var t4 = o3, r4 = n2;
     o3 = void 0;
-    r3 = void 0;
+    n2 = void 0;
     try {
       return i5();
     } finally {
       o3 = t4;
-      r3 = n3;
+      n2 = r4;
     }
   }
-  function a3(i5) {
+  function d3(i5) {
     if (void 0 !== o3) {
       var t4 = i5.n;
       if (void 0 === t4 || t4.t !== o3) {
@@ -687,10 +687,10 @@
     for (var t4 = i5.s; void 0 !== t4; t4 = t4.n) if (t4.S.i !== t4.i || !t4.S.h() || t4.S.i !== t4.i) return true;
     return false;
   }
-  function _3(i5) {
+  function b2(i5) {
     for (var t4 = i5.s; void 0 !== t4; t4 = t4.n) {
-      var n3 = t4.S.n;
-      if (void 0 !== n3) t4.r = n3;
+      var r4 = t4.S.n;
+      if (void 0 !== r4) t4.r = r4;
       t4.S.n = t4;
       t4.i = -1;
       if (void 0 === t4.n) {
@@ -699,87 +699,90 @@
       }
     }
   }
-  function b2(i5) {
-    var t4 = i5.s, n3 = void 0;
+  function _3(i5) {
+    var t4 = i5.s, r4 = void 0;
     while (void 0 !== t4) {
-      var r4 = t4.p;
+      var n3 = t4.p;
       if (-1 === t4.i) {
         t4.S.U(t4);
-        if (void 0 !== r4) r4.n = t4.n;
-        if (void 0 !== t4.n) t4.n.p = r4;
-      } else n3 = t4;
+        if (void 0 !== n3) n3.n = t4.n;
+        if (void 0 !== t4.n) t4.n.p = n3;
+      } else r4 = t4;
       t4.S.n = t4.r;
       if (void 0 !== t4.r) t4.r = void 0;
-      t4 = r4;
+      t4 = n3;
     }
-    i5.s = n3;
+    i5.s = r4;
   }
-  function p3(i5, t4) {
+  function j3(i5, t4) {
     l3.call(this, void 0, t4);
     this.x = i5;
     this.s = void 0;
-    this.g = d3 - 1;
+    this.g = a3 - 1;
     this.f = 4;
   }
-  function g3(i5, t4) {
-    return new p3(i5, t4);
+  function O2(i5, t4) {
+    return new j3(i5, t4);
   }
-  function S2(i5) {
-    var n3 = i5.m;
-    i5.m = void 0;
-    if ("function" == typeof n3) {
+  function p3(i5) {
+    var r4 = i5.j;
+    i5.j = void 0;
+    if ("function" == typeof r4) {
       v3++;
-      var r4 = o3;
+      var n3 = o3;
       o3 = void 0;
       try {
-        n3();
+        r4();
       } catch (t4) {
         i5.f &= -2;
         i5.f |= 8;
-        m3(i5);
+        g3(i5);
         throw t4;
       } finally {
-        o3 = r4;
+        o3 = n3;
         t3();
       }
     }
   }
-  function m3(i5) {
+  function g3(i5) {
     for (var t4 = i5.s; void 0 !== t4; t4 = t4.n) t4.S.U(t4);
     i5.x = void 0;
     i5.s = void 0;
-    S2(i5);
+    p3(i5);
   }
-  function x3(i5) {
+  function S2(i5) {
     if (o3 !== this) throw new Error("Out-of-order effect");
-    b2(this);
+    _3(this);
     o3 = i5;
     this.f &= -2;
-    if (8 & this.f) m3(this);
-    t3();
+    try {
+      if (8 & this.f) g3(this);
+    } finally {
+      t3();
+    }
   }
-  function E2(i5, t4) {
+  function m3(i5, t4) {
     this.x = i5;
-    this.m = void 0;
+    this.j = void 0;
     this.s = void 0;
     this.u = void 0;
     this.f = 32;
     this.name = null == t4 ? void 0 : t4.name;
-    if (r3) r3.push(this);
+    if (n2) n2.push(this);
   }
-  function j3(i5, t4) {
-    var n3 = new E2(i5, t4);
+  function x3(i5, t4) {
+    var r4 = new m3(i5, t4);
     try {
-      n3.c();
+      r4.c();
     } catch (i6) {
-      n3.d();
+      r4.d();
       throw i6;
     }
-    var r4 = n3.d.bind(n3);
-    r4[Symbol.dispose] = r4;
-    return r4;
+    var n3 = r4.d.bind(r4);
+    n3[Symbol.dispose] = n3;
+    return n3;
   }
-  var i4, r3, o3, h3, v3, s3, u3, e3, c3, d3;
+  var i4, n2, o3, h3, v3, s3, e3, u3, c3, a3;
   var init_signals_core_module = __esm({
     "../node_modules/@preact/signals-core/dist/signals-core.module.js"() {
       i4 = /* @__PURE__ */ Symbol.for("preact-signals");
@@ -787,20 +790,20 @@
       h3 = void 0;
       v3 = 0;
       s3 = 0;
-      u3 = 0;
       e3 = 0;
+      u3 = 0;
       c3 = void 0;
-      d3 = 0;
+      a3 = 0;
       l3.prototype.brand = i4;
       l3.prototype.h = function() {
         return true;
       };
       l3.prototype.S = function(i5) {
-        var t4 = this, n3 = this.t;
-        if (n3 !== i5 && void 0 === i5.e) {
-          i5.x = n3;
+        var t4 = this, r4 = this.t;
+        if (r4 !== i5 && void 0 === i5.e) {
+          i5.x = r4;
           this.t = i5;
-          if (void 0 !== n3) n3.e = i5;
+          if (void 0 !== r4) r4.e = i5;
           else f3(function() {
             var i6;
             null == (i6 = t4.W) || i6.call(t4);
@@ -810,18 +813,18 @@
       l3.prototype.U = function(i5) {
         var t4 = this;
         if (void 0 !== this.t) {
-          var n3 = i5.e, r4 = i5.x;
-          if (void 0 !== n3) {
-            n3.x = r4;
+          var r4 = i5.e, n3 = i5.x;
+          if (void 0 !== r4) {
+            r4.x = n3;
             i5.e = void 0;
           }
-          if (void 0 !== r4) {
-            r4.e = n3;
+          if (void 0 !== n3) {
+            n3.e = r4;
             i5.x = void 0;
           }
           if (i5 === this.t) {
-            this.t = r4;
-            if (void 0 === r4) f3(function() {
+            this.t = n3;
+            if (void 0 === n3) f3(function() {
               var i6;
               null == (i6 = t4.Z) || i6.call(t4);
             });
@@ -830,10 +833,10 @@
       };
       l3.prototype.subscribe = function(i5) {
         var t4 = this;
-        return j3(function() {
-          var n3 = t4.value;
+        return x3(function() {
+          var r4 = t4.value;
           f3(function() {
-            return i5(n3);
+            return i5(r4);
           });
         }, { name: "sub" });
       };
@@ -853,7 +856,7 @@
         });
       };
       Object.defineProperty(l3.prototype, "value", { get: function() {
-        var i5 = a3(this);
+        var i5 = d3(this);
         if (void 0 !== i5) i5.i = this.i;
         return this.v;
       }, set: function(i5) {
@@ -861,31 +864,31 @@
           if (s3 > 100) throw new Error("Cycle detected");
           !(function(i6) {
             if (0 !== v3 && 0 === s3) {
-              if (i6.l !== e3) {
-                i6.l = e3;
+              if (i6.l !== u3) {
+                i6.l = u3;
                 c3 = { S: i6, v: i6.v, i: i6.i, o: c3 };
               }
             }
           })(this);
           this.v = i5;
           this.i++;
-          d3++;
+          a3++;
           v3++;
           try {
-            for (var n3 = this.t; void 0 !== n3; n3 = n3.x) n3.t.N();
+            for (var r4 = this.t; void 0 !== r4; r4 = r4.x) r4.t.N();
           } finally {
             t3();
           }
         }
       } });
-      p3.prototype = new l3();
-      p3.prototype.h = function() {
+      j3.prototype = new l3();
+      j3.prototype.h = function() {
         this.f &= -3;
         if (1 & this.f) return false;
         if (32 == (36 & this.f)) return true;
         this.f &= -5;
-        if (this.g === d3) return true;
-        this.g = d3;
+        if (this.g === a3) return true;
+        this.g = a3;
         this.f |= 1;
         if (this.i > 0 && !w3(this)) {
           this.f &= -2;
@@ -893,7 +896,7 @@
         }
         var i5 = o3;
         try {
-          _3(this);
+          b2(this);
           o3 = this;
           var t4 = this.x();
           if (16 & this.f || this.v !== t4 || 0 === this.i) {
@@ -907,18 +910,18 @@
           this.i++;
         }
         o3 = i5;
-        b2(this);
+        _3(this);
         this.f &= -2;
         return true;
       };
-      p3.prototype.S = function(i5) {
+      j3.prototype.S = function(i5) {
         if (void 0 === this.t) {
           this.f |= 36;
           for (var t4 = this.s; void 0 !== t4; t4 = t4.n) t4.S.S(t4);
         }
         l3.prototype.S.call(this, i5);
       };
-      p3.prototype.U = function(i5) {
+      j3.prototype.U = function(i5) {
         if (void 0 !== this.t) {
           l3.prototype.U.call(this, i5);
           if (void 0 === this.t) {
@@ -927,113 +930,113 @@
           }
         }
       };
-      p3.prototype.N = function() {
+      j3.prototype.N = function() {
         if (!(2 & this.f)) {
           this.f |= 6;
           for (var i5 = this.t; void 0 !== i5; i5 = i5.x) i5.t.N();
         }
       };
-      Object.defineProperty(p3.prototype, "value", { get: function() {
+      Object.defineProperty(j3.prototype, "value", { get: function() {
         if (1 & this.f) throw new Error("Cycle detected");
-        var i5 = a3(this);
+        var i5 = d3(this);
         this.h();
         if (void 0 !== i5) i5.i = this.i;
         if (16 & this.f) throw this.v;
         return this.v;
       } });
-      E2.prototype.c = function() {
+      m3.prototype.c = function() {
         var i5 = this.S();
         try {
           if (8 & this.f) return;
           if (void 0 === this.x) return;
           var t4 = this.x();
-          if ("function" == typeof t4) this.m = t4;
+          if ("function" == typeof t4) this.j = t4;
         } finally {
           i5();
         }
       };
-      E2.prototype.S = function() {
+      m3.prototype.S = function() {
         if (1 & this.f) throw new Error("Cycle detected");
         this.f |= 1;
         this.f &= -9;
-        S2(this);
-        _3(this);
+        p3(this);
+        b2(this);
         v3++;
         var i5 = o3;
         o3 = this;
-        return x3.bind(this, i5);
+        return S2.bind(this, i5);
       };
-      E2.prototype.N = function() {
+      m3.prototype.N = function() {
         if (!(2 & this.f)) {
           this.f |= 2;
           this.u = h3;
           h3 = this;
         }
       };
-      E2.prototype.d = function() {
+      m3.prototype.d = function() {
         this.f |= 8;
-        if (!(1 & this.f)) m3(this);
+        if (!(1 & this.f)) g3(this);
       };
-      E2.prototype.dispose = function() {
+      m3.prototype.dispose = function() {
         this.d();
       };
     }
   });
 
   // ../node_modules/@preact/signals/dist/signals.module.js
-  function g4(i5, r4) {
-    l[i5] = r4.bind(null, l[i5] || function() {
+  function b3(i5, n3) {
+    l[i5] = n3.bind(null, l[i5] || function() {
     });
   }
-  function b3(i5) {
-    if (d4) {
-      var n3 = d4;
-      d4 = void 0;
+  function y4(i5) {
+    if (p4) {
+      var n3 = p4;
+      p4 = void 0;
       n3();
     }
-    d4 = i5 && i5.S();
+    p4 = i5 && i5.S();
   }
-  function y4(i5) {
-    var n3 = this, t4 = i5.data, f4 = useSignal(t4);
-    f4.name = "ReactiveDom";
-    f4.value = t4;
+  function w4(i5) {
+    var n3 = this, r4 = i5.data, t4 = useSignal(r4);
+    t4.name = "ReactiveDom";
+    t4.value = r4;
     var e4 = T2(function() {
-      var i6 = n3, t5 = n3.__v;
-      while (t5 = t5.__) if (t5.__c) {
-        t5.__c.__$f |= 4;
+      var i6 = n3, r5 = n3.__v;
+      while (r5 = r5.__) if (r5.__c) {
+        r5.__c.__$f |= 4;
         break;
       }
-      var o4 = g3(function() {
-        var i7 = f4.value.value;
+      var o4 = O2(function() {
+        var i7 = t4.value.value;
         return 0 === i7 ? 0 : true === i7 ? "" : i7 || "";
-      }), e5 = g3(function() {
+      }), e5 = O2(function() {
         return !Array.isArray(o4.value) && !t(o4.value);
-      }), a5 = j3(function() {
-        this.N = F2;
+      }), u5 = x3(function() {
+        this.N = M;
         if (e5.value) {
           var n4 = o4.value;
           if (i6.__v && i6.__v.__e && 3 === i6.__v.__e.nodeType) i6.__v.__e.data = n4;
         }
-      }), v5 = n3.__$u.d;
+      }), c5 = n3.__$u.d;
       n3.__$u.d = function() {
-        a5();
-        v5.call(this);
+        u5();
+        c5.call(this);
       };
       return [e5, o4];
-    }, []), a4 = e4[0], v4 = e4[1];
-    return a4.value ? v4.peek() : v4.value;
+    }, []), u4 = e4[0], c4 = e4[1];
+    return u4.value ? c4.peek() : c4.value;
   }
-  function w4(i5, n3, r4, t4) {
-    var o4 = n3 in i5 && void 0 === i5.ownerSVGElement, f4 = y3(r4);
+  function k3(i5, n3, r4, t4) {
+    var f4 = n3 in i5 && void 0 === i5.ownerSVGElement, o4 = y3(r4);
     return { o: function(i6, n4) {
-      f4.value = i6;
+      o4.value = i6;
       t4 = n4;
-    }, d: j3(function() {
-      this.N = F2;
-      var r5 = f4.value.value;
+    }, d: x3(function() {
+      this.N = M;
+      var r5 = o4.value.value;
       if (t4[n3] !== r5) {
         t4[n3] = r5;
-        if (o4) i5[n3] = r5;
+        if (f4) i5[n3] = r5;
         else if (null != r5 && (false !== r5 || "-" === n3[4])) i5.setAttribute(n3, r5);
         else i5.removeAttribute(n3);
       }
@@ -1047,146 +1050,149 @@
   function useComputed(i5, n3) {
     var r4 = A2(i5);
     r4.current = i5;
-    h4.__$f |= 4;
+    d4.__$f |= 4;
     return T2(function() {
-      return g3(function() {
+      return O2(function() {
         return r4.current();
       }, n3);
     }, []);
   }
-  function A3() {
-    n2(function() {
-      var i5;
-      while (i5 = m4.shift()) l4.call(i5);
-    });
-  }
   function T4() {
-    if (1 === m4.push(this)) (l.requestAnimationFrame || k3)(A3);
+    r3(function() {
+      var i5;
+      while (i5 = _4.shift()) h4.call(i5);
+    });
   }
   function x4() {
-    n2(function() {
-      var i5;
-      while (i5 = _4.shift()) l4.call(i5);
-    });
+    if (1 === _4.push(this)) (l.requestAnimationFrame || q3)(T4);
   }
   function F2() {
-    if (1 === _4.push(this)) (l.requestAnimationFrame || q3)(x4);
+    r3(function() {
+      var i5;
+      while (i5 = g4.shift()) h4.call(i5);
+    });
+  }
+  function M() {
+    if (1 === g4.push(this)) (l.requestAnimationFrame || A3)(F2);
   }
   function useSignalEffect(i5, n3) {
     var r4 = A2(i5);
     r4.current = i5;
+    var t4 = d4;
     h2(function() {
-      return j3(function() {
-        this.N = T4;
-        return r4.current();
+      return x3(function() {
+        this.N = x4;
+        if (!(t4 && 8 & t4.__$f)) return r4.current();
       }, n3);
     }, []);
   }
-  var l4, h4, d4, p4, m4, _4, k3, q3;
+  var h4, d4, p4, m4, _4, g4, q3, A3;
   var init_signals_module = __esm({
     "../node_modules/@preact/signals/dist/signals.module.js"() {
       init_preact_module();
       init_hooks_module();
       init_signals_core_module();
       init_signals_core_module();
-      p4 = "undefined" != typeof window && !!window.__PREACT_SIGNALS_DEVTOOLS__;
-      m4 = [];
+      m4 = "undefined" != typeof window && !!window.__PREACT_SIGNALS_DEVTOOLS__;
       _4 = [];
-      j3(function() {
-        l4 = this.N;
+      g4 = [];
+      x3(function() {
+        h4 = this.N;
       })();
-      y4.displayName = "ReactiveTextNode";
-      Object.defineProperties(l3.prototype, { constructor: { configurable: true, value: void 0 }, type: { configurable: true, value: y4 }, props: { configurable: true, get: function() {
+      w4.displayName = "ReactiveTextNode";
+      Object.defineProperties(l3.prototype, { constructor: { configurable: true, value: k(S, null).constructor }, type: { configurable: true, value: w4 }, props: { configurable: true, get: function() {
         var i5 = this;
         return { data: { get value() {
           return i5.value;
         } } };
       } }, __b: { configurable: true, value: 1 } });
-      g4("__b", function(i5, n3) {
+      b3("__b", function(i5, n3) {
+        y4();
+        d4 = void 0;
         if ("string" == typeof n3.type) {
           var r4, t4 = n3.props;
-          for (var o4 in t4) if ("children" !== o4) {
-            var f4 = t4[o4];
-            if (f4 instanceof l3) {
+          for (var f4 in t4) if ("children" !== f4) {
+            var o4 = t4[f4];
+            if (o4 instanceof l3) {
               if (!r4) n3.__np = r4 = {};
-              r4[o4] = f4;
-              t4[o4] = f4.peek();
+              r4[f4] = o4;
+              t4[f4] = o4.peek();
             }
           }
         }
         i5(n3);
       });
-      g4("__r", function(i5, n3) {
-        i5(n3);
-        if (n3.type !== S) {
-          b3();
-          var r4, o4 = n3.__c;
-          if (o4) {
-            o4.__$f &= -2;
-            if (void 0 === (r4 = o4.__$u)) o4.__$u = r4 = (function(i6, n4) {
+      b3("__r", function(i5, r4) {
+        i5(r4);
+        if (r4.type !== S) {
+          y4();
+          var t4, f4 = r4.__c;
+          if (f4) {
+            f4.__$f &= -2;
+            if (void 0 === (t4 = f4.__$u)) f4.__$u = t4 = (function(i6, n3) {
               var r5;
-              j3(function() {
+              x3(function() {
                 r5 = this;
-              }, { name: n4 });
+              }, { name: n3 });
               r5.c = i6;
               return r5;
             })(/* @__PURE__ */ (function(i6) {
               return function() {
-                var n4;
-                if (p4) null == (n4 = this.y) || n4.call(this);
+                var n3;
+                if (m4) null == (n3 = this.y) || n3.call(this);
                 i6.__$f |= 1;
                 i6.setState({});
               };
-            })(o4), "function" == typeof n3.type ? n3.type.displayName || n3.type.name : "");
+            })(f4), "function" == typeof r4.type ? r4.type.displayName || r4.type.name : "");
           }
-          h4 = o4;
-          b3(r4);
+          d4 = f4;
+          y4(t4);
         }
       });
-      g4("__e", function(i5, n3, r4, t4) {
-        b3();
-        h4 = void 0;
+      b3("__e", function(i5, n3, r4, t4) {
+        y4();
+        d4 = void 0;
         i5(n3, r4, t4);
       });
-      g4("diffed", function(i5, n3) {
-        b3();
-        h4 = void 0;
+      b3("diffed", function(i5, n3) {
+        y4();
+        d4 = void 0;
         var r4;
         if ("string" == typeof n3.type && (r4 = n3.__e)) {
-          var t4 = n3.__np, o4 = n3.props, f4 = r4.U;
-          if (f4) for (var e4 in f4) {
-            var u4 = f4[e4];
+          var t4 = n3.__np, f4 = n3.props, o4 = r4.U;
+          if (o4) for (var e4 in o4) {
+            var u4 = o4[e4];
             if (!(void 0 === u4 || t4 && e4 in t4)) {
               u4.d();
-              f4[e4] = void 0;
+              o4[e4] = void 0;
             }
           }
           if (t4) {
-            if (!f4) {
-              f4 = {};
-              r4.U = f4;
+            if (!o4) {
+              o4 = {};
+              r4.U = o4;
             }
             for (var a4 in t4) {
-              var c4 = f4[a4], v4 = t4[a4];
+              var c4 = o4[a4], v4 = t4[a4];
               if (void 0 === c4) {
-                c4 = w4(r4, a4, v4, o4);
-                f4[a4] = c4;
-              } else c4.o(v4, o4);
+                c4 = k3(r4, a4, v4, f4);
+                o4[a4] = c4;
+              } else c4.o(v4, f4);
             }
           }
         }
         i5(n3);
       });
-      g4("unmount", function(i5, n3) {
+      b3("unmount", function(i5, n3) {
         if ("string" == typeof n3.type) {
           var r4 = n3.__e;
           if (r4) {
             var t4 = r4.U;
             if (t4) {
               r4.U = void 0;
-              for (var o4 in t4) {
-                var f4 = t4[o4];
-                if (f4) f4.d();
+              for (var f4 in t4) {
+                var o4 = t4[f4];
+                if (o4) o4.d();
               }
             }
           }
@@ -1199,6 +1205,7 @@
         } else {
           var c4 = n3.__c;
           if (c4) {
+            c4.__$f |= 8;
             var v4 = c4.__$u;
             if (v4) {
               c4.__$u = void 0;
@@ -1208,17 +1215,17 @@
         }
         i5(n3);
       });
-      g4("__h", function(i5, n3, r4, t4) {
+      b3("__h", function(i5, n3, r4, t4) {
         if (t4 < 3) n3.__$f |= 2;
         i5(n3, r4, t4);
       });
       C.prototype.shouldComponentUpdate = function(i5, n3) {
         if (this.__R) return true;
         var r4 = this.__$u, t4 = r4 && void 0 !== r4.s;
-        for (var o4 in n3) return true;
+        for (var f4 in n3) return true;
         if (this.__f || "boolean" == typeof this.u && true === this.u) {
-          var f4 = 2 & this.__$f;
-          if (!(t4 || f4 || 4 & this.__$f)) return true;
+          var o4 = 2 & this.__$f;
+          if (!(t4 || o4 || 4 & this.__$f)) return true;
           if (1 & this.__$f) return true;
         } else {
           if (!(t4 || 4 & this.__$f)) return true;
@@ -1228,14 +1235,14 @@
         for (var u4 in this.props) if (!(u4 in i5)) return true;
         return false;
       };
-      k3 = "undefined" == typeof requestAnimationFrame ? setTimeout : function(i5) {
+      q3 = "undefined" == typeof requestAnimationFrame ? setTimeout : function(i5) {
         var n3 = function() {
           clearTimeout(r4);
           cancelAnimationFrame(t4);
           i5();
         }, r4 = setTimeout(n3, 35), t4 = requestAnimationFrame(n3);
       };
-      q3 = function(i5) {
+      A3 = function(i5) {
         queueMicrotask(function() {
           queueMicrotask(i5);
         });
@@ -1246,7 +1253,7 @@
   // pages/new-tab/app/widget-list/widget-config.provider.js
   function WidgetConfigProvider(props) {
     const currentValues = useSignal(props.widgetConfigs);
-    j3(() => {
+    x3(() => {
       const unsub = props.api.onData((widgetConfig) => {
         currentValues.value = widgetConfig.data;
       });
@@ -2023,6 +2030,80 @@
       }
     ));
   }
+  function TextPastedColorIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "#FFC95C",
+        d: "M0 3.5C0 1.567 1.567 0 3.5 0H10.5C12.433 0 14 1.567 14 3.5V12.5C14 14.433 12.433 16 10.5 16H3.5C1.567 16 0 14.433 0 12.5V3.5Z"
+      }
+    ), /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "#783B13",
+        "fill-rule": "evenodd",
+        "clip-rule": "evenodd",
+        d: "M10.5 1H3.5C2.11929 1 1 2.11929 1 3.5V12.5C1 13.8807 2.11929 15 3.5 15H10.5C11.8807 15 13 13.8807 13 12.5V3.5C13 2.11929 11.8807 1 10.5 1ZM3.5 0C1.567 0 0 1.567 0 3.5V12.5C0 14.433 1.567 16 3.5 16H10.5C12.433 16 14 14.433 14 12.5V3.5C14 1.567 12.433 0 10.5 0H3.5Z"
+      }
+    ), /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "#FFEAB8",
+        d: "M2 3.5C2 3.22386 2.22386 3 2.5 3H11.5C11.7761 3 12 3.22386 12 3.5V12.5C12 13.3284 11.3284 14 10.5 14H3.5C2.67157 14 2 13.3284 2 12.5V3.5Z"
+      }
+    ), /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "#EEEEEE",
+        d: "M3 1.5C3 0.671573 3.67157 0 4.5 0H9.5C10.3284 0 11 0.671573 11 1.5V1.5C11 2.32843 10.3284 3 9.5 3H4.5C3.67157 3 3 2.32843 3 1.5V1.5Z"
+      }
+    ), /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "#686868",
+        "fill-rule": "evenodd",
+        "clip-rule": "evenodd",
+        d: "M9.5 1H4.5C4.22386 1 4 1.22386 4 1.5C4 1.77614 4.22386 2 4.5 2H9.5C9.77614 2 10 1.77614 10 1.5C10 1.22386 9.77614 1 9.5 1ZM4.5 0C3.67157 0 3 0.671573 3 1.5C3 2.32843 3.67157 3 4.5 3H9.5C10.3284 3 11 2.32843 11 1.5C11 0.671573 10.3284 0 9.5 0H4.5Z"
+      }
+    ), /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "#EEEEEE",
+        d: "M7.85212 12.1681L14.926 5.49846C15.6508 4.81502 15.6677 3.66779 14.9633 2.96334C14.2875 2.28759 13.1969 2.27156 12.5016 2.92715L5.39749 9.62531C5.13732 9.87062 4.94815 10.1816 4.84992 10.5254L4 13.5001L7.03467 12.633C7.34042 12.5457 7.62075 12.3862 7.85212 12.1681Z"
+      }
+    ), /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "#CCCCCC",
+        d: "M7.85212 12.168L15.4461 5.00797C15.8574 4.62021 15.801 3.95067 15.3307 3.63713C14.9906 3.41043 14.5392 3.44802 14.2413 3.72784L6.5 11L4 13.5L7.03467 12.633C7.34042 12.5456 7.62075 12.3862 7.85212 12.168Z"
+      }
+    ), /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "#686868",
+        "fill-rule": "evenodd",
+        "clip-rule": "evenodd",
+        d: "M12.1586 2.56336C13.0507 1.72225 14.4498 1.74282 15.3168 2.60979C16.2206 3.51358 16.199 4.98543 15.269 5.86225L8.19513 12.5319C7.90557 12.8049 7.55472 13.0045 7.17205 13.1138L4.13737 13.9809C3.96278 14.0307 3.77486 13.982 3.64646 13.8536C3.51806 13.7252 3.46937 13.5373 3.51925 13.3627L4.36917 10.388C4.49211 9.95771 4.72888 9.56853 5.0545 9.26152L12.1586 2.56336ZM14.6097 3.3169C14.1252 2.83236 13.3432 2.82086 12.8446 3.29095L5.74051 9.98911C5.54579 10.1727 5.40421 10.4054 5.33069 10.6628L4.72802 12.7721L6.89732 12.1523C7.12616 12.0869 7.33596 11.9676 7.50912 11.8043L14.583 5.13466C15.1027 4.64462 15.1148 3.82201 14.6097 3.3169Z"
+      }
+    ));
+  }
+  function AlertRecolorableIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "#EE1025",
+        d: "M11.058 1.826c-1.335-2.394-4.78-2.394-6.115 0L.501 9.796C-.799 12.129.888 15 3.56 15h8.883c2.671 0 4.358-2.871 3.058-5.204z"
+      }
+    ), /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "#fff",
+        "fill-rule": "evenodd",
+        "clip-rule": "evenodd",
+        d: "M7.526 4c-.286 0-.514.24-.5.525l.2 4c.014.266.233.475.5.475h.548c.267 0 .486-.209.5-.475l.2-4C8.988 4.239 8.76 4 8.474 4zM8 12c.552 0 1-.448 1-1s-.448-1-1-1-1 .448-1 1 .448 1 1 1"
+      }
+    ));
+  }
   function InfoIcon(props) {
     return /* @__PURE__ */ k("svg", { xmlns: "http://www.w3.org/2000/svg", width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", class: "info-icon", ...props }, /* @__PURE__ */ k(
       "path",
@@ -2297,6 +2378,24 @@
       }
     ));
   }
+  function Close16Icon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        d: "M13.817 3.067c.244-.244.244-.64 0-.884s-.64-.244-.884 0L8 7.116 3.067 2.183c-.244-.244-.64-.244-.884 0s-.244.64 0 .884L7.116 8l-4.933 4.933c-.244.244-.244.64 0 .884s.64.244.884 0L8 8.884l4.933 4.933c.244.244.64.244.884 0s.244-.64 0-.884L8.884 8z"
+      }
+    ));
+  }
+  function Check16Icon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        d: "M13.923 3.693c.239-.25.635-.258.884-.02.25.239.258.635.02.884l-7.592 7.937c-.607.635-1.628.614-2.209-.044l-3.87-4.385c-.228-.259-.203-.654.055-.882.26-.229.654-.204.883.055l3.87 4.384c.096.11.266.114.368.008z"
+      }
+    ));
+  }
   function Check12Icon(props) {
     return /* @__PURE__ */ k("svg", { width: "12", height: "12", fill: "none", viewBox: "0 0 12 12", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
       "path",
@@ -2437,7 +2536,7 @@
     for (var r4 in t4) if ("__source" !== r4 && n3[r4] !== t4[r4]) return true;
     return false;
   }
-  function M2(n3, t4) {
+  function M3(n3, t4) {
     this.props = n3, this.context = t4;
   }
   function N2(n3, e4) {
@@ -2510,14 +2609,14 @@
     var r4 = k(Y, { __v: n3, h: e4 });
     return r4.containerInfo = e4, r4;
   }
-  var T5, A4, O2, U2, H2, q4, G2, J2, K2, Q2, X2, en, rn, un, on, ln, fn;
+  var T5, A4, O3, U2, H2, q4, G2, J2, K2, Q2, X2, en, rn, un, on, ln, fn;
   var init_compat_module = __esm({
     "../node_modules/preact/compat/dist/compat.module.js"() {
       init_preact_module();
       init_preact_module();
       init_hooks_module();
       init_hooks_module();
-      (M2.prototype = new C()).isPureReactComponent = true, M2.prototype.shouldComponentUpdate = function(n3, t4) {
+      (M3.prototype = new C()).isPureReactComponent = true, M3.prototype.shouldComponentUpdate = function(n3, t4) {
         return E3(this.props, n3) || E3(this.state, t4);
       };
       T5 = l.__b;
@@ -2525,12 +2624,12 @@
         n3.type && n3.type.__f && n3.ref && (n3.props.ref = n3.ref, n3.ref = null), T5 && T5(n3);
       };
       A4 = "undefined" != typeof Symbol && Symbol.for && /* @__PURE__ */ Symbol.for("react.forward_ref") || 3911;
-      O2 = l.__e;
+      O3 = l.__e;
       l.__e = function(n3, t4, e4, r4) {
         if (n3.then) {
           for (var u4, o4 = t4; o4 = o4.__; ) if ((u4 = o4.__c) && u4.__c) return null == t4.__e && (t4.__e = e4.__e, t4.__k = e4.__k || []), u4.__c(n3, t4);
         }
-        O2(n3, t4, e4, r4);
+        O3(n3, t4, e4, r4);
       };
       U2 = l.unmount;
       l.unmount = function(n3) {
@@ -2543,7 +2642,7 @@
           o4 || r4.__z || (o4 = true, e4.__R = null, u4 ? u4(f4) : f4());
         };
         e4.__R = i5;
-        var l5 = e4.__P;
+        var l4 = e4.__P;
         e4.__P = null;
         var f4 = function() {
           if (!--r4.__u) {
@@ -2552,7 +2651,7 @@
               r4.__v.__k[0] = W2(n4, n4.__c.__P, n4.__c.__O);
             }
             var t5;
-            for (r4.setState({ __a: r4.__b = null }); t5 = r4.o.pop(); ) t5.__P = l5, t5.forceUpdate();
+            for (r4.setState({ __a: r4.__b = null }); t5 = r4.o.pop(); ) t5.__P = l4, t5.forceUpdate();
           }
         };
         r4.__u++ || 32 & t4.__u || r4.setState({ __a: r4.__b = r4.__v.__k[0] }), n3.then(i5, i5);
@@ -2628,10 +2727,10 @@
         "string" == typeof n3.type && (function(n4) {
           var t4 = n4.props, e4 = n4.type, u4 = {}, o4 = -1 == e4.indexOf("-");
           for (var i5 in t4) {
-            var l5 = t4[i5];
-            if (!("value" === i5 && "defaultValue" in t4 && null == l5 || Q2 && "children" === i5 && "noscript" === e4 || "class" === i5 || "className" === i5)) {
+            var l4 = t4[i5];
+            if (!("value" === i5 && "defaultValue" in t4 && null == l4 || Q2 && "children" === i5 && "noscript" === e4 || "class" === i5 || "className" === i5)) {
               var f4 = i5.toLowerCase();
-              "defaultValue" === i5 && "value" in t4 && null == t4.value ? i5 = "value" : "download" === i5 && true === l5 ? l5 = "" : "translate" === f4 && "no" === l5 ? l5 = false : "o" === f4[0] && "n" === f4[1] ? "ondoubleclick" === f4 ? i5 = "ondblclick" : "onchange" !== f4 || "input" !== e4 && "textarea" !== e4 || X2(t4.type) ? "onfocus" === f4 ? i5 = "onfocusin" : "onblur" === f4 ? i5 = "onfocusout" : J2.test(i5) && (i5 = f4) : f4 = i5 = "oninput" : o4 && G2.test(i5) ? i5 = i5.replace(K2, "-$&").toLowerCase() : null === l5 && (l5 = void 0), "oninput" === f4 && u4[i5 = f4] && (i5 = "oninputCapture"), u4[i5] = l5;
+              "defaultValue" === i5 && "value" in t4 && null == t4.value ? i5 = "value" : "download" === i5 && true === l4 ? l4 = "" : "translate" === f4 && "no" === l4 ? l4 = false : "o" === f4[0] && "n" === f4[1] ? "ondoubleclick" === f4 ? i5 = "ondblclick" : "onchange" !== f4 || "input" !== e4 && "textarea" !== e4 || X2(t4.type) ? "onfocus" === f4 ? i5 = "onfocusin" : "onblur" === f4 ? i5 = "onfocusout" : J2.test(i5) && (i5 = f4) : f4 = i5 = "oninput" : o4 && G2.test(i5) ? i5 = i5.replace(K2, "-$&").toLowerCase() : null === l4 && (l4 = void 0), "oninput" === f4 && u4[i5 = f4] && (i5 = "oninputCapture"), u4[i5] = l4;
             }
           }
           "select" == e4 && (u4.multiple && Array.isArray(u4.value) && (u4.value = F(t4.children).forEach(function(n5) {
@@ -3025,7 +3124,7 @@
         "transitionend",
         (e4) => {
           if (e4.target !== e4.currentTarget) return;
-          n2(() => {
+          r3(() => {
             displayChildren.value = visibility.value === "visible";
             animating.value = false;
             if (displayChildren.value === false) {
@@ -3039,7 +3138,7 @@
         "transitionstart",
         (e4) => {
           if (e4.target !== e4.currentTarget) return;
-          n2(() => {
+          r3(() => {
             animating.value = true;
             displayChildren.value = true;
           });
@@ -4133,15 +4232,15 @@
   });
 
   // ../node_modules/@babel/runtime/helpers/esm/iterableToArrayLimit.js
-  function _iterableToArrayLimit(r4, l5) {
+  function _iterableToArrayLimit(r4, l4) {
     var t4 = null == r4 ? null : "undefined" != typeof Symbol && r4[Symbol.iterator] || r4["@@iterator"];
     if (null != t4) {
       var e4, n3, i5, u4, a4 = [], f4 = true, o4 = false;
       try {
-        if (i5 = (t4 = t4.call(r4)).next, 0 === l5) {
+        if (i5 = (t4 = t4.call(r4)).next, 0 === l4) {
           if (Object(t4) !== t4) return;
           f4 = false;
-        } else for (; !(f4 = (e4 = i5.call(t4)).done) && (a4.push(e4.value), a4.length !== l5); f4 = true) ;
+        } else for (; !(f4 = (e4 = i5.call(t4)).done) && (a4.push(e4.value), a4.length !== l4); f4 = true) ;
       } catch (r5) {
         o4 = true, n3 = r5;
       } finally {
@@ -10125,6 +10224,7 @@
       AiChatForm_default = {
         form: "AiChatForm_form",
         textarea: "AiChatForm_textarea",
+        collapsed: "AiChatForm_collapsed",
         hasScroll: "AiChatForm_hasScroll",
         buttons: "AiChatForm_buttons",
         rightButtons: "AiChatForm_rightButtons",
@@ -10140,6 +10240,7 @@
   function AiChatForm({
     query,
     autoFocus,
+    collapsed = false,
     disabled,
     readOnly = false,
     onChange,
@@ -10175,7 +10276,14 @@
       const textArea = textareaRef.current;
       const form = formRef.current;
       if (!textArea || !form) return;
-      const { paddingTop, paddingBottom } = window.getComputedStyle(textArea);
+      const { paddingTop, paddingBottom, lineHeight } = window.getComputedStyle(textArea);
+      form.classList.toggle(AiChatForm_default.collapsed, collapsed);
+      if (collapsed) {
+        textArea.style.height = lineHeight;
+        textArea.scrollTop = 0;
+        form.classList.remove(AiChatForm_default.hasScroll);
+        return;
+      }
       textArea.style.height = "auto";
       textArea.style.height = `calc(${textArea.scrollHeight}px - ${paddingTop} - ${paddingBottom})`;
       if (textArea.scrollHeight > textArea.clientHeight) {
@@ -10183,7 +10291,7 @@
       } else {
         form.classList.remove(AiChatForm_default.hasScroll);
       }
-    }, [query, textareaRef]);
+    }, [query, textareaRef, collapsed]);
     const handleSubmit = (event) => {
       event.preventDefault();
       if (disabled || readOnly) return;
@@ -10330,6 +10438,7 @@
         placeholderTabs: "Omnibar_placeholderTabs",
         popover: "Omnibar_popover",
         spacer: "Omnibar_spacer",
+        spacerReserveTransition: "Omnibar_spacerReserveTransition",
         popup: "Omnibar_popup",
         field: "Omnibar_field",
         aiChatsList: "Omnibar_aiChatsList",
@@ -10527,9 +10636,30 @@
     if (upsell === "upgrade" || !isEligibleForFreeTrial) return "upgrade";
     return "tryForFree";
   }
+  function fitToOneLine(text2, textarea) {
+    measureContext ??= document.createElement("canvas").getContext("2d");
+    if (!measureContext) return text2;
+    const ctx = measureContext;
+    const style = window.getComputedStyle(textarea);
+    ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const width2 = textarea.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 2;
+    if (ctx.measureText(text2).width <= width2) return text2;
+    const chars = Array.from(text2);
+    const cut = (length2) => chars.slice(0, length2).join("").trimEnd() + "\u2026";
+    let low = 0;
+    let high = chars.length;
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2);
+      if (ctx.measureText(cut(mid)).width <= width2) low = mid;
+      else high = mid - 1;
+    }
+    return cut(low);
+  }
+  var measureContext;
   var init_utils4 = __esm({
     "pages/new-tab/app/omnibar/utils.js"() {
       "use strict";
+      measureContext = null;
     }
   });
 
@@ -11613,7 +11743,7 @@
       }, [all2, store]);
       return /* @__PURE__ */ k(Context.Provider, { value: store }, children);
     }
-    function useStateWithLocalPersistence5(tabId) {
+    function useStateWithLocalPersistence6(tabId) {
       const store = x2(Context);
       const [items, setItems] = d2(() => store?.byId(tabId) ?? []);
       const setter = q2(
@@ -11635,7 +11765,7 @@
         [items, setter]
       );
     }
-    return { Provider: Provider2, useStateWithLocalPersistence: useStateWithLocalPersistence5 };
+    return { Provider: Provider2, useStateWithLocalPersistence: useStateWithLocalPersistence6 };
   }
   function createPersistentFlag() {
     const Context = X(
@@ -11653,7 +11783,7 @@
       }, [all2, store]);
       return /* @__PURE__ */ k(Context.Provider, { value: store }, children);
     }
-    function useStateWithLocalPersistence5(tabId) {
+    function useStateWithLocalPersistence6(tabId) {
       const store = x2(Context);
       const [value2, setValue] = d2(() => store?.byId(tabId) ?? false);
       const setter = q2(
@@ -11669,7 +11799,7 @@
         [value2, setter]
       );
     }
-    return { Provider: Provider2, useStateWithLocalPersistence: useStateWithLocalPersistence5 };
+    return { Provider: Provider2, useStateWithLocalPersistence: useStateWithLocalPersistence6 };
   }
   function useQueryWithLocalPersistence(tabId) {
     const terms = x2(TextInputContext);
@@ -11728,7 +11858,7 @@
     if (message) throw new Error("Invariant failed: " + message);
     throw new Error("Invariant failed");
   }
-  var TextInputContext, ModeContext, TabAttachments, FileAttachments, ImageAttachments, OpenTabsList, AttachmentPrivacyGrant;
+  var TextInputContext, ModeContext, TabAttachments, FileAttachments, ImageAttachments, TextPastedAttachments, OpenTabsList, AttachmentPrivacyGrant;
   var init_PersistentOmnibarValuesProvider = __esm({
     "pages/new-tab/app/omnibar/components/PersistentOmnibarValuesProvider.js"() {
       "use strict";
@@ -11750,6 +11880,8 @@
       FileAttachments = /** @type {() => PersistentList<AttachedFile>} */
       createPersistentList();
       ImageAttachments = /** @type {() => PersistentList<AttachedImage>} */
+      createPersistentList();
+      TextPastedAttachments = /** @type {() => PersistentList<AttachedTextPasted>} */
       createPersistentList();
       OpenTabsList = /** @type {() => PersistentList<TabMetadata>} */
       createPersistentList();
@@ -12339,12 +12471,14 @@
         listItem: "AttachmentChip_listItem",
         enter: "AttachmentChip_enter",
         chipEnter: "AttachmentChip_chipEnter",
+        openable: "AttachmentChip_openable",
         tooltipContainer: "AttachmentChip_tooltipContainer",
         root: "AttachmentChip_root",
         imageFill: "AttachmentChip_imageFill",
         headerBand: "AttachmentChip_headerBand",
         title: "AttachmentChip_title",
         metadata: "AttachmentChip_metadata",
+        metadataInvalid: "AttachmentChip_metadataInvalid",
         info: "AttachmentChip_info",
         iconSlot: "AttachmentChip_iconSlot",
         icon: "AttachmentChip_icon",
@@ -12362,18 +12496,41 @@
     title,
     typeLabel,
     metadata,
+    metadataInvalid = false,
     tooltipLabel,
     onRemove,
     removeLabel,
-    enteringAnimationDelay = 0
+    enteringAnimationDelay = 0,
+    onOpen
   }) {
     const tooltip = tooltipLabel || title || "";
-    return /* @__PURE__ */ k("div", { class: AttachmentChip_default.listItem, "data-attachment-kind": attachmentKind }, /* @__PURE__ */ k("span", { class: AttachmentChip_default.enter, style: { animationDelay: enteringAnimationDelay ? `${enteringAnimationDelay}ms` : void 0 } }, /* @__PURE__ */ k(Tooltip, { content: tooltip, position: "above", className: AttachmentChip_default.tooltipContainer, ariaLabel: tooltip }, /* @__PURE__ */ k("span", { class: AttachmentChip_default.root }, imagePreview ? /* @__PURE__ */ k("span", { class: AttachmentChip_default.imageFill }, imagePreview) : /* @__PURE__ */ k("span", { class: AttachmentChip_default.headerBand }, /* @__PURE__ */ k("span", { class: AttachmentChip_default.title }, title)), !imagePreview && metadata && /* @__PURE__ */ k("span", { class: AttachmentChip_default.metadata }, metadata), !imagePreview && /* @__PURE__ */ k("span", { class: AttachmentChip_default.info }, /* @__PURE__ */ k("span", { class: AttachmentChip_default.iconSlot }, /* @__PURE__ */ k("span", { class: AttachmentChip_default.icon }, icon)), /* @__PURE__ */ k("span", { class: AttachmentChip_default.typeLabel }, typeLabel)), /* @__PURE__ */ k("span", { class: AttachmentChip_default.removeSlot }, /* @__PURE__ */ k(ChipRemoveButton, { onRemove, label: removeLabel }))))));
+    return /* @__PURE__ */ k("div", { class: AttachmentChip_default.listItem, "data-attachment-kind": attachmentKind }, /* @__PURE__ */ k(
+      "span",
+      {
+        class: (0, import_classnames12.default)(AttachmentChip_default.enter, onOpen && AttachmentChip_default.openable),
+        style: { animationDelay: enteringAnimationDelay ? `${enteringAnimationDelay}ms` : void 0 },
+        onClick: onOpen,
+        onKeyDown: (e4) => {
+          if (!onOpen || e4.target instanceof HTMLButtonElement) return;
+          if (e4.key === "Enter" || e4.key === " ") onOpen();
+        }
+      },
+      /* @__PURE__ */ k(Tooltip, { content: tooltip, position: "above", className: AttachmentChip_default.tooltipContainer, ariaLabel: tooltip }, /* @__PURE__ */ k("span", { class: AttachmentChip_default.root }, imagePreview ? /* @__PURE__ */ k("span", { class: AttachmentChip_default.imageFill }, imagePreview) : /* @__PURE__ */ k("span", { class: AttachmentChip_default.headerBand }, /* @__PURE__ */ k("span", { class: AttachmentChip_default.title }, title)), !imagePreview && metadata && /* @__PURE__ */ k(
+        "span",
+        {
+          class: (0, import_classnames12.default)(AttachmentChip_default.metadata, metadataInvalid && AttachmentChip_default.metadataInvalid),
+          "data-invalid": metadataInvalid || void 0
+        },
+        metadata
+      ), !imagePreview && /* @__PURE__ */ k("span", { class: AttachmentChip_default.info }, /* @__PURE__ */ k("span", { class: AttachmentChip_default.iconSlot }, /* @__PURE__ */ k("span", { class: AttachmentChip_default.icon }, icon)), /* @__PURE__ */ k("span", { class: AttachmentChip_default.typeLabel }, typeLabel)), /* @__PURE__ */ k("span", { class: AttachmentChip_default.removeSlot }, /* @__PURE__ */ k(ChipRemoveButton, { onRemove, label: removeLabel }))))
+    ));
   }
+  var import_classnames12;
   var init_AttachmentChip2 = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/attachments/AttachmentChip.js"() {
       "use strict";
       init_preact_module();
+      import_classnames12 = __toESM(require_classnames(), 1);
       init_Tooltip2();
       init_ChipRemoveButton2();
       init_AttachmentChip();
@@ -12545,6 +12702,232 @@
     }
   });
 
+  // pages/new-tab/app/omnibar/components/chat-tools/text-pasted/textPasted.js
+  function resolvePastedTextLimits(limits) {
+    const valid = (n3) => typeof n3 === "number" && Number.isInteger(n3) && n3 > 0;
+    const maxCharacters = valid(limits?.maxCharacters) ? (
+      /** @type {number} */
+      limits?.maxCharacters
+    ) : DEFAULT_PASTED_TEXT_LIMITS.maxCharacters;
+    const threshold = valid(limits?.pasteConversionThreshold) ? (
+      /** @type {number} */
+      limits?.pasteConversionThreshold
+    ) : DEFAULT_PASTED_TEXT_LIMITS.pasteConversionThreshold;
+    return { pasteConversionThreshold: Math.min(threshold, maxCharacters), maxCharacters };
+  }
+  function isConvertibleTextPaste(text2, threshold) {
+    return text2.length >= threshold && text2.trim().length > 0;
+  }
+  function promptLength(query, pastes) {
+    return pastes.reduce((count, paste) => count + paste.content.length, query.length);
+  }
+  function promptCharacterLimit({ maxCharacters, maxCharactersWithAttachments }) {
+    if (typeof maxCharactersWithAttachments !== "number" || maxCharactersWithAttachments <= 0) return maxCharacters;
+    return Math.min(maxCharactersWithAttachments, maxCharacters);
+  }
+  function textPastedExcerpt(content2) {
+    return content2.slice(0, TEXT_PASTED_EXCERPT_MAX_CHARS);
+  }
+  function textPastedSummary(content2) {
+    const text2 = content2.trimStart();
+    const lineBreak = text2.search(/\r?\n/);
+    const end = Math.min(lineBreak === -1 ? text2.length : lineBreak, TEXT_PASTED_SUMMARY_MAX_CHARS);
+    return end < text2.length ? `${text2.slice(0, end).trimEnd()}\u2026` : text2;
+  }
+  var DEFAULT_PASTED_TEXT_LIMITS, TEXT_PASTED_EXCERPT_MAX_CHARS, TEXT_PASTED_SUMMARY_MAX_CHARS;
+  var init_textPasted = __esm({
+    "pages/new-tab/app/omnibar/components/chat-tools/text-pasted/textPasted.js"() {
+      "use strict";
+      DEFAULT_PASTED_TEXT_LIMITS = /** @type {PastedTextLimits} */
+      { pasteConversionThreshold: 4e3, maxCharacters: 16e3 };
+      TEXT_PASTED_EXCERPT_MAX_CHARS = 200;
+      TEXT_PASTED_SUMMARY_MAX_CHARS = 60;
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/chat-tools/text-pasted/TextPastedModal.module.css
+  var TextPastedModal_default;
+  var init_TextPastedModal = __esm({
+    "pages/new-tab/app/omnibar/components/chat-tools/text-pasted/TextPastedModal.module.css"() {
+      TextPastedModal_default = {
+        modal: "TextPastedModal_modal",
+        header: "TextPastedModal_header",
+        closeButton: "TextPastedModal_closeButton",
+        note: "TextPastedModal_note",
+        textarea: "TextPastedModal_textarea",
+        footer: "TextPastedModal_footer",
+        count: "TextPastedModal_count",
+        countOverLimit: "TextPastedModal_countOverLimit",
+        countIcon: "TextPastedModal_countIcon",
+        footerButtons: "TextPastedModal_footerButtons",
+        footerButton: "TextPastedModal_footerButton",
+        footerButtonSecondary: "TextPastedModal_footerButtonSecondary",
+        footerButtonPrimary: "TextPastedModal_footerButtonPrimary",
+        footerButtonDestructive: "TextPastedModal_footerButtonDestructive"
+      };
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/chat-tools/text-pasted/TextPastedModal.js
+  function isOnBackdrop(e4) {
+    if (e4.target !== e4.currentTarget) return false;
+    const rect = (
+      /** @type {HTMLDialogElement} */
+      e4.currentTarget.getBoundingClientRect()
+    );
+    return e4.clientX < rect.left || e4.clientX > rect.right || e4.clientY < rect.top || e4.clientY > rect.bottom;
+  }
+  function TextPastedModal({ content: content2, otherPromptLength, maxCharacters, onSave, onDelete, onClose }) {
+    const { t: t4 } = useTypedTranslationWith(
+      /** @type {Strings} */
+      {}
+    );
+    const platformName = usePlatformName();
+    const locale = useLocale();
+    const numberFormatter = T2(() => getLocalizedNumberFormatter(locale), [locale]);
+    const ntp = useMessaging();
+    const [draft, setDraft] = d2(content2);
+    const dialogRef = A2(
+      /** @type {HTMLDialogElement|null} */
+      null
+    );
+    const textareaRef = A2(
+      /** @type {HTMLTextAreaElement|null} */
+      null
+    );
+    const pressedBackdropRef = A2(false);
+    h2(() => {
+      dialogRef.current?.showModal();
+      textareaRef.current?.focus();
+      ntp.telemetryEvent({ attributes: { name: "omnibar_pasted_text_dialog_opened" } });
+    }, [ntp]);
+    const totalLength = otherPromptLength + draft.length;
+    const tooLong = totalLength > maxCharacters;
+    const isBlank = !isConvertibleTextPaste(draft, 1);
+    const handleSave = () => {
+      if (draft !== content2) onSave(draft);
+      onClose();
+    };
+    const handleDelete = () => {
+      onDelete();
+      onClose();
+    };
+    const cancelButton = /* @__PURE__ */ k("button", { type: "button", class: (0, import_classnames13.default)(TextPastedModal_default.footerButton, TextPastedModal_default.footerButtonSecondary), onClick: onClose }, t4("omnibar_pastedTextModalCancel"));
+    const primaryButton = isBlank ? /* @__PURE__ */ k("button", { type: "button", class: (0, import_classnames13.default)(TextPastedModal_default.footerButton, TextPastedModal_default.footerButtonDestructive), onClick: handleDelete }, /* @__PURE__ */ k(TrashOutlineIcon, { "aria-hidden": "true" }), t4("omnibar_pastedTextModalDelete")) : /* @__PURE__ */ k("button", { type: "button", class: (0, import_classnames13.default)(TextPastedModal_default.footerButton, TextPastedModal_default.footerButtonPrimary), onClick: handleSave }, /* @__PURE__ */ k(Check16Icon, { "aria-hidden": "true" }), t4("omnibar_pastedTextModalSave"));
+    return /* @__PURE__ */ k(
+      "dialog",
+      {
+        ref: dialogRef,
+        "aria-labelledby": "text-pasted-modal-title",
+        class: TextPastedModal_default.modal,
+        "data-text-pasted-modal": true,
+        onPointerDown: (e4) => {
+          pressedBackdropRef.current = isOnBackdrop(e4);
+        },
+        onClick: (e4) => {
+          if (pressedBackdropRef.current && isOnBackdrop(e4)) onClose();
+          pressedBackdropRef.current = false;
+        },
+        onCancel: (e4) => {
+          e4.preventDefault();
+          onClose();
+        },
+        onDragEnter: (e4) => e4.stopPropagation(),
+        onDragOver: (e4) => e4.stopPropagation(),
+        onDrop: (e4) => e4.stopPropagation()
+      },
+      /* @__PURE__ */ k("header", { class: TextPastedModal_default.header }, /* @__PURE__ */ k("h4", { id: "text-pasted-modal-title" }, t4("omnibar_pastedTextModalTitle")), /* @__PURE__ */ k("button", { type: "button", class: TextPastedModal_default.closeButton, "aria-label": t4("omnibar_pastedTextModalClose"), onClick: onClose }, /* @__PURE__ */ k(Close16Icon, { "aria-hidden": "true" }))),
+      /* @__PURE__ */ k("p", { class: TextPastedModal_default.note }, t4("omnibar_pastedTextModalFormattingNote")),
+      /* @__PURE__ */ k(
+        "textarea",
+        {
+          ref: textareaRef,
+          class: TextPastedModal_default.textarea,
+          value: draft,
+          "aria-label": t4("omnibar_pastedTextModalTitle"),
+          "aria-invalid": tooLong || void 0,
+          "aria-describedby": "text-pasted-modal-count",
+          onInput: (e4) => setDraft(
+            /** @type {HTMLTextAreaElement} */
+            e4.currentTarget.value
+          )
+        }
+      ),
+      /* @__PURE__ */ k("footer", { class: TextPastedModal_default.footer }, /* @__PURE__ */ k("p", { id: "text-pasted-modal-count", class: (0, import_classnames13.default)(TextPastedModal_default.count, tooLong && TextPastedModal_default.countOverLimit), "aria-live": "polite" }, tooLong ? /* @__PURE__ */ k(S, null, /* @__PURE__ */ k(AlertRecolorableIcon, { class: TextPastedModal_default.countIcon, "aria-hidden": "true" }), t4("omnibar_pastedTextModalOverLimit", {
+        count: numberFormatter.format(totalLength),
+        over: numberFormatter.format(totalLength - maxCharacters)
+      })) : t4("omnibar_pastedTextModalCharacterCount", { count: String(draft.length) })), /* @__PURE__ */ k("div", { class: TextPastedModal_default.footerButtons }, platformName === "windows" ? /* @__PURE__ */ k(S, null, primaryButton, cancelButton) : /* @__PURE__ */ k(S, null, cancelButton, primaryButton)))
+    );
+  }
+  var import_classnames13;
+  var init_TextPastedModal2 = __esm({
+    "pages/new-tab/app/omnibar/components/chat-tools/text-pasted/TextPastedModal.js"() {
+      "use strict";
+      init_preact_module();
+      init_hooks_module();
+      import_classnames13 = __toESM(require_classnames(), 1);
+      init_types();
+      init_settings_provider();
+      init_Icons2();
+      init_EnvironmentProvider();
+      init_utils3();
+      init_textPasted();
+      init_TextPastedModal();
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/chat-tools/text-pasted/TextPastedChip.js
+  function TextPastedChip({ textPasted, onRemove, onEdit, promptLength: promptLength2, maxCharacters, enteringAnimationDelay }) {
+    const { t: t4 } = useTypedTranslationWith(
+      /** @type {Strings} */
+      {}
+    );
+    const [isModalOpen, setIsModalOpen] = d2(false);
+    const locale = useLocale();
+    const numberFormatter = T2(() => getLocalizedNumberFormatter(locale), [locale]);
+    const summary = textPastedSummary(textPasted.content);
+    return /* @__PURE__ */ k(S, null, /* @__PURE__ */ k(
+      AttachmentChip,
+      {
+        attachmentKind: "text",
+        icon: /* @__PURE__ */ k(TextPastedColorIcon, { width: 16, height: 16, "aria-hidden": "true" }),
+        title: textPastedExcerpt(textPasted.content),
+        typeLabel: t4("omnibar_pastedTextLabel"),
+        metadata: t4("omnibar_pastedTextChipCharacterCount", { count: numberFormatter.format(textPasted.content.length) }),
+        metadataInvalid: promptLength2 > maxCharacters,
+        tooltipLabel: summary || t4("omnibar_pastedTextLabel"),
+        onRemove,
+        removeLabel: summary ? t4("omnibar_removePastedTextLabel", { summary }) : t4("omnibar_removePastedTextFallbackLabel"),
+        enteringAnimationDelay,
+        onOpen: () => setIsModalOpen(true)
+      }
+    ), isModalOpen && /* @__PURE__ */ k(
+      TextPastedModal,
+      {
+        content: textPasted.content,
+        otherPromptLength: promptLength2 - textPasted.content.length,
+        maxCharacters,
+        onSave: onEdit,
+        onDelete: onRemove,
+        onClose: () => setIsModalOpen(false)
+      }
+    ));
+  }
+  var init_TextPastedChip = __esm({
+    "pages/new-tab/app/omnibar/components/chat-tools/text-pasted/TextPastedChip.js"() {
+      "use strict";
+      init_preact_module();
+      init_hooks_module();
+      init_types();
+      init_Icons2();
+      init_AttachmentChip2();
+      init_EnvironmentProvider();
+      init_utils3();
+      init_TextPastedModal2();
+      init_textPasted();
+    }
+  });
+
   // pages/new-tab/app/omnibar/components/chat-tools/attachments/useScrollToNewestChip.js
   function useScrollToNewestChip(count) {
     const listRef = A2(
@@ -12580,7 +12963,18 @@
   });
 
   // pages/new-tab/app/omnibar/components/chat-tools/attachments/AttachmentChips.js
-  function AttachmentChips({ tabs, files, images, onRemoveTab, onRemoveFile, onRemoveImage }) {
+  function AttachmentChips({
+    tabs,
+    files,
+    images,
+    textPasted = [],
+    onRemoveTab,
+    onRemoveFile,
+    onRemoveImage,
+    onRemoveTextPasted,
+    onEditTextPasted,
+    textPastedLimit = { promptLength: 0, maxCharacters: Number.POSITIVE_INFINITY }
+  }) {
     const { t: t4 } = useTypedTranslationWith(
       /** @type {Strings} */
       {}
@@ -12612,6 +13006,12 @@
             originalIndex,
             addedAtRelative: image.addedAtRelative
           }
+        )
+      ),
+      ...textPasted.map(
+        (entry) => (
+          /** @type {TextItem} */
+          { kind: "text", key: entry.id, textPasted: entry, addedAtRelative: entry.addedAtRelative }
         )
       )
     ].sort((a4, b4) => a4.addedAtRelative - b4.addedAtRelative);
@@ -12653,6 +13053,19 @@
               enteringAnimationDelay
             }
           );
+        case "text":
+          return /* @__PURE__ */ k(
+            TextPastedChip,
+            {
+              key: item.key,
+              textPasted: item.textPasted,
+              onRemove: () => onRemoveTextPasted?.(item.textPasted.id),
+              onEdit: (content2) => onEditTextPasted?.(item.textPasted.id, content2),
+              promptLength: textPastedLimit.promptLength,
+              maxCharacters: textPastedLimit.maxCharacters,
+              enteringAnimationDelay
+            }
+          );
         default: {
           const _exhaustiveCheck = item;
           console.error(`Unknown attachment item kind: ${_exhaustiveCheck}`);
@@ -12669,6 +13082,7 @@
       init_TabChips2();
       init_FileChip();
       init_ImageChip();
+      init_TextPastedChip();
       init_useScrollToNewestChip();
       init_AttachmentChips();
     }
@@ -12839,6 +13253,65 @@
     }
   });
 
+  // pages/new-tab/app/omnibar/components/chat-tools/text-pasted/useTextPasted.js
+  function useTextPasted({ tabId } = {}) {
+    const ntp = useMessaging();
+    const [attachedTextPasted, setAttachedTextPasted] = useStateWithLocalPersistence3(tabId);
+    const addTextPasted = q2(
+      (content2, threshold) => {
+        if (!isConvertibleTextPaste(content2, threshold)) return false;
+        nextId += 1;
+        const entry = { id: `text-pasted-${nextId}`, content: content2, addedAtRelative: performance.now() };
+        setAttachedTextPasted((prev) => [...prev, entry]);
+        ntp.telemetryEvent({ attributes: { name: "omnibar_pasted_text_attached" } });
+        return true;
+      },
+      [ntp, setAttachedTextPasted]
+    );
+    const removeTextPasted = q2(
+      (id) => {
+        setAttachedTextPasted((prev) => prev.filter((entry) => entry.id !== id));
+        ntp.telemetryEvent({ attributes: { name: "omnibar_pasted_text_removed" } });
+      },
+      [ntp, setAttachedTextPasted]
+    );
+    const updateTextPasted = q2(
+      (id, content2) => {
+        setAttachedTextPasted((prev) => prev.map((entry) => entry.id === id ? { ...entry, content: content2 } : entry));
+        ntp.telemetryEvent({ attributes: { name: "omnibar_pasted_text_edited" } });
+      },
+      [ntp, setAttachedTextPasted]
+    );
+    const clearTextPasted = q2(() => setAttachedTextPasted([]), [setAttachedTextPasted]);
+    const getTextPastedForSubmission = () => attachedTextPasted.length > 0 ? attachedTextPasted.map(({ content: content2 }) => ({ content: content2 })) : void 0;
+    const handlePaste = (event, threshold) => {
+      const text2 = event.clipboardData?.getData("text/plain");
+      if (!text2) return;
+      if (addTextPasted(text2, threshold)) event.preventDefault();
+    };
+    return {
+      attachedTextPasted,
+      addTextPasted,
+      removeTextPasted,
+      updateTextPasted,
+      clearTextPasted,
+      getTextPastedForSubmission,
+      handlePaste
+    };
+  }
+  var nextId, useStateWithLocalPersistence3;
+  var init_useTextPasted = __esm({
+    "pages/new-tab/app/omnibar/components/chat-tools/text-pasted/useTextPasted.js"() {
+      "use strict";
+      init_hooks_module();
+      init_types();
+      init_PersistentOmnibarValuesProvider();
+      init_textPasted();
+      nextId = 0;
+      ({ useStateWithLocalPersistence: useStateWithLocalPersistence3 } = TextPastedAttachments);
+    }
+  });
+
   // pages/new-tab/app/omnibar/components/chat-tools/attachments/AttachmentsProvider.js
   function AttachmentsProvider({ tabId, children }) {
     const { state } = x2(OmnibarContext);
@@ -12851,7 +13324,8 @@
       maxFiles: attachmentLimits?.files?.maxPerConversation,
       maxFileSizeMB: attachmentLimits?.files?.maxFileSizeMB
     });
-    return /* @__PURE__ */ k(AttachmentsContext.Provider, { value: { imageState, fileState, tabId } }, children);
+    const textPastedState = useTextPasted({ tabId });
+    return /* @__PURE__ */ k(AttachmentsContext.Provider, { value: { imageState, fileState, textPastedState, tabId } }, children);
   }
   function useAttachmentsContext() {
     const context = x2(AttachmentsContext);
@@ -12870,6 +13344,7 @@
       init_useSelectedModel();
       init_useFileAttachments();
       init_useImageAttachments();
+      init_useTextPasted();
       AttachmentsContext = X(null);
     }
   });
@@ -13045,14 +13520,26 @@
         separator: "Dropdown_separator",
         itemLabel: "Dropdown_itemLabel",
         itemName: "Dropdown_itemName",
-        sectionHeader: "Dropdown_sectionHeader"
+        sectionHeader: "Dropdown_sectionHeader",
+        sectionAction: "Dropdown_sectionAction"
       };
     }
   });
 
   // pages/new-tab/app/omnibar/components/chat-tools/dropdown/DropdownSectionHeader.js
-  function DropdownSectionHeader({ children, descriptionId }) {
-    return /* @__PURE__ */ k("li", { id: descriptionId, role: "presentation", class: Dropdown_default.sectionHeader }, children);
+  function DropdownSectionHeader({ children, descriptionId, actionLabel, onAction }) {
+    return /* @__PURE__ */ k("li", { id: descriptionId, role: "presentation", class: Dropdown_default.sectionHeader }, /* @__PURE__ */ k("span", null, children), actionLabel && onAction && /* @__PURE__ */ k(
+      "button",
+      {
+        type: "button",
+        class: Dropdown_default.sectionAction,
+        onClick: (event) => {
+          event.stopPropagation();
+          onAction();
+        }
+      },
+      actionLabel
+    ));
   }
   var init_DropdownSectionHeader = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/dropdown/DropdownSectionHeader.js"() {
@@ -13158,7 +13645,17 @@
 
   // pages/new-tab/app/omnibar/components/chat-tools/model-selector/ModelDropdown.js
   function getRowBadgeLabel(model, t4) {
-    return model.accessTier === "internal" ? t4("omnibar_modelBadgeInternal") : null;
+    if (model.isAvailable && model.accessTier !== "internal") return null;
+    switch (model.accessTier) {
+      case "plus":
+        return t4("omnibar_modelBadgePlus");
+      case "pro":
+        return t4("omnibar_modelBadgePro");
+      case "internal":
+        return t4("omnibar_modelBadgeInternal");
+      default:
+        return null;
+    }
   }
   function ModelDropdown({ sections, selectedModelId, dropdownPos, onClose, onSelect, onUpsell, className, ariaLabel, dropdownRef }) {
     const { t: t4 } = useTypedTranslationWith(
@@ -13215,12 +13712,14 @@
     };
     h2(() => {
       const frameId = window.requestAnimationFrame(() => {
-        dropdownRef?.current?.focus({ preventScroll: true });
+        const dropdown = dropdownRef?.current;
+        if (dropdown && !dropdown.contains(document.activeElement)) dropdown.focus({ preventScroll: true });
       });
       return () => window.cancelAnimationFrame(frameId);
     }, [dropdownRef]);
     const getOptionId = (index2) => `model-option-${allModels[index2]?.id ?? index2}`;
     const handleKeyDown = (e4) => {
+      if (e4.target !== e4.currentTarget && e4.key !== "Escape") return;
       switch (e4.key) {
         case "ArrowDown":
           e4.preventDefault();
@@ -13257,28 +13756,42 @@
           e4.preventDefault();
           onClose({ restoreFocus: true });
           break;
-        case "Tab":
-          window.setTimeout(() => onClose({ restoreFocus: false }), 0);
-          break;
       }
     };
     return /* @__PURE__ */ k(
       "ul",
       {
         ref: dropdownRef,
-        class: (0, import_classnames12.default)(ModelSelector_default.modelDropdown, className),
+        class: (0, import_classnames14.default)(ModelSelector_default.modelDropdown, className),
         tabIndex: -1,
         role: "listbox",
         "aria-label": ariaLabel,
         "aria-activedescendant": activeIndex >= 0 ? getOptionId(activeIndex) : void 0,
         style: { right: dropdownPos.right, left: dropdownPos.left, top: dropdownPos.top },
         onKeyDown: handleKeyDown,
+        onFocus: (event) => {
+          if (event.target !== event.currentTarget) clearActiveIndex();
+        },
+        onBlur: (event) => {
+          if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+            onClose({ restoreFocus: false });
+          }
+        },
         onMouseLeave: clearActiveIndex
       },
       sections.map((section, sectionIndex) => {
-        const needsDivider = sectionIndex > 0 && (Boolean(section.header) || hasGatedModelsAt[sectionIndex]);
+        const sectionCta = section.cta;
+        const needsDivider = sectionIndex > 0 && (Boolean(section.header) || Boolean(section.cta) || hasGatedModelsAt[sectionIndex]);
         const gatedSectionDescriptionId = section.header ? `model-gated-section-${sectionIndex}` : void 0;
-        return /* @__PURE__ */ k(S, { key: sectionIndex }, needsDivider && /* @__PURE__ */ k(DropdownSeparator, null), section.header && /* @__PURE__ */ k(DropdownSectionHeader, { descriptionId: gatedSectionDescriptionId }, section.header), section.items.map((model) => {
+        return /* @__PURE__ */ k(S, { key: sectionIndex }, needsDivider && /* @__PURE__ */ k(DropdownSeparator, null), (section.header || section.cta) && /* @__PURE__ */ k(
+          DropdownSectionHeader,
+          {
+            descriptionId: gatedSectionDescriptionId,
+            actionLabel: section.cta?.label,
+            onAction: sectionCta ? () => activateUpsell(sectionCta.upsell, true) : void 0
+          },
+          section.header
+        ), section.items.map((model) => {
           const Icon = getModelIcon(model.id);
           const optionIndex = optionIndexById.get(model.id) ?? -1;
           const badgeLabel = getRowBadgeLabel(model, t4);
@@ -13295,7 +13808,7 @@
               "aria-selected": model.isAvailable ? model.id === selectedModelId : isUpsellRow ? false : void 0,
               "aria-describedby": isUpsellRow ? gatedSectionDescriptionId : void 0,
               "aria-disabled": !model.isAvailable && !isUpsellRow || void 0,
-              class: (0, import_classnames12.default)(
+              class: (0, import_classnames14.default)(
                 ModelSelector_default.modelOption,
                 isInteractive && activeIndex === optionIndex && ModelSelector_default.modelOptionActive,
                 isUpsellRow && ModelSelector_default.modelOptionUpsell,
@@ -13319,13 +13832,13 @@
       })
     );
   }
-  var import_classnames12;
+  var import_classnames14;
   var init_ModelDropdown = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/model-selector/ModelDropdown.js"() {
       "use strict";
       init_preact_module();
       init_hooks_module();
-      import_classnames12 = __toESM(require_classnames(), 1);
+      import_classnames14 = __toESM(require_classnames(), 1);
       init_types();
       init_DropdownSectionHeader();
       init_DropdownSeparator();
@@ -13376,7 +13889,7 @@
         ref: modelButtonRef,
         type: "button",
         tabIndex: disabled || readOnly ? -1 : 0,
-        class: (0, import_classnames13.default)(ModelSelector_default.modelButton, readOnly && ModelSelector_default.modelButtonReadOnly, modelDropdownOpen && ModelSelector_default.modelButtonOpen),
+        class: (0, import_classnames15.default)(ModelSelector_default.modelButton, readOnly && ModelSelector_default.modelButtonReadOnly, modelDropdownOpen && ModelSelector_default.modelButtonOpen),
         "aria-label": ariaLabel,
         "aria-disabled": !disabled && readOnly || void 0,
         "aria-haspopup": readOnly ? void 0 : "listbox",
@@ -13404,13 +13917,13 @@
       }
     ));
   }
-  var import_classnames13;
+  var import_classnames15;
   var init_ModelSelector2 = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/model-selector/ModelSelector.js"() {
       "use strict";
       init_preact_module();
       init_hooks_module();
-      import_classnames13 = __toESM(require_classnames(), 1);
+      import_classnames15 = __toESM(require_classnames(), 1);
       init_Icons2();
       init_types();
       init_ModelDropdown();
@@ -13559,7 +14072,7 @@
         "aria-expanded": ariaExpanded,
         "aria-describedby": ariaDescribedBy,
         "aria-disabled": disabled || void 0,
-        class: (0, import_classnames14.default)(
+        class: (0, import_classnames16.default)(
           Dropdown_default.item,
           className,
           isActive && Dropdown_default.itemActive,
@@ -13578,13 +14091,13 @@
       trailingControl && /* @__PURE__ */ k("span", { class: Dropdown_default.trailingControl, onClick: (e4) => e4.stopPropagation() }, trailingControl)
     );
   }
-  var import_classnames14;
+  var import_classnames16;
   var init_DropdownItem = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/dropdown/DropdownItem.js"() {
       "use strict";
       init_preact_module();
       init_hooks_module();
-      import_classnames14 = __toESM(require_classnames(), 1);
+      import_classnames16 = __toESM(require_classnames(), 1);
       init_Dropdown();
     }
   });
@@ -13850,7 +14363,7 @@
       "ul",
       {
         ref: dropdownRef,
-        class: (0, import_classnames15.default)(Dropdown_default.dropdown, className),
+        class: (0, import_classnames17.default)(Dropdown_default.dropdown, className),
         tabIndex: -1,
         role,
         "aria-label": ariaLabel,
@@ -13859,17 +14372,17 @@
         onKeyDown: handleKeyDown,
         onMouseLeave: clearActiveIndex
       },
-      header && /* @__PURE__ */ k("li", { role: "presentation", class: (0, import_classnames15.default)(Dropdown_default.header, headerClassName) }, header),
+      header && /* @__PURE__ */ k("li", { role: "presentation", class: (0, import_classnames17.default)(Dropdown_default.header, headerClassName) }, header),
       items.length === 0 && emptyMessage ? /* @__PURE__ */ k("li", { role: "presentation", class: Dropdown_default.empty }, emptyMessage) : clonedItems
     );
   }
-  var import_classnames15;
+  var import_classnames17;
   var init_Dropdown2 = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/dropdown/Dropdown.js"() {
       "use strict";
       init_preact_module();
       init_hooks_module();
-      import_classnames15 = __toESM(require_classnames(), 1);
+      import_classnames17 = __toESM(require_classnames(), 1);
       init_DropdownSubmenu();
       init_Dropdown();
     }
@@ -13968,7 +14481,7 @@
         ref: buttonRef,
         type: "button",
         tabIndex: disabled ? -1 : 0,
-        class: (0, import_classnames16.default)(ReasoningPicker_default.reasoningButton, isOpen && ReasoningPicker_default.reasoningButtonOpen),
+        class: (0, import_classnames18.default)(ReasoningPicker_default.reasoningButton, isOpen && ReasoningPicker_default.reasoningButtonOpen),
         "aria-label": ariaLabel,
         "aria-haspopup": "listbox",
         "aria-expanded": isOpen,
@@ -13995,13 +14508,13 @@
       dropdownItems
     ));
   }
-  var import_classnames16;
+  var import_classnames18;
   var init_ReasoningPicker2 = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/reasoning-picker/ReasoningPicker.js"() {
       "use strict";
       init_preact_module();
       init_hooks_module();
-      import_classnames16 = __toESM(require_classnames(), 1);
+      import_classnames18 = __toESM(require_classnames(), 1);
       init_useDropdown();
       init_types();
       init_Dropdown2();
@@ -14111,7 +14624,7 @@
         ref: buttonRef,
         type: "button",
         tabIndex: disabled ? -1 : 0,
-        class: (0, import_classnames17.default)(ToolsMenu_default.toolsButton, isCollapsed && ToolsMenu_default.toolsButtonCollapsed),
+        class: (0, import_classnames19.default)(ToolsMenu_default.toolsButton, isCollapsed && ToolsMenu_default.toolsButtonCollapsed),
         "aria-label": t4("omnibar_toolsMenuLabel"),
         "aria-haspopup": "menu",
         "aria-expanded": menuOpen,
@@ -14171,12 +14684,12 @@
       })
     ));
   }
-  var import_classnames17;
+  var import_classnames19;
   var init_ToolsMenu2 = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/tools-menu/ToolsMenu.js"() {
       "use strict";
       init_preact_module();
-      import_classnames17 = __toESM(require_classnames(), 1);
+      import_classnames19 = __toESM(require_classnames(), 1);
       init_Icons2();
       init_types();
       init_useDropdown();
@@ -14408,7 +14921,7 @@
   // pages/new-tab/app/omnibar/components/chat-tools/tab-attachment/OpenTabsProvider.js
   function OpenTabsProvider({ tabId, enabled, children }) {
     const { getOpenTabs } = x2(OmnibarContext);
-    const [rawTabs, setRawTabs] = useStateWithLocalPersistence3(tabId);
+    const [rawTabs, setRawTabs] = useStateWithLocalPersistence4(tabId);
     const [isFetching, setIsFetching] = d2(false);
     const [hasFetched, setHasFetched] = d2(false);
     const openTabs = T2(() => [...rawTabs].reverse(), [rawTabs]);
@@ -14439,7 +14952,7 @@
     const value2 = T2(() => ({ openTabs, isLoadingTabs, refetchTabs }), [openTabs, isLoadingTabs, refetchTabs]);
     return /* @__PURE__ */ k(OpenTabsContext.Provider, { value: value2 }, children);
   }
-  var useStateWithLocalPersistence3, OpenTabsContext;
+  var useStateWithLocalPersistence4, OpenTabsContext;
   var init_OpenTabsProvider = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/tab-attachment/OpenTabsProvider.js"() {
       "use strict";
@@ -14447,7 +14960,7 @@
       init_hooks_module();
       init_OmnibarProvider();
       init_PersistentOmnibarValuesProvider();
-      ({ useStateWithLocalPersistence: useStateWithLocalPersistence3 } = OpenTabsList);
+      ({ useStateWithLocalPersistence: useStateWithLocalPersistence4 } = OpenTabsList);
       OpenTabsContext = X(
         /** @type {OpenTabsValue} */
         { openTabs: [], isLoadingTabs: false, refetchTabs: async () => {
@@ -14579,7 +15092,7 @@
             "aria-checked": isStaged,
             "aria-disabled": disabled || void 0,
             tabIndex: disabled ? -1 : 0,
-            class: (0, import_classnames18.default)(AttachTabsModal_default.checkboxItem, disabled && AttachTabsModal_default.checkboxItemDisabled),
+            class: (0, import_classnames20.default)(AttachTabsModal_default.checkboxItem, disabled && AttachTabsModal_default.checkboxItemDisabled),
             onClick: () => {
               if (!disabled) toggleStaged(tab);
             },
@@ -14591,14 +15104,14 @@
               }
             }
           },
-          /* @__PURE__ */ k("span", { class: (0, import_classnames18.default)(AttachTabsModal_default.checkboxIndicator, isStaged && AttachTabsModal_default.checkboxIndicatorChecked), "aria-hidden": "true" }, /* @__PURE__ */ k(Check12Icon, { class: AttachTabsModal_default.checkboxCheck })),
+          /* @__PURE__ */ k("span", { class: (0, import_classnames20.default)(AttachTabsModal_default.checkboxIndicator, isStaged && AttachTabsModal_default.checkboxIndicatorChecked), "aria-hidden": "true" }, /* @__PURE__ */ k(Check12Icon, { class: AttachTabsModal_default.checkboxCheck })),
           /* @__PURE__ */ k(TabFavicon, { favicon: tab.favicon, iconSize: 16, className: AttachTabsModal_default.favicon, fallbackClassName: AttachTabsModal_default.faviconFallback }),
           /* @__PURE__ */ k("span", { class: AttachTabsModal_default.tabTitle }, tab.title || tab.url)
         );
       });
     };
-    const cancelButton = /* @__PURE__ */ k("button", { type: "button", class: (0, import_classnames18.default)(AttachTabsModal_default.tabsFooterButton, AttachTabsModal_default.tabsFooterButtonSecondary), onClick: onClose }, t4("omnibar_attachTabsCancel"));
-    const confirmButton = /* @__PURE__ */ k("button", { type: "button", class: (0, import_classnames18.default)(AttachTabsModal_default.tabsFooterButton, AttachTabsModal_default.tabsFooterButtonPrimary), onClick: handleAttach }, t4("omnibar_attachTabsConfirm"));
+    const cancelButton = /* @__PURE__ */ k("button", { type: "button", class: (0, import_classnames20.default)(AttachTabsModal_default.tabsFooterButton, AttachTabsModal_default.tabsFooterButtonSecondary), onClick: onClose }, t4("omnibar_attachTabsCancel"));
+    const confirmButton = /* @__PURE__ */ k("button", { type: "button", class: (0, import_classnames20.default)(AttachTabsModal_default.tabsFooterButton, AttachTabsModal_default.tabsFooterButtonPrimary), onClick: handleAttach }, t4("omnibar_attachTabsConfirm"));
     return /* @__PURE__ */ k(
       "dialog",
       {
@@ -14637,13 +15150,13 @@
   function StatusRow({ text: text2 }) {
     return /* @__PURE__ */ k("li", { role: "presentation", class: AttachTabsModal_default.statusItem }, /* @__PURE__ */ k("span", { class: AttachTabsModal_default.statusText }, text2));
   }
-  var import_classnames18;
+  var import_classnames20;
   var init_AttachTabsModal2 = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/tab-attachment/AttachTabsModal.js"() {
       "use strict";
       init_preact_module();
       init_hooks_module();
-      import_classnames18 = __toESM(require_classnames(), 1);
+      import_classnames20 = __toESM(require_classnames(), 1);
       init_types();
       init_settings_provider();
       init_Icons2();
@@ -14689,7 +15202,7 @@
         id,
         role: "menuitemcheckbox",
         "aria-checked": isAttached,
-        class: (0, import_classnames19.default)(TabRows_default.tabItem, isActive && TabRows_default.tabItemActive),
+        class: (0, import_classnames21.default)(TabRows_default.tabItem, isActive && TabRows_default.tabItemActive),
         onMouseOver,
         onClick
       },
@@ -14702,15 +15215,15 @@
     return /* @__PURE__ */ k("li", { role: "presentation", class: TabRows_default.statusItem }, /* @__PURE__ */ k("span", { class: TabRows_default.statusText }, text2));
   }
   function TabsSectionHeader({ label, showGutter }) {
-    return /* @__PURE__ */ k("li", { role: "presentation", class: (0, import_classnames19.default)(TabRows_default.sectionHeader, showGutter && TabRows_default.sectionHeaderGutter) }, label);
+    return /* @__PURE__ */ k("li", { role: "presentation", class: (0, import_classnames21.default)(TabRows_default.sectionHeader, showGutter && TabRows_default.sectionHeaderGutter) }, label);
   }
-  var import_classnames19;
+  var import_classnames21;
   var init_TabRows2 = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/tab-attachment/TabRows.js"() {
       "use strict";
       init_preact_module();
       init_hooks_module();
-      import_classnames19 = __toESM(require_classnames(), 1);
+      import_classnames21 = __toESM(require_classnames(), 1);
       init_Icons2();
       init_TabFavicon();
       init_TabRows();
@@ -14777,7 +15290,7 @@
     return /* @__PURE__ */ k(
       "label",
       {
-        class: (0, import_classnames20.default)(ImageAttachment_default.toolButton, { [ImageAttachment_default.toolButtonDisabled]: disabled }),
+        class: (0, import_classnames22.default)(ImageAttachment_default.toolButton, { [ImageAttachment_default.toolButtonDisabled]: disabled }),
         "aria-label": ariaLabel,
         "aria-disabled": disabled,
         role: "button",
@@ -14837,7 +15350,7 @@
         ref: buttonRef,
         type: "button",
         tabIndex: disabled ? -1 : 0,
-        class: (0, import_classnames20.default)(ImageAttachment_default.toolButton, disabled && ImageAttachment_default.toolButtonDisabled),
+        class: (0, import_classnames22.default)(ImageAttachment_default.toolButton, disabled && ImageAttachment_default.toolButtonDisabled),
         "aria-label": t4("omnibar_attachMenuLabel"),
         "aria-haspopup": "menu",
         "aria-expanded": isOpen,
@@ -14992,13 +15505,13 @@
       tabsEnabled && renderRecentTabRows()
     );
   }
-  var import_classnames20, MAX_INLINE_RECENT_TABS, SCREENSHOT_SUBMENU_OFFSET;
+  var import_classnames22, MAX_INLINE_RECENT_TABS, SCREENSHOT_SUBMENU_OFFSET;
   var init_AttachMenu2 = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/tab-attachment/AttachMenu.js"() {
       "use strict";
       init_preact_module();
       init_hooks_module();
-      import_classnames20 = __toESM(require_classnames(), 1);
+      import_classnames22 = __toESM(require_classnames(), 1);
       init_types();
       init_Icons2();
       init_useDropdown();
@@ -15064,7 +15577,7 @@
           key: tab.tabId,
           role: "option",
           "aria-selected": attached,
-          class: (0, import_classnames21.default)(MentionPicker_default.row, isActive && MentionPicker_default.rowActive),
+          class: (0, import_classnames23.default)(MentionPicker_default.row, isActive && MentionPicker_default.rowActive),
           onMouseDown: (e4) => {
             e4.preventDefault();
           },
@@ -15088,13 +15601,13 @@
       );
     }))));
   }
-  var import_classnames21;
+  var import_classnames23;
   var init_MentionPicker2 = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/tab-attachment/MentionPicker.js"() {
       "use strict";
       init_preact_module();
       init_hooks_module();
-      import_classnames21 = __toESM(require_classnames(), 1);
+      import_classnames23 = __toESM(require_classnames(), 1);
       init_types();
       init_Icons2();
       init_TabFavicon();
@@ -15269,7 +15782,7 @@
   function useTabAttachments(tabId, maxTabs = Number.POSITIVE_INFINITY) {
     const { getTabContent } = x2(OmnibarContext);
     const { openTabs } = x2(OpenTabsContext);
-    const [attachedEntries, setAttachedEntries] = useStateWithLocalPersistence4(tabId);
+    const [attachedEntries, setAttachedEntries] = useStateWithLocalPersistence5(tabId);
     const attachedTabs = T2(() => {
       return attachedEntries.flatMap((entry) => {
         const tab = openTabs.find((t4) => t4.tabId === entry.tabId);
@@ -15341,7 +15854,7 @@
     );
     return state;
   }
-  var useStateWithLocalPersistence4;
+  var useStateWithLocalPersistence5;
   var init_useTabAttachments = __esm({
     "pages/new-tab/app/omnibar/components/chat-tools/tab-attachment/useTabAttachments.js"() {
       "use strict";
@@ -15349,7 +15862,7 @@
       init_OmnibarProvider();
       init_PersistentOmnibarValuesProvider();
       init_OpenTabsProvider();
-      ({ useStateWithLocalPersistence: useStateWithLocalPersistence4 } = TabAttachments);
+      ({ useStateWithLocalPersistence: useStateWithLocalPersistence5 } = TabAttachments);
     }
   });
 
@@ -15572,6 +16085,7 @@
     const { state, attachmentPrivacyDisclaimerShown, openAttachmentPrivacyLearnMore } = x2(OmnibarContext);
     const { imageState, fileState, tabId } = useAttachmentsContext();
     const allowed = state.config?.showAttachmentPrivacyDisclaimer === true;
+    const blocked = state.config?.usageLimits?.blocksPrompt === true;
     const [granted, setGranted] = AttachmentPrivacyGrant.useStateWithLocalPersistence(tabId);
     let attachmentKind = null;
     if (imageState.attachedImages.length > 0) {
@@ -15584,10 +16098,10 @@
         if (granted) setGranted(false);
         return;
       }
-      if (granted || !allowed) return;
+      if (granted || !allowed || blocked) return;
       setGranted(true);
       attachmentPrivacyDisclaimerShown(attachmentKind);
-    }, [attachmentKind, granted, allowed, setGranted, attachmentPrivacyDisclaimerShown]);
+    }, [attachmentKind, granted, allowed, blocked, setGranted, attachmentPrivacyDisclaimerShown]);
     const messageValues = {
       button: {
         click: () => {
@@ -15595,13 +16109,15 @@
         }
       }
     };
-    const presentation = attachmentKind && granted ? {
+    const presentation = attachmentKind && granted && !blocked ? {
       type: (
         /** @type {const} */
         "required"
       ),
       message: /* @__PURE__ */ k(Trans, { str: t4("omnibar_attachmentPrivacyDisclaimer"), values: messageValues }),
       secondaryText: "",
+      messageId: "omnibar-attachment-privacy-disclaimer",
+      muted: true,
       icon: (
         /** @type {const} */
         "info"
@@ -15656,7 +16172,7 @@
     return /* @__PURE__ */ k(
       "svg",
       {
-        class: (0, import_classnames22.default)(NoticeDrawer_default.glyph, NoticeDrawer_default.ring, NoticeDrawer_default[`severity_${severity}`]),
+        class: (0, import_classnames24.default)(NoticeDrawer_default.glyph, NoticeDrawer_default.ring, NoticeDrawer_default[`severity_${severity}`]),
         viewBox: "0 0 16 16",
         overflow: "visible",
         "aria-hidden": "true"
@@ -15692,7 +16208,7 @@
     );
   }
   function UsageLimitsAlertIcon() {
-    return /* @__PURE__ */ k("svg", { class: (0, import_classnames22.default)(NoticeDrawer_default.glyph, NoticeDrawer_default.alert), viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ k(
+    return /* @__PURE__ */ k("svg", { class: (0, import_classnames24.default)(NoticeDrawer_default.glyph, NoticeDrawer_default.alert), viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ k(
       "path",
       {
         class: NoticeDrawer_default.alertTriangle,
@@ -15709,7 +16225,7 @@
     ));
   }
   function NoticeGlyph({ icon, percent, severity }) {
-    const infoIcon = /* @__PURE__ */ k(InfoIcon, { class: (0, import_classnames22.default)(NoticeDrawer_default.glyph, NoticeDrawer_default.info), "aria-hidden": "true" });
+    const infoIcon = /* @__PURE__ */ k(InfoIcon, { class: (0, import_classnames24.default)(NoticeDrawer_default.glyph, NoticeDrawer_default.info), "aria-hidden": "true" });
     switch (icon) {
       case "ring":
         return /* @__PURE__ */ k(UsageLimitsRing, { percent, severity });
@@ -15718,7 +16234,7 @@
       case "convert":
         return /* @__PURE__ */ k(ConvertIcon, null);
       case "shield":
-        return /* @__PURE__ */ k(ShieldCheckIcon, { class: (0, import_classnames22.default)(NoticeDrawer_default.glyph, NoticeDrawer_default.shield), "aria-hidden": "true" });
+        return /* @__PURE__ */ k(ShieldCheckIcon, { class: (0, import_classnames24.default)(NoticeDrawer_default.glyph, NoticeDrawer_default.shield), "aria-hidden": "true" });
       case "announce":
         return /* @__PURE__ */ k(AnnounceIcon, null);
       case "info":
@@ -15731,7 +16247,7 @@
     }
   }
   function AnnounceIcon() {
-    return /* @__PURE__ */ k("svg", { class: (0, import_classnames22.default)(NoticeDrawer_default.glyph, NoticeDrawer_default.announce), viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ k(
+    return /* @__PURE__ */ k("svg", { class: (0, import_classnames24.default)(NoticeDrawer_default.glyph, NoticeDrawer_default.announce), viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ k(
       "path",
       {
         fill: "currentColor",
@@ -15784,7 +16300,7 @@
       "button",
       {
         type: "button",
-        class: (0, import_classnames22.default)(NoticeDrawer_default.ctaPrimary, showMenu ? NoticeDrawer_default.ctaPrimarySplit : NoticeDrawer_default.ctaPrimarySolo),
+        class: (0, import_classnames24.default)(NoticeDrawer_default.ctaPrimary, showMenu ? NoticeDrawer_default.ctaPrimarySplit : NoticeDrawer_default.ctaPrimarySolo),
         onClick: handlePrimary
       },
       showConvert ? /* @__PURE__ */ k(ConvertIcon, null) : null,
@@ -15865,7 +16381,7 @@
       "p",
       {
         id: messageId,
-        class: (0, import_classnames22.default)(
+        class: (0, import_classnames24.default)(
           NoticeDrawer_default.message,
           emphasize && NoticeDrawer_default.messageEmphasized,
           secondaryOnNewLine && NoticeDrawer_default.messageStacked,
@@ -15877,7 +16393,7 @@
       secondaryText ? /* @__PURE__ */ k("span", { class: NoticeDrawer_default.secondary }, secondaryText) : null
     ), cta && onSelectCta ? /* @__PURE__ */ k(UsageLimitsCtaControl, { cta, onSelectCta }) : null, onDismiss ? /* @__PURE__ */ k(DismissButton, { className: NoticeDrawer_default.dismiss, onClick: onDismiss }) : null);
   }
-  function NoticeDrawer({ revealed, onReservedHeightChange, launcherPromoVisibleRef }) {
+  function NoticeDrawer({ revealed, onReservedHeightChange, reserveSpace = false, launcherPromoVisibleRef }) {
     const termsDisclaimer = useTermsDisclaimerNotice();
     const attachmentPrivacy = useAttachmentPrivacyNotice();
     const usageLimits = useUsageLimitsDrawer();
@@ -15886,7 +16402,7 @@
     const { launcherPromoShown } = x2(OmnibarContext);
     const notices = visibleNotices([termsDisclaimer, usageLimits, attachmentPrivacy, createImageModelSwitch, launcherPromo]);
     const topType = notices[0]?.type;
-    const drawerRef = useReservedHeight(topType === "required", onReservedHeightChange);
+    const drawerRef = useReservedHeight(topType === "required" || reserveSpace && topType !== void 0, onReservedHeightChange);
     const isRevealed = topType !== void 0 && (revealed || topType !== "informational");
     const [shownAtMount] = d2(isRevealed);
     const launcherPromoVisible = isRevealed && launcherPromo !== null && notices.includes(launcherPromo);
@@ -15905,7 +16421,7 @@
       "div",
       {
         ref: drawerRef,
-        class: (0, import_classnames22.default)(NoticeDrawer_default.drawer, shownAtMount && NoticeDrawer_default.noSlideIn, !isRevealed && NoticeDrawer_default.hidden),
+        class: (0, import_classnames24.default)(NoticeDrawer_default.drawer, shownAtMount && NoticeDrawer_default.noSlideIn, !isRevealed && NoticeDrawer_default.hidden),
         "data-testid": "notice-drawer",
         role: "status",
         onMouseDown: keepComposerFocus
@@ -15913,13 +16429,13 @@
       /* @__PURE__ */ k("div", { class: NoticeDrawer_default.card }, notices.map((presentation, index2) => /* @__PURE__ */ k(NoticeRow, { key: index2, presentation })))
     );
   }
-  var import_classnames22, NOTICE_TYPES;
+  var import_classnames24, NOTICE_TYPES;
   var init_NoticeDrawer2 = __esm({
     "pages/new-tab/app/omnibar/components/NoticeDrawer.js"() {
       "use strict";
       init_preact_module();
       init_hooks_module();
-      import_classnames22 = __toESM(require_classnames(), 1);
+      import_classnames24 = __toESM(require_classnames(), 1);
       init_DismissButton2();
       init_Icons2();
       init_types();
@@ -15998,10 +16514,786 @@
     }
   });
 
+  // pages/new-tab/app/omnibar/components/suggested-prompts/SuggestedPromptsIcons.js
+  function EditIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        d: "M14.375 10c.345 0 .625.28.625.625V11c0 2.21-1.79 4-4 4H8.625C8.28 15 8 14.72 8 14.375s.28-.625.625-.625H11c1.519 0 2.75-1.231 2.75-2.75v-.375c0-.345.28-.625.625-.625m-3.62-8.287c.978-.93 2.526-.915 3.487.045l.045.046c.93.98.916 2.528-.045 3.488l-8.103 8.103c-.253.253-.555.45-.887.582l-.067.025-2.528.92c-.985.358-1.947-.583-1.611-1.575l.788-2.332.025-.07c.131-.353.336-.674.603-.94l8.246-8.247zm-7.41 9.176c-.138.138-.245.306-.314.49l-.013.037-.788 2.33 2.528-.918.035-.013c.173-.069.33-.172.463-.304l6.756-6.756c-.765-.382-1.385-1.002-1.767-1.766zm10.013-8.247c-.488-.488-1.278-.488-1.766 0l-.39.39.017.05c.268.802.897 1.431 1.7 1.699l.05.017.39-.39c.487-.487.487-1.278 0-1.766"
+      }
+    ));
+  }
+  function HomeIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        "fill-rule": "evenodd",
+        d: "M9.819.756c-1.016-.977-2.622-.977-3.638 0L1.192 5.549l-.009.009-.937.937C0 6.74 0 7.135.246 7.38c.204.205.515.238.754.1V12c0 2.21 1.79 4 4 4h1.857l.018.001H11c2.21 0 4-1.79 4-4V7.479c.239.138.55.105.754-.1.245-.244.245-.64 0-.884l-.937-.937-.009-.009zm1.074 13.994H11c1.519 0 2.75-1.231 2.75-2.75V6.266l-4.797-4.61c-.533-.51-1.373-.51-1.906 0L2.25 6.267V12c0 1.519 1.231 2.75 2.75 2.75h.107Q5 14.455 5 14.125v-5.25C5 7.839 5.84 7 6.875 7h2.25C10.161 7 11 7.84 11 8.875v5.25q-.002.331-.107.625m-1.758 0h-2.27c-.34-.006-.615-.283-.615-.625v-5.25c0-.345.28-.625.625-.625h2.25c.345 0 .625.28.625.625v5.25c0 .342-.274.62-.615.625",
+        "clip-rule": "evenodd"
+      }
+    ));
+  }
+  function IdeaIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        d: "M10 13.995c.345 0 .625.28.625.624v.132c0 .69-.561 1.25-1.252 1.249l-2.75-.005c-.69-.001-1.247-.56-1.248-1.248v-.127c0-.345.28-.625.624-.625.346 0 .626.279.626.624v.127l2.75.005v-.132c0-.345.28-.624.625-.624"
+      }
+    ), " ", /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        "fill-rule": "evenodd",
+        d: "M8 0c3.314 0 6 2.685 6 5.998 0 1.93-.912 3.646-2.327 4.742-.23.178-.34.402-.34.596v.076c0 1.058-.858 1.916-1.916 1.916H6.583c-1.058 0-1.916-.858-1.916-1.916v-.076c0-.194-.11-.418-.34-.596C2.913 9.644 2 7.927 2 5.998 2 2.685 4.686 0 8 0m0 1.333c-2.577 0-4.667 2.088-4.667 4.665v.07c.023 1.471.725 2.778 1.81 3.619.476.368.857.951.857 1.65v.075c0 .322.261.583.583.583h2.834c.322 0 .583-.26.583-.583v-.076c0-.698.38-1.28.856-1.649 1.103-.854 1.81-2.189 1.81-3.69v-.12c-.064-2.48-2.064-4.48-4.545-4.543z",
+        "clip-rule": "evenodd"
+      }
+    ));
+  }
+  function ImagesIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        d: "M14.25 4.63c1.328.777 2.03 2.37 1.613 3.929l-1.294 4.83c-.5 1.866-2.42 2.974-4.287 2.474l-4.83-1.294c-.448-.12-.853-.323-1.203-.587-.466-.352-.139-.982.445-.982h.083c.16 0 .314.055.453.135q.251.146.546.227l4.83 1.294c1.2.321 2.434-.391 2.756-1.591l1.294-4.83c.241-.901-.1-1.821-.793-2.36q-.195-.15-.413-.25c-.256-.12-.45-.36-.45-.642 0-.411.395-.723.779-.575q.24.09.471.223M8.5 0C10.433 0 12 1.567 12 3.5v5c0 1.933-1.567 3.5-3.5 3.5h-5C1.567 12 0 10.433 0 8.5v-5C0 1.567 1.567 0 3.5 0zM5.438 6.888c-.58-.335-1.295-.335-1.875 0L1.25 8.223V8.5c0 1.243 1.007 2.25 2.25 2.25h5c.784 0 1.475-.402 1.877-1.01zM3.5 1.25c-1.243 0-2.25 1.007-2.25 2.25v3.28l1.688-.975c.966-.558 2.158-.558 3.125 0l4.687 2.707V3.5c0-1.243-1.007-2.25-2.25-2.25zM7.938 3C8.524 3 9 3.476 9 4.063c0 .586-.476 1.062-1.062 1.062s-1.063-.476-1.063-1.062S7.351 3 7.938 3"
+      }
+    ));
+  }
+  function PaidIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        d: "M8 0c4.418 0 8 3.582 8 8s-3.582 8-8 8-8-3.582-8-8 3.582-8 8-8m0 1.25C4.272 1.25 1.25 4.272 1.25 8S4.272 14.75 8 14.75s6.75-3.022 6.75-6.75S11.728 1.25 8 1.25m.005.947q.226 0 .376.161.16.15.161.376v.084c.052.091.083.195.083.307v.331l.024.009q.688.118 1.268.57.215.171.215.45 0 .247-.172.43-.16.183-.419.204h-.054q-.225 0-.408-.129-.43-.268-.934-.268-.484 0-.752.236-.258.225-.258.677 0 .247.14.45.15.205.386.355.237.14.537.301.3.15.613.301.31.14.612.354.3.205.537.452.236.236.376.601.15.366.15.806 0 .59-.215 1.063-.203.462-.623.795-.408.323-.999.452l-.024.007v1.303c0 .345-.28.625-.625.625s-.625-.28-.625-.625v-1.249l-.025-.008q-.827-.119-1.547-.558-.236-.14-.28-.42-.01-.064-.01-.117 0-.216.118-.387.15-.225.408-.269.075-.01.14-.01.182 0 .354.096.645.387 1.279.387 1.116 0 1.117-.978 0-.258-.15-.483-.141-.226-.377-.387-.225-.161-.526-.322-.3-.172-.623-.322-.312-.15-.612-.355-.3-.215-.537-.44-.225-.237-.376-.58-.14-.345-.14-.763 0-.86.462-1.44.472-.59 1.3-.773.013-.005.025-.012v-.36c0-.111.031-.214.082-.305v-.086q0-.225.161-.376.161-.16.387-.16"
+      }
+    ));
+  }
+  function ChartIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        d: "m13.385 2.305-2.921.325c-.343.038-.652-.209-.69-.552s.209-.652.552-.69l3.506-.39c.892-.099 1.695.544 1.795 1.436l.39 3.506c.037.343-.21.652-.553.69s-.652-.209-.69-.552l-.343-3.084-4.156 5.566c-.368.491-1.061.598-1.56.24L6.56 7.246l-2.445 3.498c-.198.283-.587.352-.87.154s-.352-.587-.154-.87l2.518-3.602c.36-.515 1.07-.635 1.58-.269l2.158 1.555z",
+        fill: "currentColor"
+      }
+    ), " ", /* @__PURE__ */ k(
+      "path",
+      {
+        d: "M.625 1c.345 0 .625.28.625.625v10.25c0 1.036.84 1.875 1.875 1.875h12.25c.345 0 .625.28.625.625s-.28.625-.625.625H3.125C1.399 15 0 13.601 0 11.875V1.625C0 1.28.28 1 .625 1",
+        fill: "currentColor"
+      }
+    ));
+  }
+  function EmailIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        d: "M12 1c2.21 0 4 1.79 4 4v6c0 2.21-1.79 4-4 4H4c-2.21 0-4-1.79-4-4V5c0-2.21 1.79-4 4-4zM9.92 7.86c-1.129.878-2.71.878-3.84 0L1.371 4.19c-.078.256-.121.528-.121.809v6c0 1.519 1.231 2.75 2.75 2.75h8c1.519 0 2.75-1.231 2.75-2.75V5q-.002-.424-.122-.809zM4 2.25c-.784 0-1.49.329-1.99.854l4.838 3.769c.677.528 1.627.528 2.304 0l4.837-3.769c-.5-.525-1.206-.854-1.989-.854z"
+      }
+    ));
+  }
+  function GlobeIcon2(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        "fill-rule": "evenodd",
+        d: "M.016 7.482C.283 3.305 3.756 0 8 0s7.717 3.305 7.983 7.482q.026.115.012.225Q16 7.853 16 8c0 4.418-3.582 8-8 8s-8-3.582-8-8q0-.147.005-.293-.015-.11.011-.225m1.248.951c.167 2.642 1.854 4.871 4.197 5.823q-.23-.372-.416-.781c-.555-1.213-.92-2.787-1.018-4.518q-1.392-.195-2.763-.524m2.739-.742q-1.361-.2-2.7-.535c.306-2.46 1.938-4.51 4.158-5.412q-.23.372-.416.781c-.624 1.363-1.006 3.18-1.042 5.166m1.286 1.413c.108 1.516.435 2.852.893 3.85.59 1.292 1.28 1.796 1.818 1.796s1.227-.504 1.818-1.795c.457-1 .784-2.335.893-3.85-1.803.17-3.619.17-5.422 0m5.46-1.26c-1.828.184-3.67.184-5.498 0 .018-1.904.38-3.596.93-4.799C6.773 1.755 7.462 1.25 8 1.25s1.227.504 1.818 1.795c.55 1.203.912 2.895.931 4.8m1.224 1.113c-.099 1.731-.463 3.305-1.018 4.518q-.187.41-.416.781c2.343-.952 4.03-3.18 4.197-5.823q-1.372.33-2.763.524m2.725-1.801q-1.341.336-2.7.535c-.037-1.985-.42-3.803-1.043-5.166q-.187-.41-.416-.781c2.22.902 3.852 2.951 4.159 5.412",
+        "clip-rule": "evenodd"
+      }
+    ));
+  }
+  function KeyLoginIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k("g", { fill: "currentColor", "fill-rule": "evenodd", "clip-rule": "evenodd" }, " ", /* @__PURE__ */ k("path", { d: "M11 3c-1.105 0-2 .895-2 2s.895 2 2 2 2-.895 2-2-.895-2-2-2m-.75 2c0-.414.336-.75.75-.75s.75.336.75.75-.336.75-.75.75-.75-.336-.75-.75" }), " ", /* @__PURE__ */ k("path", { d: "M10.5-.01c-3.044 0-5.51 2.467-5.51 5.51q0 .424.062.832c.058.381-.037.702-.224.89l-4.03 4.03c-.518.517-.809 1.22-.809 1.952v.046c0 1.525 1.236 2.76 2.761 2.76H3c1.107 0 2.005-.894 2.01-2h.408c.301 0 .59-.119.803-.332l2.514-2.514c.188-.188.512-.282.896-.221q.426.068.869.068c3.044 0 5.51-2.467 5.51-5.511S13.544-.01 10.5-.01M6.26 5.5c0-2.341 1.899-4.24 4.24-4.24s4.24 1.899 4.24 4.24-1.899 4.24-4.24 4.24q-.342-.001-.67-.053c-.658-.104-1.437.02-1.994.578L5.362 12.74h-.737c-.49 0-.886.397-.886.886V14c0 .408-.33.74-.739.74h-.25c-.822 0-1.49-.667-1.49-1.49v-.046c0-.395.158-.774.437-1.054l4.03-4.03c.553-.553.681-1.325.582-1.978Q6.26 5.828 6.26 5.5" }), " "));
+  }
+  function LightThemeIcon2(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        d: "M6.63.463c-.09-.333-.432-.53-.765-.442-.334.09-.531.432-.442.766l.259.966c.089.333.432.531.765.442.334-.09.531-.432.442-.766zm3.688 13.765c-.089-.334-.432-.531-.765-.442s-.531.432-.442.765l.259.966c.09.334.432.532.765.442.334-.09.532-.432.442-.765zm1.925-11.364c-.245.244-.245.64 0 .884.244.244.64.244.883 0l.708-.707c.244-.244.244-.64 0-.884-.245-.244-.64-.244-.884 0zM2.166 12.94c-.244.244-.244.64 0 .884s.64.244.884 0l.707-.707c.244-.244.244-.64 0-.884s-.64-.244-.884 0z"
+      }
+    ), " ", /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        "fill-rule": "evenodd",
+        d: "M2.99 8.116c0-2.768 2.243-5.011 5.01-5.011s5.01 2.243 5.01 5.01-2.243 5.011-5.01 5.011-5.01-2.243-5.01-5.01M8 4.376c-2.065 0-3.74 1.674-3.74 3.74 0 2.065 1.675 3.739 3.74 3.739s3.74-1.674 3.74-3.74c0-2.065-1.675-3.739-3.74-3.739",
+        "clip-rule": "evenodd"
+      }
+    ), " ", /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        d: "M.797 5.414c-.334-.09-.677.108-.766.441-.09.334.109.677.442.766l.966.259c.333.09.676-.109.765-.442.09-.334-.108-.676-.442-.766zm13.764 3.688c-.333-.09-.676.108-.765.442-.09.333.108.676.442.765l.965.259c.334.09.677-.109.766-.442.09-.333-.109-.676-.442-.765zm-.765-2.664c-.09-.334.108-.676.442-.766l.965-.258c.334-.09.677.108.766.441.09.334-.109.677-.442.766l-.966.259c-.333.09-.676-.109-.765-.442M.031 10.126c-.09-.333.109-.676.442-.765l.966-.26c.333-.089.676.11.765.443.09.333-.108.676-.441.765l-.966.259c-.334.09-.677-.109-.766-.442m12.212 2.107c.244-.244.64-.244.884 0l.707.707c.244.245.244.64 0 .884s-.64.244-.884 0l-.707-.707c-.244-.244-.244-.64 0-.884M2.166 2.157c.245-.244.64-.244.884 0l.707.707c.244.244.244.64 0 .884s-.64.244-.883 0l-.708-.707c-.244-.244-.244-.64 0-.884M10.135.022c.334.089.532.432.442.765l-.259.966c-.089.333-.432.531-.765.442s-.531-.432-.442-.765L9.37.464c.09-.334.432-.532.765-.442M6.447 13.786c.334.09.531.432.442.766l-.259.966c-.09.333-.432.53-.765.441-.334-.089-.532-.432-.442-.765l.259-.966c.089-.333.432-.531.765-.442"
+      }
+    ));
+  }
+  function ChatsIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        d: "M7 0c3.503 0 6.406 2.3 6.92 5.303C15.192 6.293 16 7.76 16 9.397c0 1.387-.58 2.652-1.532 3.608l-.093.092c-.296.283-.362.747-.116 1.067l.025.03.54.633c.437.51.007 1.278-.655 1.16-2.025-.364-5.095-.98-6.4-1.589-.761-.28-1.444-.697-2.01-1.218-1.383.307-2.824.575-3.933.769-.663.115-1.091-.657-.651-1.166l.914-1.058c.278-.322.217-.81-.097-1.098l-.114-.107C.713 9.403 0 7.904 0 6.256 0 2.801 3.134 0 7 0m6.94 7.082c-.334 2.26-2.017 4.14-4.303 4.972-.552.254-1.373.509-2.308.752q.404.247.87.42l.05.017.047.022c.522.243 1.499.525 2.686.802.668.155 1.368.301 2.033.431-.352-.816-.085-1.748.495-2.303.786-.754 1.24-1.74 1.24-2.798 0-.835-.294-1.64-.81-2.315M7 1.25c-3.311 0-5.75 2.37-5.75 5.006l.002.123c.035 1.267.613 2.438 1.584 3.326.717.656.96 1.846.278 2.74.842-.16 1.752-.343 2.624-.54 1.465-.333 2.71-.68 3.376-.987l.047-.022.049-.017c2.15-.782 3.54-2.612 3.54-4.623l-.002-.123C12.674 3.546 10.26 1.25 7 1.25"
+      }
+    ));
+  }
+  function PuzzleIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        d: "M7.75 3c0-.966-.784-1.75-1.75-1.75S4.25 2.034 4.25 3c0 .463.18.884.474 1.197l.03.035c.146.18.18.427.088.641-.1.229-.325.377-.574.377H1.75c-.276 0-.5.224-.5.5v5.32c.038 1.487 1.255 2.68 2.75 2.68h6.25c.268 0 .486-.21.5-.474v-2.544c0-.25.148-.475.377-.574.228-.099.494-.052.676.118.313.295.734.474 1.197.474.966 0 1.75-.784 1.75-1.75S13.966 7.25 13 7.25c-.434 0-.83.158-1.137.42l-.06.054c-.182.17-.448.217-.676.118-.229-.1-.377-.325-.377-.574V5.75c0-.276-.224-.5-.5-.5H7.732c-.25 0-.475-.148-.574-.377-.099-.228-.052-.494.118-.676l.054-.06c.262-.306.42-.703.42-1.137M9 3c0 .35-.06.687-.17 1h1.42c.966 0 1.75.784 1.75 1.75v.42c.313-.11.65-.17 1-.17 1.657 0 3 1.343 3 3s-1.343 3-3 3c-.35 0-.687-.06-1-.171v1.466c-.026.946-.8 1.705-1.75 1.705H4C1.825 15 .056 13.265.001 11.103L0 11V5.75C0 4.784.784 4 1.75 4h1.42C3.06 3.687 3 3.35 3 3c0-1.657 1.343-3 3-3s3 1.343 3 3"
+      }
+    ));
+  }
+  function CreditCardIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        d: "M12 1c2.21 0 4 1.79 4 4v6c0 2.21-1.79 4-4 4H4c-2.21 0-4-1.79-4-4V5c0-2.21 1.79-4 4-4zM4 2.25C2.481 2.25 1.25 3.481 1.25 5v6c0 1.519 1.231 2.75 2.75 2.75h8c1.519 0 2.75-1.231 2.75-2.75V5c0-1.519-1.231-2.75-2.75-2.75zm1.375 8.5c.345 0 .625.28.625.625S5.72 12 5.375 12h-2.25c-.345 0-.625-.28-.625-.625s.28-.625.625-.625zm2.282 0c.33.018.593.29.593.625 0 .334-.263.607-.593.624L7.625 12h-.25c-.345 0-.625-.28-.625-.625s.28-.625.625-.625zm5.25 0c.33.018.593.29.593.625 0 .334-.263.607-.593.624l-.032.001h-3.25C9.28 12 9 11.72 9 11.375s.28-.625.625-.625zM5.5 7c.276 0 .5.224.5.5V9c0 .276-.224.5-.5.5H3c-.276 0-.5-.224-.5-.5V7.5c0-.276.224-.5.5-.5z"
+      }
+    ));
+  }
+  function DarkThemeIcon2(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        "fill-rule": "evenodd",
+        d: "M7.72 1.141C7.965.635 7.575-.013 6.95.07 3.028.583 0 3.938 0 8c0 4.419 3.582 8 8 8 3.546 0 6.552-2.306 7.601-5.5.198-.6-.37-1.102-.91-.956-.499.134-1.024.206-1.566.206-3.314 0-6-2.686-6-6 0-.936.214-1.82.595-2.609m-6.47 6.86c0-3.118 2.114-5.743 4.987-6.518-.235.714-.362 1.476-.362 2.267 0 4.004 3.246 7.25 7.25 7.25q.485 0 .954-.062C12.986 13.195 10.674 14.75 8 14.75c-3.728 0-6.75-3.022-6.75-6.75",
+        "clip-rule": "evenodd"
+      }
+    ), " ", /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        d: "M12.5.875c.414 0 .5.09.625.447.07.198.178.812.26 1.318.471.078.989.172 1.169.235.357.125.446.211.446.625s-.179.5-.446.625c-.142.066-.71.168-1.212.248-.075.438-.16.89-.217 1.056-.125.357-.21.446-.625.446-.414 0-.5-.178-.625-.446-.06-.128-.148-.602-.224-1.062-.48-.08-1.02-.177-1.205-.242C10.09 4 10 3.915 10 3.5c0-.414.09-.5.446-.625.18-.063.698-.157 1.169-.235.082-.506.19-1.12.26-1.318.125-.358.21-.447.625-.447"
+      }
+    ));
+  }
+  function ChevronLeftMediumIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        "fill-rule": "evenodd",
+        d: "M10.085 3.202c.234.253.217.649-.037.883L6.496 7.356c-.376.347-.376.941 0 1.288l3.552 3.271c.254.234.27.63.037.883-.234.254-.63.27-.883.037L5.649 9.563c-.913-.842-.913-2.284 0-3.126l3.553-3.272c.253-.234.649-.217.883.037",
+        "clip-rule": "evenodd"
+      }
+    ));
+  }
+  function ChevronRightMediumIcon(props) {
+    return /* @__PURE__ */ k("svg", { width: "16", height: "16", fill: "none", viewBox: "0 0 16 16", xmlns: "http://www.w3.org/2000/svg", ...props }, /* @__PURE__ */ k(
+      "path",
+      {
+        fill: "currentColor",
+        "fill-rule": "evenodd",
+        d: "M5.915 3.202c-.234.253-.217.649.037.883l3.552 3.271c.376.347.376.941 0 1.288l-3.552 3.271c-.254.234-.27.63-.037.883.234.254.63.27.883.037l3.553-3.272c.913-.842.913-2.284 0-3.126L6.798 3.165c-.253-.234-.649-.217-.883.037",
+        "clip-rule": "evenodd"
+      }
+    ));
+  }
+  var init_SuggestedPromptsIcons = __esm({
+    "pages/new-tab/app/omnibar/components/suggested-prompts/SuggestedPromptsIcons.js"() {
+      "use strict";
+      init_preact_module();
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/suggested-prompts/duckai-chat-56.data.svg
+  var duckai_chat_56_data_default;
+  var init_duckai_chat_56_data = __esm({
+    "pages/new-tab/app/omnibar/components/suggested-prompts/duckai-chat-56.data.svg"() {
+      duckai_chat_56_data_default = 'data:image/svg+xml,<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">%0A<path d="M4.23988 30.1228C3.25134 18.7903 13.1111 9.04061 26.2621 8.34652C39.4131 7.6525 50.8754 16.2768 51.8639 27.6092C52.237 31.8868 51.0637 35.9381 48.7518 39.3626C48.3848 39.9063 48.3231 40.6133 48.6291 41.224L51.1521 46.2595C51.5134 46.9806 50.9149 47.762 50.1216 47.6048L42.3344 46.0627C41.8934 45.9754 41.4446 46.0506 41.0635 46.2597C37.808 48.0454 33.9888 49.1661 29.8416 49.385C16.6907 50.079 5.22853 41.4551 4.23988 30.1228Z" fill="%23C19EDB"/>%0A<path d="M3.23518 30.1586C2.18919 18.1661 12.5901 8.0726 26.1588 7.35646C39.7341 6.64011 51.8211 15.5612 52.869 27.5733C53.2629 32.0895 52.0215 36.3532 49.6008 39.939C49.411 40.2203 49.3969 40.5572 49.5296 40.822L52.0528 45.8577C52.7829 47.3151 51.573 48.894 49.9699 48.5765L42.1829 47.0346C41.9899 46.9964 41.7787 47.0263 41.5876 47.1311C38.2047 48.9867 34.242 50.1482 29.9453 50.375C16.3701 51.0913 4.28313 42.1706 3.23518 30.1586ZM26.3658 9.33638C13.6326 10.0085 4.31399 19.4145 5.24496 30.0869C6.17435 40.7396 17.0118 49.0667 29.7383 48.3951C33.7359 48.1841 37.4114 47.1039 40.5395 45.388C41.1106 45.0748 41.7972 44.9549 42.4862 45.0913L50.2334 46.625L50.2519 46.6618C50.2539 46.6658 50.2531 46.6654 50.2523 46.6613L50.2702 46.6534L50.2733 46.6337C50.2775 46.6334 50.2781 46.634 50.2737 46.6332L50.2732 46.6332L50.2334 46.625L47.7287 41.6261C47.2495 40.6695 47.3594 39.5925 47.9035 38.7865C50.1064 35.5232 51.2115 31.6839 50.8592 27.645C49.9298 16.9923 39.0923 8.66476 26.3658 9.33638ZM50.2697 46.6534L50.2523 46.6613L50.2518 46.6485C50.2523 46.6438 50.2533 46.6412 50.2537 46.6404C50.2547 46.6397 50.2568 46.6384 50.2605 46.637C50.2644 46.6355 50.2692 46.6341 50.2733 46.6337L50.2697 46.6534Z" fill="%237D4794"/>%0A<path d="M25.7716 18.4804C26.3676 18.3354 27.0089 18.6096 27.3082 19.1391C27.9758 20.3807 28.4654 21.6178 29.1461 22.6982C29.5788 23.384 30.0921 24.0039 30.7399 24.373C30.8483 24.4341 30.9288 24.5379 30.965 24.6591C31.0011 24.7805 30.9901 24.9096 30.9328 25.0199C30.8755 25.1303 30.7763 25.2135 30.6564 25.2538C30.5364 25.294 30.405 25.2878 30.2926 25.2343C29.4009 24.8026 28.7329 24.0892 28.1842 23.3676C27.5326 22.5022 27.0153 21.5811 26.4933 20.7172C26.7635 22.4749 27.2733 24.419 26.1789 26.6269C26.1751 26.6333 26.1709 26.6396 26.1671 26.6459C25.339 27.8017 24.3502 28.4068 23.3781 28.8461C24.5019 28.7426 25.7235 28.7637 27.0675 29.353C28.7604 30.3565 29.5989 31.7873 30.3048 33.1459C30.1297 31.7006 30.0418 30.1229 30.9113 28.3979C30.914 28.3933 30.9168 28.3883 30.9196 28.3837C32.2904 26.4954 34.0634 26.1595 35.5333 25.6205C35.1328 25.5989 34.72 25.5796 34.3063 25.5712C34.199 25.5688 34.0914 25.5201 34.008 25.4433C33.9244 25.366 33.8719 25.2671 33.861 25.1606C33.8501 25.0541 33.8817 24.9464 33.9479 24.8539C34.0142 24.7619 34.1099 24.6924 34.2145 24.6684C34.8797 24.5175 35.5459 24.3025 36.2765 24.2138C36.5801 24.19 36.8917 24.2829 37.132 24.457C37.2122 24.5145 37.2856 24.5807 37.3517 24.6537C37.4794 24.7948 37.5792 24.9631 37.6408 25.1469C37.8441 25.6821 37.6103 26.4553 37.0133 26.7582C35.2725 27.7325 33.2878 28.4021 32.6696 29.4355C32.6682 29.4378 32.6665 29.44 32.6652 29.4423C31.9103 30.7331 32.4113 32.9722 32.5592 35.1821C32.6244 35.9212 32.0432 36.6431 31.3766 36.789C30.6897 36.969 29.9332 36.6666 29.5666 36.0424C28.4182 34.0682 27.5741 31.9099 26.1344 31.1406C24.9276 30.5161 22.892 31.0107 20.8102 31.1059C20.075 31.133 19.433 30.6347 19.2335 29.977C19.0127 29.354 19.3064 28.4747 19.987 28.1498C21.8074 27.2504 23.8221 26.7044 24.4787 25.6357C24.4805 25.6325 24.4826 25.6295 24.4845 25.6264C25.2457 24.3247 24.7924 22.0611 24.7233 19.8691C24.6743 19.2163 25.1917 18.5967 25.7716 18.4804ZM30.525 35.2577C30.5247 35.2727 30.5255 35.2877 30.527 35.3027C30.5266 35.2877 30.5255 35.2727 30.525 35.2577ZM36.2252 25.6645C36.2505 25.6763 36.2914 25.6802 36.3253 25.6664C36.2896 25.6642 36.2536 25.6623 36.2174 25.6601C36.22 25.6615 36.2225 25.6632 36.2252 25.6645ZM25.9957 19.9233C26.0049 19.9432 26.0161 19.9604 26.029 19.975C26.0177 19.9579 26.007 19.9403 25.9957 19.9233Z" fill="%237D4794"/>%0A</svg>%0A';
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/suggested-prompts/fire-56.data.svg
+  var fire_56_data_default;
+  var init_fire_56_data = __esm({
+    "pages/new-tab/app/omnibar/components/suggested-prompts/fire-56.data.svg"() {
+      fire_56_data_default = 'data:image/svg+xml,<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">%0A<path d="M37.1527 27.5627C34.6545 28.4859 35.8397 23.5504 35.2616 18.8057C34.3279 11.1537 29.8583 6.05641 25.3763 5.13965C25.0124 5.06521 24.7128 5.39849 24.76 5.76694C25.273 9.76733 23.3437 15.0002 21.5798 17.6007C21.3252 17.9761 20.7772 17.8315 20.6496 17.3962C20.0447 15.3342 18.7717 13.5706 16.4883 13.0688C16.1515 12.9948 15.86 13.284 15.8723 13.6286C16.0462 18.4995 13.2201 22.4192 11.654 27.2001C10.2477 31.4846 9.29757 37.6003 12.7404 42.7674C18.1552 50.9003 27.7823 51.6616 33.4547 50.5722C40.3696 49.2453 44.8363 44.5343 46.4682 39.3988C49.4871 29.8983 43.567 24.1881 43.1977 20.7619C43.1566 20.3798 42.8152 20.0391 42.4513 20.1627C38.6506 21.4532 38.982 26.8808 37.1524 27.5578L37.1527 27.5627Z" fill="%23F05F2B"/>%0A<path d="M23.7679 5.89443C23.6515 4.98716 24.4071 3.92091 25.5765 4.16006C30.6182 5.19132 35.2878 10.7655 36.2542 18.6845C36.4056 19.9276 36.4402 21.1715 36.4495 22.2978C36.459 23.45 36.443 24.4315 36.4856 25.2587C36.5066 25.6649 36.5407 25.9972 36.5911 26.2606C36.6281 26.4539 36.6685 26.5798 36.7015 26.6571C36.7074 26.6555 36.7134 26.6532 36.72 26.6513L36.805 26.62C36.8511 26.6029 37.0305 26.488 37.3079 25.8817C37.5803 25.2865 37.7844 24.6221 38.1302 23.7294C38.7607 22.1018 39.7673 20.0179 42.1292 19.2157C42.7134 19.0173 43.2523 19.2169 43.5989 19.5165C43.8892 19.7673 44.0893 20.1159 44.1663 20.4921L44.1917 20.6552L44.2317 20.9101C44.3548 21.528 44.6888 22.3053 45.1907 23.3505C45.7378 24.4896 46.4452 25.8753 47.0394 27.4491C48.2443 30.6412 49.0164 34.6819 47.4212 39.702C45.6835 45.1701 40.9347 50.1554 33.6429 51.5546C27.7833 52.6798 17.6431 51.9368 11.9075 43.3222C8.20298 37.7623 9.26879 31.2594 10.7034 26.8886L10.8567 26.4364C11.6401 24.1796 12.7056 22.0167 13.4876 20.0751C14.3489 17.9364 14.9519 15.892 14.8724 13.664C14.8434 12.8476 15.5165 11.9693 16.5013 12.0604L16.7024 12.0927L16.9583 12.1542C19.1863 12.7371 20.5333 14.3488 21.2796 16.1776C21.9305 15.0285 22.5826 13.5353 23.0657 11.9218C23.6824 9.862 23.9999 7.70417 23.7679 5.89443ZM25.8128 6.28408C25.9523 8.30478 25.5784 10.5032 24.9817 12.496C24.3195 14.708 23.3566 16.7627 22.4075 18.162C22.0271 18.7229 21.3895 18.9057 20.8372 18.7753C20.309 18.6505 19.8566 18.2465 19.6897 17.6776C19.2087 16.0377 18.3165 14.772 16.8763 14.2255C16.8458 16.6136 16.1704 18.7679 15.3431 20.8222C14.4741 22.9797 13.5068 24.8962 12.7522 27.0722L12.6038 27.5116C11.2688 31.5786 10.4439 37.0823 13.2854 41.7626L13.5726 42.2128V42.2138C18.6664 49.8643 27.7807 50.6432 33.2659 49.5897C39.8037 48.3352 43.9888 43.8984 45.5149 39.0956C46.9384 34.6157 46.2608 31.0507 45.1683 28.1562C44.6136 26.6868 43.9595 25.4087 43.387 24.2167C42.9182 23.2406 42.4674 22.251 42.2767 21.3222C41.158 21.9133 40.5322 23.0665 39.9954 24.452C39.7204 25.162 39.426 26.0618 39.1272 26.7147C38.9237 27.1596 38.6369 27.6881 38.1917 28.078L38.2034 28.2401L37.4993 28.5009C37.076 28.6573 36.5975 28.7409 36.1185 28.6122C35.6115 28.4759 35.2588 28.1445 35.0315 27.7733C34.8175 27.4238 34.6995 27.0192 34.6263 26.6366C34.5513 26.2452 34.5117 25.8104 34.4886 25.3612C34.443 24.4769 34.4584 23.392 34.4495 22.3134C34.4404 21.2088 34.4064 20.0557 34.2688 18.9267C33.4163 11.9404 29.5484 7.43001 25.8128 6.28408Z" fill="%239E2B08"/>%0A<path d="M38.1997 41.1199C38.3231 41.1059 38.4449 41.1361 38.5414 41.2073C38.6378 41.2785 38.7027 41.3858 38.7257 41.5077C38.7487 41.6299 38.727 41.7563 38.6759 41.8673C38.5002 42.2204 38.2954 42.5323 38.0715 42.8352C36.7822 44.5397 34.9944 45.8401 32.9222 46.588C31.8625 46.9656 30.751 47.1724 29.6421 47.2235C26.0965 47.3493 22.6685 46.1655 20.0868 43.8186C19.8164 43.5483 19.5472 43.2728 19.3236 42.8633C19.2733 42.7524 19.2529 42.6263 19.2777 42.5049C19.3025 42.3835 19.3695 42.2771 19.4672 42.2076C19.565 42.1381 19.6876 42.1093 19.8104 42.1259C19.9334 42.1423 20.0458 42.2032 20.134 42.2873C20.308 42.4172 20.6 42.5773 20.8788 42.7021C23.6333 43.842 26.693 44.3049 29.5015 44.1985C30.3886 44.1572 31.2593 44.0507 32.1174 43.8618C33.8042 43.4844 35.5332 42.8081 37.1041 41.8267C37.3753 41.6529 37.6385 41.4702 37.8714 41.2739C37.9623 41.1923 38.0762 41.1339 38.1997 41.1199Z" fill="%23FAB341"/>%0A</svg>%0A';
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/suggested-prompts/mask-green-56.data.svg
+  var mask_green_56_data_default;
+  var init_mask_green_56_data = __esm({
+    "pages/new-tab/app/omnibar/components/suggested-prompts/mask-green-56.data.svg"() {
+      mask_green_56_data_default = 'data:image/svg+xml,<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">%0A<path d="M25.4783 13.0529C36.9649 11.5713 46.0348 11.7092 50.3518 18.2298C54.4052 24.3474 53.6438 35.523 46.8317 38.947C41.2972 41.7312 36.762 39.9338 34.4671 37.1971C32.1722 34.4604 30.2602 33.8691 28.1977 34.1351C26.1352 34.4011 24.4349 35.4584 22.9096 38.6879C21.3878 41.9168 17.4573 44.8064 11.3938 43.5182C3.93543 41.9305 0.364423 31.318 2.73267 24.3722C5.25751 16.9691 13.9955 14.5341 25.4783 13.0529ZM43.3191 24.8686C42.9887 23.5043 40.7735 22.9178 38.3707 23.5593C35.9677 24.2009 34.2877 25.8279 34.6181 27.1922C34.9488 28.5563 37.1638 29.142 39.5664 28.5006C41.9693 27.859 43.6494 26.233 43.3191 24.8686ZM15.6798 26.4783C13.1928 26.4676 11.198 27.5971 11.2246 29.0006C11.2516 30.404 13.2902 31.5504 15.7771 31.5613C18.2638 31.572 20.2576 30.4433 20.2314 29.0401C20.2048 27.6365 18.1669 26.4892 15.6798 26.4783Z" fill="%2384BBA8"/>%0A<path d="M25.35 12.0612C31.108 11.3185 36.3665 10.9645 40.7582 11.6521C45.1783 12.3442 48.8222 14.1106 51.1841 17.6774L51.185 17.6773C53.367 20.9705 54.2184 25.5468 53.6566 29.7316C53.0954 33.9123 51.0843 37.9284 47.2803 39.8404C41.3264 42.8353 36.2899 40.927 33.7008 37.8395C32.6144 36.544 31.6772 35.8282 30.8368 35.4529C30.0137 35.0854 29.2114 35.0127 28.3252 35.127C27.4389 35.2413 26.6809 35.5151 25.9776 36.0797C25.2599 36.6558 24.5346 37.5851 23.8127 39.113L23.8138 39.1138C22.0964 42.7579 17.7081 45.8819 11.1858 44.4962C7.02137 43.6097 4.05618 40.2355 2.45267 36.3345C0.847724 32.4297 0.510886 27.7882 1.78571 24.0493C3.16691 19.9996 6.24548 17.3673 10.3453 15.5761C14.4187 13.7965 19.5939 12.8037 25.35 12.0612ZM25.6059 14.0448C19.8792 14.7835 14.9433 15.7496 11.1459 17.4086C7.37529 19.056 4.82238 21.3422 3.67882 24.6952C2.58556 27.9019 2.85037 32.0393 4.3032 35.5739C5.75773 39.1125 8.30803 41.839 11.602 42.5402C17.2059 43.7305 20.6783 41.0755 22.0045 38.2621L22.0053 38.261C22.8086 36.5603 23.6968 35.3471 24.726 34.5209C25.7697 33.683 26.8933 33.2951 28.0694 33.1434C29.2455 32.9917 30.4309 33.0817 31.6529 33.6274C32.8577 34.1655 34.0242 35.1138 35.2326 36.5548C37.2333 38.9406 41.2674 40.6269 46.3822 38.0539L46.6606 37.9067C49.5001 36.3359 51.1814 33.1395 51.6747 29.4654C52.1832 25.6771 51.3891 21.6068 49.5178 18.7825L49.5177 18.7815C47.5626 15.8286 44.5141 14.2654 40.449 13.6288C36.3549 12.9878 31.3345 13.3059 25.6059 14.0448ZM38.6134 22.4744C39.7786 22.2336 40.9197 22.2421 41.8773 22.4955C42.9405 22.7769 44.0015 23.4392 44.2907 24.633C44.5765 25.8138 43.9571 26.9056 43.1627 27.6744C42.3413 28.4693 41.1611 29.1098 39.8245 29.4668L39.8236 29.4669C38.4879 29.8234 37.1535 29.8549 36.0591 29.5655C34.996 29.2844 33.9352 28.6218 33.6457 27.428C33.3598 26.2473 33.9794 25.1557 34.7737 24.3866C35.5952 23.5913 36.7758 22.9502 38.1128 22.5931L38.6134 22.4744ZM12.0163 26.3394C13.0016 25.7815 14.3007 25.4725 15.6833 25.4784L15.6843 25.4783C17.0679 25.4844 18.3719 25.8052 19.3681 26.3659C20.2713 26.8743 21.0979 27.6955 21.2168 28.7968L21.231 29.0215C21.2539 30.2496 20.396 31.1598 19.439 31.7015C18.4538 32.2591 17.1552 32.5673 15.7728 32.5613C14.3893 32.5553 13.0845 32.2353 12.0881 31.6748C11.1246 31.1329 10.2476 30.2341 10.2243 29.0194C10.2011 27.7912 11.0594 26.8813 12.0163 26.3394ZM41.3655 24.4284C40.6693 24.2443 39.6952 24.2408 38.6288 24.5254C37.5629 24.8101 36.701 25.3034 36.1642 25.8231C35.6008 26.3686 35.5453 26.7729 35.5897 26.9567C35.631 27.1268 35.8432 27.4392 36.5708 27.6316C37.2671 27.8157 38.2417 27.8193 39.3084 27.5345C40.3744 27.2498 41.2354 26.7564 41.7721 26.237C42.3354 25.6917 42.391 25.2881 42.3467 25.1044C42.3055 24.9341 42.0932 24.621 41.3655 24.4284ZM15.6754 27.4783C14.5713 27.4735 13.6289 27.7242 13.0018 28.0792C12.3465 28.4502 12.2209 28.807 12.2242 28.982C12.2281 29.1709 12.3848 29.5471 13.0684 29.9316C13.7197 30.2979 14.6783 30.5565 15.7816 30.5613L15.7807 30.5615C16.8846 30.5662 17.8265 30.3154 18.4533 29.9607C19.1083 29.59 19.2343 29.234 19.2311 29.0589L19.2219 28.9803C19.1804 28.7764 18.9865 28.4453 18.3877 28.1082C17.7367 27.7418 16.7786 27.4832 15.6754 27.4783Z" fill="%23247A64"/>%0A</svg>%0A';
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/suggested-prompts/suggestedPrompts.data.js
+  var TEXT_PROMPT_PAGES, IMAGE_PROMPTS, HOW_DUCKAI_WORKS_CARDS;
+  var init_suggestedPrompts_data = __esm({
+    "pages/new-tab/app/omnibar/components/suggested-prompts/suggestedPrompts.data.js"() {
+      "use strict";
+      init_SuggestedPromptsIcons();
+      init_duckai_chat_56_data();
+      init_fire_56_data();
+      init_mask_green_56_data();
+      TEXT_PROMPT_PAGES = [
+        [
+          { kind: "text", id: "jobapplication", label: "omnibar_suggestedPromptsTextJobApplication", Icon: EditIcon },
+          { kind: "text", id: "homefix", label: "omnibar_suggestedPromptsTextHomeFix", Icon: HomeIcon },
+          { kind: "text", id: "financialterms", label: "omnibar_suggestedPromptsTextFinancialTerms", Icon: PaidIcon },
+          { kind: "text", id: "fitnessplan", label: "omnibar_suggestedPromptsTextFitnessPlan", Icon: ChartIcon }
+        ],
+        [
+          { kind: "text", id: "writeemail", label: "omnibar_suggestedPromptsTextWriteEmail", Icon: EmailIcon },
+          { kind: "text", id: "plantrip", label: "omnibar_suggestedPromptsTextPlanTrip", Icon: GlobeIcon2 },
+          { kind: "text", id: "buyinghouse", label: "omnibar_suggestedPromptsTextBuyingHouse", Icon: KeyLoginIcon },
+          { kind: "text", id: "gettingfit", label: "omnibar_suggestedPromptsTextGettingFit", Icon: LightThemeIcon2 }
+        ],
+        [
+          { kind: "text", id: "difficultconversation", label: "omnibar_suggestedPromptsTextDifficultConversation", Icon: ChatsIcon },
+          { kind: "text", id: "newskill", label: "omnibar_suggestedPromptsTextNewSkill", Icon: PuzzleIcon },
+          { kind: "text", id: "moneyhabits", label: "omnibar_suggestedPromptsTextMoneyHabits", Icon: CreditCardIcon },
+          { kind: "text", id: "improvesleep", label: "omnibar_suggestedPromptsTextImproveSleep", Icon: DarkThemeIcon2 }
+        ]
+      ];
+      IMAGE_PROMPTS = [
+        {
+          kind: "image",
+          id: "createcomic",
+          label: "omnibar_suggestedPromptsImageCreateComic",
+          prompt: "omnibar_suggestedPromptsImageCreateComicPrompt",
+          image: "./suggested-prompts/thumbnail-comic-default.jpg",
+          hoverImage: "./suggested-prompts/thumbnail-comic-hover.jpg",
+          mode: "send"
+        },
+        {
+          kind: "image",
+          id: "designspace",
+          label: "omnibar_suggestedPromptsImageDesignSpace",
+          prompt: "omnibar_suggestedPromptsImageDesignSpacePrompt",
+          image: "./suggested-prompts/thumbnail-space-default.jpg",
+          hoverImage: "./suggested-prompts/thumbnail-space-hover.jpg",
+          mode: "send"
+        },
+        {
+          kind: "image",
+          id: "editphoto",
+          label: "omnibar_suggestedPromptsImageEditPhoto",
+          image: "./suggested-prompts/thumbnail-photo-default.jpg",
+          hoverImage: "./suggested-prompts/thumbnail-photo-hover.jpg",
+          mode: "open-file-picker"
+        }
+      ];
+      HOW_DUCKAI_WORKS_CARDS = [
+        {
+          icon: duckai_chat_56_data_default,
+          title: "omnibar_suggestedPromptsChatTitle",
+          body: "omnibar_suggestedPromptsChatBody"
+        },
+        {
+          icon: mask_green_56_data_default,
+          title: "omnibar_suggestedPromptsAnonymizedTitle",
+          body: "omnibar_suggestedPromptsAnonymizedBody"
+        },
+        {
+          icon: fire_56_data_default,
+          title: "omnibar_suggestedPromptsNoAiTrainingTitle",
+          body: "omnibar_suggestedPromptsNoAiTrainingBody"
+        }
+      ];
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/suggested-prompts/SuggestedPrompts.module.css
+  var SuggestedPrompts_default;
+  var init_SuggestedPrompts = __esm({
+    "pages/new-tab/app/omnibar/components/suggested-prompts/SuggestedPrompts.module.css"() {
+      SuggestedPrompts_default = {
+        panelEnter: "SuggestedPrompts_panelEnter",
+        panelExit: "SuggestedPrompts_panelExit",
+        contentEnter: "SuggestedPrompts_contentEnter",
+        contentExit: "SuggestedPrompts_contentExit",
+        chipEnter: "SuggestedPrompts_chipEnter",
+        root: "SuggestedPrompts_root",
+        chipRow: "SuggestedPrompts_chipRow",
+        chipRowEnter: "SuggestedPrompts_chipRowEnter",
+        chip: "SuggestedPrompts_chip",
+        chips: "SuggestedPrompts_chips",
+        voiceChip: "SuggestedPrompts_voiceChip",
+        chipSelected: "SuggestedPrompts_chipSelected",
+        chipIcon: "SuggestedPrompts_chipIcon",
+        panel: "SuggestedPrompts_panel",
+        panelExiting: "SuggestedPrompts_panelExiting",
+        contentEntering: "SuggestedPrompts_contentEntering",
+        contentEnteringLeft: "SuggestedPrompts_contentEnteringLeft",
+        contentExiting: "SuggestedPrompts_contentExiting",
+        contentExitingRight: "SuggestedPrompts_contentExitingRight",
+        closeButton: "SuggestedPrompts_closeButton",
+        howItWorks: "SuggestedPrompts_howItWorks",
+        howItWorksGrid: "SuggestedPrompts_howItWorksGrid",
+        howItWorksCard: "SuggestedPrompts_howItWorksCard",
+        pictogram: "SuggestedPrompts_pictogram",
+        howItWorksTitle: "SuggestedPrompts_howItWorksTitle",
+        howItWorksBody: "SuggestedPrompts_howItWorksBody",
+        textPanel: "SuggestedPrompts_textPanel",
+        listSlot: "SuggestedPrompts_listSlot",
+        textList: "SuggestedPrompts_textList",
+        textListEntering: "SuggestedPrompts_textListEntering",
+        textListEnteringLeft: "SuggestedPrompts_textListEnteringLeft",
+        textItemEntering: "SuggestedPrompts_textItemEntering",
+        textListExiting: "SuggestedPrompts_textListExiting",
+        textListExitingRight: "SuggestedPrompts_textListExitingRight",
+        textPrompt: "SuggestedPrompts_textPrompt",
+        textPromptIcon: "SuggestedPrompts_textPromptIcon",
+        pagination: "SuggestedPrompts_pagination",
+        pageButton: "SuggestedPrompts_pageButton",
+        imageRow: "SuggestedPrompts_imageRow",
+        imageItem: "SuggestedPrompts_imageItem",
+        imageButton: "SuggestedPrompts_imageButton",
+        image: "SuggestedPrompts_image",
+        imageDefault: "SuggestedPrompts_imageDefault",
+        imageChip: "SuggestedPrompts_imageChip"
+      };
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/suggested-prompts/SuggestedPromptsPanels.js
+  function HowDuckAiWorksPanel() {
+    const { t: t4 } = useTypedTranslationWith(
+      /** @type {Strings} */
+      {}
+    );
+    return /* @__PURE__ */ k("div", { class: SuggestedPrompts_default.howItWorks }, /* @__PURE__ */ k("ul", { class: SuggestedPrompts_default.howItWorksGrid }, HOW_DUCKAI_WORKS_CARDS.map((card) => /* @__PURE__ */ k("li", { key: card.title, class: SuggestedPrompts_default.howItWorksCard }, /* @__PURE__ */ k("img", { src: card.icon, alt: "", "aria-hidden": "true", class: SuggestedPrompts_default.pictogram }), /* @__PURE__ */ k("h3", { class: SuggestedPrompts_default.howItWorksTitle }, t4(card.title)), /* @__PURE__ */ k("p", { class: SuggestedPrompts_default.howItWorksBody }, t4(card.body))))));
+  }
+  function TextPromptsPanel({ onSelect, onPreview }) {
+    const { t: t4 } = useTypedTranslationWith(
+      /** @type {Strings} */
+      {}
+    );
+    const { isReducedMotion } = useEnv();
+    h2(() => () => onPreview?.(null), [onPreview]);
+    const [pageIndex, setPageIndex] = d2(0);
+    const [swap, setSwap] = d2(
+      /** @type {{ pageIndex: number, direction: SwapDirection } | null} */
+      null
+    );
+    const prompts = TEXT_PROMPT_PAGES[pageIndex];
+    const goToPage = (delta) => {
+      if (!isReducedMotion) setSwap({ pageIndex, direction: delta > 0 ? "right" : "left" });
+      setPageIndex(pageIndex + delta);
+    };
+    const renderItems = (pagePrompts, entering) => pagePrompts.map((prompt, index2) => /* @__PURE__ */ k("li", { key: prompt.id, class: (0, import_classnames25.default)(entering && SuggestedPrompts_default.textItemEntering), style: entering ? { "--i": index2 } : void 0 }, /* @__PURE__ */ k(
+      "button",
+      {
+        type: "button",
+        class: SuggestedPrompts_default.textPrompt,
+        onClick: (event) => onSelect(prompt, event),
+        onAuxClick: onMiddleClick((event) => onSelect(prompt, event)),
+        onMouseEnter: () => onPreview?.(textPromptChat(t4, prompt)),
+        onMouseLeave: () => onPreview?.(null),
+        onFocus: () => onPreview?.(textPromptChat(t4, prompt)),
+        onBlur: () => onPreview?.(null)
+      },
+      /* @__PURE__ */ k(prompt.Icon, { class: SuggestedPrompts_default.textPromptIcon, "aria-hidden": "true" }),
+      /* @__PURE__ */ k("span", null, t4(prompt.label))
+    )));
+    return /* @__PURE__ */ k("div", { class: SuggestedPrompts_default.textPanel }, /* @__PURE__ */ k("div", { class: SuggestedPrompts_default.listSlot }, /* @__PURE__ */ k(
+      "ul",
+      {
+        key: pageIndex,
+        class: (0, import_classnames25.default)(SuggestedPrompts_default.textList, swap && SuggestedPrompts_default.textListEntering, swap?.direction === "left" && SuggestedPrompts_default.textListEnteringLeft)
+      },
+      renderItems(prompts, swap !== null)
+    ), swap && /* @__PURE__ */ k(
+      "ul",
+      {
+        key: `exiting-${swap.pageIndex}`,
+        "aria-hidden": "true",
+        inert: true,
+        class: (0, import_classnames25.default)(SuggestedPrompts_default.textList, SuggestedPrompts_default.textListExiting, swap.direction === "left" && SuggestedPrompts_default.textListExitingRight),
+        onAnimationEnd: (event) => event.target === event.currentTarget && setSwap(null)
+      },
+      renderItems(TEXT_PROMPT_PAGES[swap.pageIndex], false)
+    )), /* @__PURE__ */ k("div", { class: SuggestedPrompts_default.pagination }, /* @__PURE__ */ k(
+      "button",
+      {
+        type: "button",
+        class: SuggestedPrompts_default.pageButton,
+        disabled: pageIndex === 0,
+        "aria-label": t4("omnibar_suggestedPromptsPrevPageAria"),
+        onClick: () => goToPage(-1)
+      },
+      /* @__PURE__ */ k(ChevronLeftMediumIcon, { "aria-hidden": "true" })
+    ), /* @__PURE__ */ k(
+      "button",
+      {
+        type: "button",
+        class: SuggestedPrompts_default.pageButton,
+        disabled: pageIndex === TEXT_PROMPT_PAGES.length - 1,
+        "aria-label": t4("omnibar_suggestedPromptsNextPageAria"),
+        onClick: () => goToPage(1)
+      },
+      /* @__PURE__ */ k(ChevronRightMediumIcon, { "aria-hidden": "true" })
+    )));
+  }
+  function ImagePromptsPanel({ onSelect }) {
+    const { t: t4 } = useTypedTranslationWith(
+      /** @type {Strings} */
+      {}
+    );
+    return /* @__PURE__ */ k("ul", { class: SuggestedPrompts_default.imageRow }, IMAGE_PROMPTS.map((prompt) => /* @__PURE__ */ k("li", { key: prompt.id, class: SuggestedPrompts_default.imageItem }, /* @__PURE__ */ k(
+      "button",
+      {
+        type: "button",
+        class: SuggestedPrompts_default.imageButton,
+        "aria-label": t4(prompt.label),
+        onClick: (event) => onSelect(prompt, event),
+        onAuxClick: prompt.mode === "send" ? onMiddleClick((event) => onSelect(prompt, event)) : void 0
+      },
+      /* @__PURE__ */ k("img", { src: prompt.hoverImage, alt: "", "aria-hidden": "true", class: SuggestedPrompts_default.image }),
+      /* @__PURE__ */ k("img", { src: prompt.image, alt: "", "aria-hidden": "true", class: (0, import_classnames25.default)(SuggestedPrompts_default.image, SuggestedPrompts_default.imageDefault) }),
+      /* @__PURE__ */ k("span", { class: SuggestedPrompts_default.imageChip }, t4(prompt.label))
+    ))));
+  }
+  var import_classnames25, onMiddleClick, textPromptChat;
+  var init_SuggestedPromptsPanels = __esm({
+    "pages/new-tab/app/omnibar/components/suggested-prompts/SuggestedPromptsPanels.js"() {
+      "use strict";
+      init_preact_module();
+      init_hooks_module();
+      import_classnames25 = __toESM(require_classnames(), 1);
+      init_EnvironmentProvider();
+      init_types();
+      init_SuggestedPromptsIcons();
+      init_suggestedPrompts_data();
+      init_SuggestedPrompts();
+      onMiddleClick = (handler) => (event) => {
+        if (event.button === 1) handler(event);
+      };
+      textPromptChat = (t4, prompt) => t4("omnibar_suggestedPromptsTextPromptTemplate", { topic: t4(prompt.label) });
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/suggested-prompts/useSuggestedPromptTabs.js
+  function useSuggestedPromptTabs({ tabIds, containerRef }) {
+    const { isReducedMotion } = useEnv();
+    const [openTabId, setOpenTabId] = d2(
+      /** @type {TabId | null} */
+      null
+    );
+    const [exitingTabId, setExitingTabId] = d2(
+      /** @type {TabId | null} */
+      null
+    );
+    const [swap, setSwap] = d2(
+      /** @type {{ tabId: TabId, direction: SwapDirection } | null} */
+      null
+    );
+    const tabRefs = A2({});
+    const activeTabId = openTabId && tabIds.includes(openTabId) ? openTabId : null;
+    const renderedTabId = activeTabId ?? (exitingTabId && tabIds.includes(exitingTabId) ? exitingTabId : null);
+    const panelExiting = !activeTabId && renderedTabId !== null;
+    const openTab = (id) => {
+      setExitingTabId(null);
+      if (activeTabId && activeTabId !== id && !isReducedMotion) {
+        const direction = tabIds.indexOf(id) >= tabIds.indexOf(activeTabId) ? "right" : "left";
+        setSwap({ tabId: activeTabId, direction });
+      }
+      setOpenTabId(id);
+    };
+    const close = q2(
+      /** @param {{ restoreFocus?: boolean }} [options] */
+      (options) => {
+        setExitingTabId(isReducedMotion ? null : activeTabId);
+        setSwap(null);
+        setOpenTabId(null);
+        if (options?.restoreFocus && activeTabId) tabRefs.current[activeTabId]?.focus();
+      },
+      [activeTabId, isReducedMotion]
+    );
+    h2(() => {
+      if (!activeTabId) return;
+      const handlePointerDown = (event) => {
+        if (event.target instanceof Node && containerRef.current?.contains(event.target)) return;
+        close();
+      };
+      const handleKeyDown = (event) => {
+        if (event.defaultPrevented || event.key !== "Escape") return;
+        event.preventDefault();
+        close({ restoreFocus: containerRef.current?.contains(document.activeElement) === true });
+      };
+      document.addEventListener("pointerdown", handlePointerDown);
+      document.addEventListener("keydown", handleKeyDown);
+      return () => {
+        document.removeEventListener("pointerdown", handlePointerDown);
+        document.removeEventListener("keydown", handleKeyDown);
+      };
+    }, [activeTabId, close, containerRef]);
+    const handleTabKeyDown = (event, index2) => {
+      let next;
+      switch (event.key) {
+        case "ArrowRight":
+          next = (index2 + 1) % tabIds.length;
+          break;
+        case "ArrowLeft":
+          next = (index2 - 1 + tabIds.length) % tabIds.length;
+          break;
+        case "Home":
+          next = 0;
+          break;
+        case "End":
+          next = tabIds.length - 1;
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+      const nextId2 = tabIds[next];
+      openTab(nextId2);
+      tabRefs.current[nextId2]?.focus();
+    };
+    const tabRef = (id) => (el) => {
+      tabRefs.current[id] = el;
+    };
+    const endPanelExit = (event) => {
+      if (event.target === event.currentTarget && panelExiting) setExitingTabId(null);
+    };
+    const endSwap = (event) => {
+      if (event.target === event.currentTarget) setSwap(null);
+    };
+    return { activeTabId, renderedTabId, panelExiting, swap, openTab, close, handleTabKeyDown, tabRef, endPanelExit, endSwap };
+  }
+  var init_useSuggestedPromptTabs = __esm({
+    "pages/new-tab/app/omnibar/components/suggested-prompts/useSuggestedPromptTabs.js"() {
+      "use strict";
+      init_hooks_module();
+      init_EnvironmentProvider();
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/suggested-prompts/SuggestedPrompts.js
+  function SuggestedPrompts({
+    onSubmit,
+    onPreview,
+    animateIn = false,
+    enableVoiceChatAccess = false,
+    containerRef: providedRef,
+    onBlurCapture
+  }) {
+    const { t: t4 } = useTypedTranslationWith(
+      /** @type {Strings} */
+      {}
+    );
+    const platformName = usePlatformName();
+    const baseId = g2();
+    const { state, setImageGenerationActive } = x2(OmnibarContext);
+    const { availableTools, setActiveTool } = useActiveTools();
+    const { selectedModel, allModels } = useSelectedModel();
+    const imageModel = selectedModel?.supportedTools?.includes("GenerateImage") ? selectedModel : allModels.find((model) => model.isAvailable && model.supportedTools?.includes("GenerateImage"));
+    const { selectedEffort } = useSelectedReasoningEffort();
+    const { imageState } = useAttachmentsContext();
+    const updatedCreateImageEnabled = state.config?.enableUpdatedCreateImage === true;
+    const blocksPrompt = state.config?.usageLimits?.blocksPrompt === true;
+    const canGenerateImages = availableTools.includes("image-generation");
+    const canStartVoiceChat = enableVoiceChatAccess && state.config?.requiresAiTermsAcceptance !== true;
+    const ownRef = A2(
+      /** @type {HTMLDivElement|null} */
+      null
+    );
+    const containerRef = providedRef ?? ownRef;
+    const fileInputRef = A2(
+      /** @type {HTMLInputElement|null} */
+      null
+    );
+    const tabs = canGenerateImages ? TABS : TABS.filter((tab) => tab.id !== "create-image");
+    const { activeTabId, renderedTabId, panelExiting, swap, openTab, close, handleTabKeyDown, tabRef, endPanelExit, endSwap } = useSuggestedPromptTabs({ tabIds: tabs.map((tab) => tab.id), containerRef });
+    const enableImageGeneration = () => {
+      if (updatedCreateImageEnabled) setImageGenerationActive(true);
+      setActiveTool("image-generation");
+    };
+    const handleSelectPrompt = (prompt, event) => {
+      onPreview?.(null);
+      if (prompt.kind === "image" && prompt.mode === "open-file-picker") {
+        close();
+        fileInputRef.current?.click();
+        return;
+      }
+      const target = eventToTarget2(event, platformName);
+      if (prompt.kind === "text") {
+        onSubmit({
+          chat: textPromptChat(t4, prompt),
+          target,
+          suggestedPromptId: prompt.id,
+          ...selectedModel && { modelId: selectedModel.id },
+          ...selectedEffort && { reasoningEffort: selectedEffort }
+        });
+        return;
+      }
+      const chat = t4(prompt.prompt);
+      onSubmit(
+        updatedCreateImageEnabled && imageModel ? {
+          chat,
+          target,
+          suggestedPromptId: prompt.id,
+          toolChoice: ["GenerateImage"],
+          modelId: imageModel.id
+        } : { chat, target, suggestedPromptId: prompt.id, mode: "image-generation" }
+      );
+    };
+    const handleVoiceChat = (event) => {
+      onSubmit({ chat: "", target: eventToTarget2(event, platformName), mode: "voice-mode" });
+    };
+    const handleFileChange = async (event) => {
+      const input = (
+        /** @type {HTMLInputElement} */
+        event.currentTarget
+      );
+      const files = Array.from(input.files ?? []);
+      input.value = "";
+      if (files.length === 0) return;
+      enableImageGeneration();
+      try {
+        await imageState.processFiles(files);
+      } catch (err) {
+        console.warn("Edit Photo attachment failed", err);
+      }
+    };
+    if (blocksPrompt) return null;
+    const tabId = (id) => `${baseId}-tab-${id}`;
+    const panelId = (id) => `${baseId}-panel-${id}`;
+    const renderPanelContent = (id) => {
+      if (id === "how-duckai-works") return /* @__PURE__ */ k(HowDuckAiWorksPanel, null);
+      if (id === "suggestions") return /* @__PURE__ */ k(TextPromptsPanel, { onSelect: handleSelectPrompt, onPreview });
+      return /* @__PURE__ */ k(ImagePromptsPanel, { onSelect: handleSelectPrompt });
+    };
+    return /* @__PURE__ */ k("div", { ref: containerRef, class: SuggestedPrompts_default.root, onBlurCapture }, /* @__PURE__ */ k("div", { class: (0, import_classnames26.default)(SuggestedPrompts_default.chipRow, animateIn && SuggestedPrompts_default.chipRowEnter) }, /* @__PURE__ */ k("div", { role: "tablist", "aria-orientation": "horizontal", class: SuggestedPrompts_default.chips }, tabs.map((tab, index2) => {
+      const selected = tab.id === activeTabId;
+      return /* @__PURE__ */ k(
+        "button",
+        {
+          key: tab.id,
+          "data-chip-id": tab.id,
+          ref: tabRef(tab.id),
+          id: tabId(tab.id),
+          type: "button",
+          role: "tab",
+          "aria-selected": selected,
+          "aria-controls": panelId(tab.id),
+          "aria-label": t4(tab.ariaLabel),
+          tabIndex: selected || !activeTabId && index2 === 0 ? 0 : -1,
+          class: (0, import_classnames26.default)(SuggestedPrompts_default.chip, selected && SuggestedPrompts_default.chipSelected),
+          style: { "--chip-index": index2 },
+          onClick: () => selected ? close({ restoreFocus: true }) : openTab(tab.id),
+          onKeyDown: (event) => handleTabKeyDown(event, index2)
+        },
+        /* @__PURE__ */ k(tab.Icon, { class: SuggestedPrompts_default.chipIcon, "aria-hidden": "true" }),
+        /* @__PURE__ */ k("span", null, t4(tab.label))
+      );
+    })), canStartVoiceChat && /* @__PURE__ */ k(
+      "button",
+      {
+        type: "button",
+        "data-chip-id": "voice",
+        class: (0, import_classnames26.default)(SuggestedPrompts_default.chip, SuggestedPrompts_default.voiceChip),
+        style: { "--chip-index": tabs.length },
+        onClick: handleVoiceChat,
+        onAuxClick: onMiddleClick(handleVoiceChat)
+      },
+      /* @__PURE__ */ k(VoiceIcon, { class: SuggestedPrompts_default.chipIcon, "aria-hidden": "true" }),
+      /* @__PURE__ */ k("span", null, t4("omnibar_suggestedPromptsVoiceChatLabel"))
+    )), renderedTabId && /* @__PURE__ */ k(
+      "section",
+      {
+        id: panelId(renderedTabId),
+        role: "tabpanel",
+        "aria-labelledby": tabId(renderedTabId),
+        tabIndex: 0,
+        class: (0, import_classnames26.default)(SuggestedPrompts_default.panel, panelExiting && SuggestedPrompts_default.panelExiting),
+        onAnimationEnd: endPanelExit
+      },
+      !panelExiting && /* @__PURE__ */ k(
+        "button",
+        {
+          type: "button",
+          class: SuggestedPrompts_default.closeButton,
+          "aria-label": t4("omnibar_suggestedPromptsCloseAria"),
+          onClick: () => close({ restoreFocus: true })
+        },
+        /* @__PURE__ */ k(CloseSmallIcon, null)
+      ),
+      /* @__PURE__ */ k(
+        "div",
+        {
+          key: renderedTabId,
+          class: (0, import_classnames26.default)(swap && SuggestedPrompts_default.contentEntering, swap?.direction === "left" && SuggestedPrompts_default.contentEnteringLeft)
+        },
+        renderPanelContent(renderedTabId)
+      ),
+      swap && /* @__PURE__ */ k(
+        "div",
+        {
+          key: `exiting-${swap.tabId}`,
+          "aria-hidden": "true",
+          inert: true,
+          class: (0, import_classnames26.default)(SuggestedPrompts_default.contentExiting, swap.direction === "left" && SuggestedPrompts_default.contentExitingRight),
+          onAnimationEnd: endSwap
+        },
+        renderPanelContent(swap.tabId)
+      )
+    ), /* @__PURE__ */ k("input", { ref: fileInputRef, type: "file", accept: IMAGE_ACCEPT2, multiple: true, hidden: true, onChange: handleFileChange }));
+  }
+  var import_classnames26, IMAGE_ACCEPT2, TABS;
+  var init_SuggestedPrompts2 = __esm({
+    "pages/new-tab/app/omnibar/components/suggested-prompts/SuggestedPrompts.js"() {
+      "use strict";
+      init_preact_module();
+      init_hooks_module();
+      import_classnames26 = __toESM(require_classnames(), 1);
+      init_handlers();
+      init_settings_provider();
+      init_types();
+      init_Icons2();
+      init_OmnibarProvider();
+      init_useActiveTools();
+      init_AttachmentsProvider();
+      init_useSelectedModel();
+      init_useSelectedReasoningEffort();
+      init_SuggestedPromptsIcons();
+      init_SuggestedPromptsPanels();
+      init_useSuggestedPromptTabs();
+      init_SuggestedPrompts();
+      IMAGE_ACCEPT2 = "image/jpeg,image/png,image/webp";
+      TABS = [
+        {
+          id: "how-duckai-works",
+          label: "omnibar_suggestedPromptsHowDuckAiWorksLabel",
+          ariaLabel: "omnibar_suggestedPromptsHowDuckAiWorksAria",
+          Icon: AiChatColorIcon
+        },
+        {
+          id: "suggestions",
+          label: "omnibar_suggestedPromptsSuggestionsLabel",
+          ariaLabel: "omnibar_suggestedPromptsSuggestionsAria",
+          Icon: IdeaIcon
+        },
+        {
+          id: "create-image",
+          label: "omnibar_suggestedPromptsCreateImageLabel",
+          ariaLabel: "omnibar_suggestedPromptsCreateImageAria",
+          Icon: ImagesIcon
+        }
+      ];
+    }
+  });
+
   // pages/new-tab/app/omnibar/components/Omnibar.js
   function focusStaysWithin(ref, event) {
     const next = event.relatedTarget;
     return next instanceof Node && (ref.current?.contains(next) ?? false);
+  }
+  function isComposerTextarea(target) {
+    return target instanceof HTMLTextAreaElement && !target.closest("[data-text-pasted-modal]");
   }
   function Omnibar({
     mode,
@@ -16013,6 +17305,7 @@
     enableVoiceChatAccess = false,
     enableAskAiSuggestion = true,
     enableAttachTabs = false,
+    showSuggestedPrompts = false,
     tabId
   }) {
     const { t: t4 } = useTypedTranslationWith(
@@ -16023,10 +17316,19 @@
       /** @type {HTMLDivElement|null} */
       null
     );
+    const suggestedPromptsRef = A2(
+      /** @type {HTMLDivElement|null} */
+      null
+    );
+    const lastSameTabSuggestedPromptAt = A2(0);
     const launcherPromoVisibleRef = A2(false);
     const [usageLimitsRevealed, setUsageLimitsRevealed] = d2(false);
     const [noticeReservedHeight, setNoticeReservedHeight] = d2(0);
     const [query, setQuery] = useQueryWithLocalPersistence(tabId);
+    const [promptPlaceholder, setPromptPlaceholder] = d2(
+      /** @type {string|null} */
+      null
+    );
     const [resetKey, setResetKey] = d2(0);
     const [autoFocus, setAutoFocus] = d2(false);
     const rebrand = useNewTabPageRebranding();
@@ -16055,9 +17357,21 @@
       submitSearch(params);
       resetForm();
     };
+    const hideNoticesOnFocusLeave = (event) => {
+      if (focusStaysWithin(spacerRef, event) || focusStaysWithin(suggestedPromptsRef, event)) return;
+      setUsageLimitsRevealed(false);
+    };
     const handleSubmitChat = (params) => {
       submitChat(launcherPromoVisibleRef.current ? { ...params, launcherPromoVisible: true } : params);
       resetForm();
+    };
+    const handleSubmitSuggestedPrompt = (params) => {
+      if (params.target === "same-tab") {
+        const now = Date.now();
+        if (now - lastSameTabSuggestedPromptAt.current < SUGGESTED_PROMPT_REPEAT_GUARD_MS) return;
+        lastSameTabSuggestedPromptAt.current = now;
+      }
+      submitChat(launcherPromoVisibleRef.current ? { ...params, launcherPromoVisible: true } : params);
     };
     const handleChangeMode = (nextMode) => {
       setAutoFocus(true);
@@ -16094,16 +17408,13 @@
         "div",
         {
           ref: spacerRef,
-          class: Omnibar_default.spacer,
+          class: (0, import_classnames27.default)(Omnibar_default.spacer, usageLimitsRevealed && Omnibar_default.spacerReserveTransition),
           style: { marginBottom: noticeReservedHeight },
           onFocusCapture: (event) => {
-            if (!(event.target instanceof HTMLTextAreaElement)) return;
+            if (!isComposerTextarea(event.target)) return;
             setUsageLimitsRevealed(true);
           },
-          onBlurCapture: (event) => {
-            if (focusStaysWithin(spacerRef, event)) return;
-            setUsageLimitsRevealed(false);
-          }
+          onBlurCapture: hideNoticesOnFocusLeave
         },
         /* @__PURE__ */ k("div", { class: Omnibar_default.popup, ...keyboardFocusWithinProps }, mode === "search" ? /* @__PURE__ */ k(S, null, /* @__PURE__ */ k(ResizingContainer, { className: Omnibar_default.field }, /* @__PURE__ */ k(
           SearchForm,
@@ -16117,6 +17428,7 @@
           AiChatContent,
           {
             query,
+            promptPlaceholder,
             autoFocus,
             enableRecentAiChats,
             enableVoiceChatAccess,
@@ -16132,14 +17444,27 @@
           {
             revealed: usageLimitsRevealed,
             onReservedHeightChange: setNoticeReservedHeight,
+            reserveSpace: showSuggestedPrompts,
             launcherPromoVisibleRef
           }
         )
+      ),
+      mode === "ai" && showSuggestedPrompts && /* @__PURE__ */ k(
+        SuggestedPrompts,
+        {
+          onSubmit: handleSubmitSuggestedPrompt,
+          onPreview: setPromptPlaceholder,
+          animateIn: autoFocus,
+          enableVoiceChatAccess,
+          containerRef: suggestedPromptsRef,
+          onBlurCapture: hideNoticesOnFocusLeave
+        }
       )
     ))));
   }
   function AiChatContent({
     query,
+    promptPlaceholder = null,
     autoFocus,
     enableRecentAiChats,
     enableVoiceChatAccess = false,
@@ -16170,13 +17495,18 @@
     const hasVisibleImagesRef = A2(false);
     const submittingRef = A2(false);
     const [imageWarning, setImageWarning] = d2(false);
-    const { imageState, fileState } = useAttachmentsContext();
+    const [promptCollapsed, setPromptCollapsed] = d2(!autoFocus);
+    const { imageState, fileState, textPastedState } = useAttachmentsContext();
     const hasAttachedImages = imageState.attachedImages.length > 0;
     const imageGenerationPlaceholder = hasAttachedImages ? t4("omnibar_imageGenerationWithAttachmentPlaceholder") : t4("omnibar_imageGenerationPlaceholder");
     const selectedModelSupportsImages = selectedModel?.supportsImageUpload ?? false;
     const canAttachImages = selectedModelSupportsImages || imageGenerationActive;
     const canAttachFiles = !imageGenerationActive && (selectedModel?.supportedFileTypes?.length ?? 0) > 0;
     const canAttachTabs = enableAttachTabs && !imageGenerationActive;
+    const pastedTextEnabled = state.config?.enablePastedText === true;
+    const canAttachText = pastedTextEnabled && !imageGenerationActive;
+    const pastedTextLimits = resolvePastedTextLimits(state.config?.pastedTextLimits);
+    const attachedTextPasted = canAttachText ? textPastedState.attachedTextPasted : [];
     const pastedAttachments = usePastedAttachments({
       imageState,
       canAttachImages,
@@ -16237,6 +17567,7 @@
         const images = canAttachImages ? imageState.getImagesForSubmission() : null;
         const files = canAttachFiles ? fileState.getFilesForSubmission() : null;
         const pageContext = canAttachTabs ? await tabAttachments.getTabsForSubmission() : null;
+        const textPasted = canAttachText ? textPastedState.getTextPastedForSubmission() : void 0;
         const updatedImageGeneration = imageGenerationActive && updatedCreateImageEnabled;
         const legacyImageGeneration = imageGenerationActive && !updatedCreateImageEnabled;
         const modelId = legacyImageGeneration ? null : selectedModel?.id ?? null;
@@ -16255,6 +17586,7 @@
           ...images && { images },
           ...files && { files },
           ...pageContext && { pageContext },
+          ...textPasted && { textPasted },
           ...aiTermsAccepted && { aiTermsAccepted: true }
         };
         onSubmit(action);
@@ -16262,6 +17594,7 @@
         screenshotCapture.clearCaptureError();
         fileState.clearAttachedFiles();
         tabAttachments.clearAttachedTabs();
+        textPastedState.clearTextPasted();
         clearTool();
       } finally {
         submittingRef.current = false;
@@ -16286,9 +17619,17 @@
     const showFileError = !!fileError && !imageMessageShowing && !showCaptureError;
     const showFileWarning = fileWarning && !imageMessageShowing && !showCaptureError && !showFileError;
     const showTabWarning = tabWarning && !imageMessageShowing && !showCaptureError && !showFileError && !showFileWarning;
-    const hasSendableAttachments = canAttachImages && hasAttachedImages || canAttachFiles && fileState.attachedFiles.length > 0 || canAttachTabs && tabAttachments.attachedTabs.length > 0;
-    const disabled = blocksPrompt || !query && !hasSendableAttachments || imageWarning || fileWarning || tabWarning;
-    const isVoiceChatMode = enableVoiceChatAccess && !requiresAiTermsAcceptance && !imageGenerationActive && !hasAttachedImages && fileState.attachedFiles.length === 0 && tabAttachments.attachedTabs.length === 0 && !query;
+    const currentPromptLength = promptLength(query, attachedTextPasted);
+    const hasAttachment = canAttachImages && hasAttachedImages || canAttachFiles && fileState.attachedFiles.length > 0;
+    const maxPromptCharacters = promptCharacterLimit({
+      maxCharacters: pastedTextLimits.maxCharacters,
+      maxCharactersWithAttachments: hasAttachment ? attachmentLimits?.images?.maxInputCharsWithAttachments : null
+    });
+    const promptTooLong = pastedTextEnabled && currentPromptLength > maxPromptCharacters;
+    const showPromptTooLong = promptTooLong && !imageMessageShowing && !showCaptureError && !showFileError && !showFileWarning && !showTabWarning;
+    const hasSendableAttachments = canAttachImages && hasAttachedImages || canAttachFiles && fileState.attachedFiles.length > 0 || canAttachTabs && tabAttachments.attachedTabs.length > 0 || attachedTextPasted.length > 0;
+    const disabled = blocksPrompt || !query && !hasSendableAttachments || imageWarning || fileWarning || tabWarning || promptTooLong;
+    const isVoiceChatMode = enableVoiceChatAccess && !requiresAiTermsAcceptance && !imageGenerationActive && !hasAttachedImages && fileState.attachedFiles.length === 0 && tabAttachments.attachedTabs.length === 0 && attachedTextPasted.length === 0 && !query;
     const handleClickSubmit = (event) => {
       event.preventDefault();
       if (disabled) return;
@@ -16302,18 +17643,21 @@
     };
     const showRecentChats = enableRecentAiChats && !imageGenerationActive && !mention.pickerActive;
     const termsButtonLabel = useTermsButtonLabel();
+    const fittedPromptPlaceholder = promptPlaceholder && textareaRef.current ? fitToOneLine(promptPlaceholder, textareaRef.current) : null;
     return /* @__PURE__ */ k(
       "div",
       {
         ref: containerRef,
         class: Omnibar_default.aiChatContent,
-        "data-attachment-warning": imageWarning || fileWarning || tabWarning || void 0,
+        "data-attachment-warning": imageWarning || fileWarning || tabWarning || promptTooLong || void 0,
         onFocusCapture: (event) => {
-          if (!(event.target instanceof HTMLTextAreaElement)) return;
+          setPromptCollapsed(false);
+          if (!isComposerTextarea(event.target)) return;
           if (!hasVisibleImagesRef.current && !imageGenerationActive && !mention.pickerActive) showChats();
         },
         onBlurCapture: (event) => {
           if (focusStaysWithin(omnibarRef, event)) return;
+          setPromptCollapsed(true);
           if (deletionInProgress.current) {
             return;
           }
@@ -16325,15 +17669,19 @@
         {
           query,
           autoFocus,
+          collapsed: promptCollapsed,
           disabled,
           readOnly: blocksPrompt,
-          placeholder: imageGenerationActive ? imageGenerationPlaceholder : void 0,
+          placeholder: fittedPromptPlaceholder ?? (imageGenerationActive ? imageGenerationPlaceholder : void 0),
           onChange: handleChange,
           onSubmit: handleSubmit,
           onTextareaKeyDown: mention.handleTextareaKeyDown,
           combobox: mention.combobox,
           textareaRef,
-          onPaste: pastedAttachments.handlePaste,
+          onPaste: (event) => {
+            if (canAttachText && !blocksPrompt) textPastedState.handlePaste(event, pastedTextLimits.pasteConversionThreshold);
+            if (!event.defaultPrevented) pastedAttachments.handlePaste(event);
+          },
           onDragOver: droppedAttachments.handleDragOver,
           onDrop: droppedAttachments.handleDrop,
           toolbarLeft: /* @__PURE__ */ k(S, null, (canAttachImages || canAttachFiles || canAttachTabs || canCaptureScreenshot) && /* @__PURE__ */ k(
@@ -16386,7 +17734,7 @@
             {
               tabIndex: 0,
               type: "submit",
-              class: (0, import_classnames23.default)(
+              class: (0, import_classnames27.default)(
                 AiChatForm_default.submitButton,
                 requiresAiTermsAcceptance && AiChatForm_default.termsSubmitButton
               ),
@@ -16405,15 +17753,20 @@
             tabs: canAttachTabs ? tabAttachments.attachedTabs : [],
             files: canAttachFiles ? fileState.attachedFiles : [],
             images: canAttachImages ? imageState.attachedImages : [],
+            textPasted: attachedTextPasted,
             onRemoveTab: tabAttachments.removeTab,
             onRemoveFile: fileState.handleRemoveFile,
-            onRemoveImage: imageState.handleRemoveImage
+            onRemoveImage: imageState.handleRemoveImage,
+            onRemoveTextPasted: textPastedState.removeTextPasted,
+            onEditTextPasted: textPastedState.updateTextPasted,
+            textPastedLimit: { promptLength: currentPromptLength, maxCharacters: maxPromptCharacters }
           }
         ),
         showCaptureError && /* @__PURE__ */ k("p", { class: Omnibar_default.attachmentWarning, role: "alert" }, t4("omnibar_screenshotCaptureError")),
         showFileError && /* @__PURE__ */ k("p", { class: Omnibar_default.attachmentWarning, role: "alert" }, t4("omnibar_fileTooLargeError", { limit: String(fileState.maxFileSizeMB ?? "") })),
         showFileWarning && /* @__PURE__ */ k("p", { class: Omnibar_default.attachmentWarning, role: "alert" }, t4("omnibar_fileAttachmentLimitWarning", { limit: String(fileState.maxFiles) })),
         showTabWarning && /* @__PURE__ */ k("p", { class: Omnibar_default.attachmentWarning, role: "alert" }, t4("omnibar_tabAttachmentLimitWarning", { limit: String(tabAttachments.maxTabs) })),
+        showPromptTooLong && /* @__PURE__ */ k("p", { class: Omnibar_default.attachmentWarning, role: "alert" }, t4("omnibar_promptTooLongWarning", { limit: String(maxPromptCharacters) })),
         /* @__PURE__ */ k(
           ImageAttachmentContent,
           {
@@ -16435,13 +17788,13 @@
       showRecentChats && /* @__PURE__ */ k(AiChatsList, { className: Omnibar_default.aiChatsList })
     );
   }
-  var import_classnames23;
+  var import_classnames27, SUGGESTED_PROMPT_REPEAT_GUARD_MS;
   var init_Omnibar2 = __esm({
     "pages/new-tab/app/omnibar/components/Omnibar.js"() {
       "use strict";
       init_preact_module();
       init_hooks_module();
-      import_classnames23 = __toESM(require_classnames(), 1);
+      import_classnames27 = __toESM(require_classnames(), 1);
       init_Icons2();
       init_handlers();
       init_settings_provider();
@@ -16466,6 +17819,7 @@
       init_useScreenshotCapture();
       init_AttachmentChips2();
       init_AttachmentsProvider();
+      init_textPasted();
       init_useDroppedAttachments();
       init_ModelSelectorTool();
       init_ReasoningPickerTool();
@@ -16482,6 +17836,9 @@
       init_NoticeDrawer2();
       init_useTermsDisclaimerNotice();
       init_useKeyboardFocusWithin();
+      init_SuggestedPrompts2();
+      init_utils4();
+      SUGGESTED_PROMPT_REPEAT_GUARD_MS = 1e3;
     }
   });
 
@@ -16512,6 +17869,7 @@
       enableVoiceChatAccess = false,
       enableAskAiSuggestion = true,
       enableAttachTabs = false,
+      showSuggestedPrompts = false,
       mode: defaultMode
     } = config;
     const { setMode } = x2(OmnibarContext);
@@ -16528,6 +17886,7 @@
         enableVoiceChatAccess,
         enableAskAiSuggestion,
         enableAttachTabs,
+        showSuggestedPrompts,
         tabId
       }
     );
@@ -16578,9 +17937,9 @@
     const sectionTitle = t4("omnibar_menuTitle");
     const { visibility, id, toggle, index: index2 } = useVisibility();
     useCustomizer({ title: sectionTitle, id, icon: /* @__PURE__ */ k(SearchIcon, null), toggle, visibility: visibility.value, index: index2, enabled: true });
-    return /* @__PURE__ */ k(PersistentTextInputProvider, null, /* @__PURE__ */ k(PersistentModeProvider, null, /* @__PURE__ */ k(TabAttachmentsProvider, null, /* @__PURE__ */ k(OpenTabsListProvider, null, /* @__PURE__ */ k(FileAttachmentsProvider, null, /* @__PURE__ */ k(ImageAttachmentsProvider, null, /* @__PURE__ */ k(AttachmentPrivacyGrantProvider, null, /* @__PURE__ */ k(OmnibarProvider, null, /* @__PURE__ */ k(OmnibarConsumer, null)))))))));
+    return /* @__PURE__ */ k(PersistentTextInputProvider, null, /* @__PURE__ */ k(PersistentModeProvider, null, /* @__PURE__ */ k(TabAttachmentsProvider, null, /* @__PURE__ */ k(OpenTabsListProvider, null, /* @__PURE__ */ k(FileAttachmentsProvider, null, /* @__PURE__ */ k(ImageAttachmentsProvider, null, /* @__PURE__ */ k(TextPastedAttachmentsProvider, null, /* @__PURE__ */ k(AttachmentPrivacyGrantProvider, null, /* @__PURE__ */ k(OmnibarProvider, null, /* @__PURE__ */ k(OmnibarConsumer, null))))))))));
   }
-  var TabAttachmentsProvider, FileAttachmentsProvider, ImageAttachmentsProvider, OpenTabsListProvider, AttachmentPrivacyGrantProvider;
+  var TabAttachmentsProvider, FileAttachmentsProvider, ImageAttachmentsProvider, TextPastedAttachmentsProvider, OpenTabsListProvider, AttachmentPrivacyGrantProvider;
   var init_OmnibarCustomized = __esm({
     "pages/new-tab/app/omnibar/components/OmnibarCustomized.js"() {
       "use strict";
@@ -16595,6 +17954,7 @@
       ({ Provider: TabAttachmentsProvider } = TabAttachments);
       ({ Provider: FileAttachmentsProvider } = FileAttachments);
       ({ Provider: ImageAttachmentsProvider } = ImageAttachments);
+      ({ Provider: TextPastedAttachmentsProvider } = TextPastedAttachments);
       ({ Provider: OpenTabsListProvider } = OpenTabsList);
       ({ Provider: AttachmentPrivacyGrantProvider } = AttachmentPrivacyGrant);
     }
@@ -16895,7 +18255,7 @@
     return /* @__PURE__ */ k(
       "div",
       {
-        class: (0, import_classnames24.default)(Tooltip_default2.tooltipContainer, className),
+        class: (0, import_classnames28.default)(Tooltip_default2.tooltipContainer, className),
         role: "button",
         tabIndex: 0,
         "aria-describedby": isVisible ? tooltipId : void 0,
@@ -16909,14 +18269,14 @@
       isVisible && /* @__PURE__ */ k("div", { id: tooltipId, class: Tooltip_default2.tooltip, role: "tooltip", dangerouslySetInnerHTML: { __html: content2 } })
     );
   }
-  var import_classnames24;
+  var import_classnames28;
   var init_Tooltip4 = __esm({
     "pages/new-tab/app/components/Tooltip/Tooltip.js"() {
       "use strict";
       init_preact_module();
       init_hooks_module();
       init_Tooltip3();
-      import_classnames24 = __toESM(require_classnames(), 1);
+      import_classnames28 = __toESM(require_classnames(), 1);
     }
   });
 
@@ -17194,7 +18554,7 @@
     const isCpmEnabled = totalCookiePopUpsBlockedValue !== void 0 && totalCookiePopUpsBlockedValue !== null;
     const trackersBlockedHeading = animatedTrackersBlocked === 1 ? t4("stats_countBlockedSingular") : t4("stats_countBlockedPlural");
     const cookiePopUpsBlockedHeading = animatedCookiePopUpsBlocked === 1 ? t4("stats_totalCookiePopUpsBlockedSingular") : t4("stats_totalCookiePopUpsBlockedPlural");
-    return /* @__PURE__ */ k("div", { class: PrivacyStats_default.heading, "data-testid": "ProtectionsHeading", ref: headingRef }, /* @__PURE__ */ k("div", { class: (0, import_classnames25.default)(PrivacyStats_default.control, animatedTrackersBlocked === 0 && PrivacyStats_default.noTrackers) }, /* @__PURE__ */ k("span", { class: PrivacyStats_default.headingIcon }, /* @__PURE__ */ k("img", { src: isRebrand ? "./icons/Shield-Color-16.svg" : "./icons/Shield-Check-Color-16.svg", alt: "Privacy Shield" })), /* @__PURE__ */ k("h2", { class: PrivacyStats_default.caption }, t4("protections_menuTitle")), /* @__PURE__ */ k(Tooltip2, { content: t4("stats_protectionsReportInfo") }, /* @__PURE__ */ k(InfoIcon, { class: PrivacyStats_default.infoIcon })), canExpand && /* @__PURE__ */ k("span", { class: PrivacyStats_default.widgetExpander }, /* @__PURE__ */ k(
+    return /* @__PURE__ */ k("div", { class: PrivacyStats_default.heading, "data-testid": "ProtectionsHeading", ref: headingRef }, /* @__PURE__ */ k("div", { class: (0, import_classnames29.default)(PrivacyStats_default.control, animatedTrackersBlocked === 0 && PrivacyStats_default.noTrackers) }, /* @__PURE__ */ k("span", { class: PrivacyStats_default.headingIcon }, /* @__PURE__ */ k("img", { src: isRebrand ? "./icons/Shield-Color-16.svg" : "./icons/Shield-Check-Color-16.svg", alt: "Privacy Shield" })), /* @__PURE__ */ k("h2", { class: PrivacyStats_default.caption }, t4("protections_menuTitle")), /* @__PURE__ */ k(Tooltip2, { content: t4("stats_protectionsReportInfo") }, /* @__PURE__ */ k(InfoIcon, { class: PrivacyStats_default.infoIcon })), canExpand && /* @__PURE__ */ k("span", { class: PrivacyStats_default.widgetExpander }, /* @__PURE__ */ k(
       ShowHideButtonCircle,
       {
         buttonAttrs: {
@@ -17205,9 +18565,9 @@
         onClick: onToggle,
         label: expansion === "expanded" ? t4("stats_hideLabel") : t4("stats_toggleLabel")
       }
-    ))), /* @__PURE__ */ k("div", { class: PrivacyStats_default.counterContainer, ref: counterContainerRef }, /* @__PURE__ */ k("div", { class: PrivacyStats_default.counter }, animatedTrackersBlocked === 0 && /* @__PURE__ */ k("h3", { class: PrivacyStats_default.noRecentTitle }, t4("protections_noRecent")), animatedTrackersBlocked > 0 && /* @__PURE__ */ k("h3", { class: PrivacyStats_default.title }, formatter.format(animatedTrackersBlocked), " ", /* @__PURE__ */ k("span", null, trackersBlockedHeading))), isCpmEnabled && animatedTrackersBlocked > 0 && totalCookiePopUpsBlocked > 0 && /* @__PURE__ */ k("div", { class: (0, import_classnames25.default)(PrivacyStats_default.counter, PrivacyStats_default.cookiePopUpsCounter) }, /* @__PURE__ */ k("h3", { class: PrivacyStats_default.title }, formatter.format(animatedCookiePopUpsBlocked), " ", /* @__PURE__ */ k("span", null, cookiePopUpsBlockedHeading)), showProtectionsReportNewLabel && /* @__PURE__ */ k(NewBadge, null))));
+    ))), /* @__PURE__ */ k("div", { class: PrivacyStats_default.counterContainer, ref: counterContainerRef }, /* @__PURE__ */ k("div", { class: PrivacyStats_default.counter }, animatedTrackersBlocked === 0 && /* @__PURE__ */ k("h3", { class: PrivacyStats_default.noRecentTitle }, t4("protections_noRecent")), animatedTrackersBlocked > 0 && /* @__PURE__ */ k("h3", { class: PrivacyStats_default.title }, formatter.format(animatedTrackersBlocked), " ", /* @__PURE__ */ k("span", null, trackersBlockedHeading))), isCpmEnabled && animatedTrackersBlocked > 0 && totalCookiePopUpsBlocked > 0 && /* @__PURE__ */ k("div", { class: (0, import_classnames29.default)(PrivacyStats_default.counter, PrivacyStats_default.cookiePopUpsCounter) }, /* @__PURE__ */ k("h3", { class: PrivacyStats_default.title }, formatter.format(animatedCookiePopUpsBlocked), " ", /* @__PURE__ */ k("span", null, cookiePopUpsBlockedHeading)), showProtectionsReportNewLabel && /* @__PURE__ */ k(NewBadge, null))));
   }
-  var import_classnames25;
+  var import_classnames29;
   var init_ProtectionsHeading = __esm({
     "pages/new-tab/app/protections/components/ProtectionsHeading.js"() {
       "use strict";
@@ -17215,7 +18575,7 @@
       init_PrivacyStats();
       init_settings_provider();
       init_ShowHideButton();
-      import_classnames25 = __toESM(require_classnames(), 1);
+      import_classnames29 = __toESM(require_classnames(), 1);
       init_preact_module();
       init_Icons2();
       init_NewBadge2();
@@ -17285,9 +18645,9 @@
         onClick: onToggle,
         label: expansion === "expanded" ? t4("stats_hideLabel") : t4("stats_toggleLabel")
       }
-    ))), /* @__PURE__ */ k("div", { class: PrivacyStatsLegacy_default.counter }, none && /* @__PURE__ */ k("h3", { class: PrivacyStatsLegacy_default.title }, t4("protections_noRecent")), some && /* @__PURE__ */ k("h3", { class: PrivacyStatsLegacy_default.title }, " ", /* @__PURE__ */ k(Trans, { str: alltimeTitle, values: { count: alltime } })), /* @__PURE__ */ k("p", { class: (0, import_classnames26.default)(PrivacyStatsLegacy_default.subtitle, PrivacyStatsLegacy_default.indented) }, t4("stats_feedCountBlockedPeriod"))));
+    ))), /* @__PURE__ */ k("div", { class: PrivacyStatsLegacy_default.counter }, none && /* @__PURE__ */ k("h3", { class: PrivacyStatsLegacy_default.title }, t4("protections_noRecent")), some && /* @__PURE__ */ k("h3", { class: PrivacyStatsLegacy_default.title }, " ", /* @__PURE__ */ k(Trans, { str: alltimeTitle, values: { count: alltime } })), /* @__PURE__ */ k("p", { class: (0, import_classnames30.default)(PrivacyStatsLegacy_default.subtitle, PrivacyStatsLegacy_default.indented) }, t4("stats_feedCountBlockedPeriod"))));
   }
-  var import_classnames26;
+  var import_classnames30;
   var init_ProtectionsHeadingLegacy = __esm({
     "pages/new-tab/app/protections/components/ProtectionsHeadingLegacy.js"() {
       "use strict";
@@ -17295,7 +18655,7 @@
       init_hooks_module();
       init_PrivacyStatsLegacy();
       init_ShowHideButton();
-      import_classnames26 = __toESM(require_classnames(), 1);
+      import_classnames30 = __toESM(require_classnames(), 1);
       init_preact_module();
       init_settings_provider();
       init_TranslationsProvider();
@@ -17355,13 +18715,13 @@
       /** @type {enStrings} */
       {}
     );
-    return /* @__PURE__ */ k("div", { class: Protections_default.body, id, "aria-hidden": hidden, "aria-expanded": showing }, expansion === "expanded" && /* @__PURE__ */ k(S, null, /* @__PURE__ */ k("div", { class: (0, import_classnames27.default)(Protections_default.switcher, Protections_default.block), role: "tablist" }, isRebrandEnabled && /* @__PURE__ */ k("div", { class: Protections_default.blob, style: { "--tab-count": 2, "--tab-index": feed === "privacy-stats" ? 0 : 1 } }), /* @__PURE__ */ k(
+    return /* @__PURE__ */ k("div", { class: Protections_default.body, id, "aria-hidden": hidden, "aria-expanded": showing }, expansion === "expanded" && /* @__PURE__ */ k(S, null, /* @__PURE__ */ k("div", { class: (0, import_classnames31.default)(Protections_default.switcher, Protections_default.block), role: "tablist" }, isRebrandEnabled && /* @__PURE__ */ k("div", { class: Protections_default.blob, style: { "--tab-count": 2, "--tab-index": feed === "privacy-stats" ? 0 : 1 } }), /* @__PURE__ */ k(
       "button",
       {
         type: "button",
         role: "tab",
         "aria-selected": feed === "privacy-stats",
-        class: (0, import_classnames27.default)(Protections_default.button, feed === "privacy-stats" && Protections_default.active),
+        class: (0, import_classnames31.default)(Protections_default.button, feed === "privacy-stats" && Protections_default.active),
         onClick: () => setFeed("privacy-stats")
       },
       t4("protections_statsSwitchTitle")
@@ -17371,7 +18731,7 @@
         type: "button",
         role: "tab",
         "aria-selected": feed === "activity",
-        class: (0, import_classnames27.default)(Protections_default.button, feed === "activity" && Protections_default.active),
+        class: (0, import_classnames31.default)(Protections_default.button, feed === "activity" && Protections_default.active),
         onClick: () => setFeed("activity")
       },
       t4("protections_activitySwitchTitle")
@@ -17385,13 +18745,13 @@
       /** @type {enStrings} */
       {}
     );
-    return /* @__PURE__ */ k("div", { class: Protections_default.body, id, "aria-hidden": hidden, "aria-expanded": showing }, expansion === "expanded" && /* @__PURE__ */ k(S, null, /* @__PURE__ */ k("div", { class: (0, import_classnames27.default)(Protections_default.switcher, Protections_default.blockLegacy), role: "tablist" }, isRebrandEnabled && /* @__PURE__ */ k("div", { class: Protections_default.blob, style: { "--tab-count": 2, "--tab-index": feed === "privacy-stats" ? 0 : 1 } }), /* @__PURE__ */ k(
+    return /* @__PURE__ */ k("div", { class: Protections_default.body, id, "aria-hidden": hidden, "aria-expanded": showing }, expansion === "expanded" && /* @__PURE__ */ k(S, null, /* @__PURE__ */ k("div", { class: (0, import_classnames31.default)(Protections_default.switcher, Protections_default.blockLegacy), role: "tablist" }, isRebrandEnabled && /* @__PURE__ */ k("div", { class: Protections_default.blob, style: { "--tab-count": 2, "--tab-index": feed === "privacy-stats" ? 0 : 1 } }), /* @__PURE__ */ k(
       "button",
       {
         type: "button",
         role: "tab",
         "aria-selected": feed === "privacy-stats",
-        class: (0, import_classnames27.default)(Protections_default.button, feed === "privacy-stats" && Protections_default.active),
+        class: (0, import_classnames31.default)(Protections_default.button, feed === "privacy-stats" && Protections_default.active),
         onClick: () => setFeed("privacy-stats")
       },
       t4("protections_statsSwitchTitle")
@@ -17401,25 +18761,25 @@
         type: "button",
         role: "tab",
         "aria-selected": feed === "activity",
-        class: (0, import_classnames27.default)(Protections_default.button, feed === "activity" && Protections_default.active),
+        class: (0, import_classnames31.default)(Protections_default.button, feed === "activity" && Protections_default.active),
         onClick: () => setFeed("activity")
       },
       t4("protections_activitySwitchTitle")
     )), /* @__PURE__ */ k("div", { class: Protections_default.feed }, children)));
   }
   function ProtectionsEmpty({ children }) {
-    return /* @__PURE__ */ k("div", { class: (0, import_classnames27.default)(Protections_default.block, Protections_default.empty) }, children);
+    return /* @__PURE__ */ k("div", { class: (0, import_classnames31.default)(Protections_default.block, Protections_default.empty) }, children);
   }
   function ProtectionsEmptyLegacy({ children }) {
-    return /* @__PURE__ */ k("div", { class: (0, import_classnames27.default)(Protections_default.blockLegacy, Protections_default.empty) }, children);
+    return /* @__PURE__ */ k("div", { class: (0, import_classnames31.default)(Protections_default.blockLegacy, Protections_default.empty) }, children);
   }
-  var import_classnames27;
+  var import_classnames31;
   var init_Protections2 = __esm({
     "pages/new-tab/app/protections/components/Protections.js"() {
       "use strict";
       init_hooks_module();
       init_preact_module();
-      import_classnames27 = __toESM(require_classnames(), 1);
+      import_classnames31 = __toESM(require_classnames(), 1);
       init_Protections();
       init_ProtectionsHeading();
       init_types();
@@ -18065,7 +19425,7 @@
       const required = all(feSignals, nativeSignal);
       const withTimer = any(required, timer(3e3));
       await toPromise(withTimer);
-      n2(() => {
+      r3(() => {
         exiting.value = [];
         burning.value = [];
       });
@@ -18098,7 +19458,7 @@
     const doneBurning = q2(
       (url8) => {
         if (url8) {
-          n2(() => {
+          r3(() => {
             burning.value = burning.value.filter((x5) => x5 !== url8);
             exiting.value = exiting.value.concat(url8);
           });
@@ -18390,7 +19750,7 @@
         service
       );
       const unsub = src.onData((evt) => {
-        n2(() => {
+        r3(() => {
           activity.value = normalizeData(activity.value, {
             activity: evt.data.activity,
             urls: evt.data.urls,
@@ -18471,7 +19831,7 @@
     return /* @__PURE__ */ k("div", { className: Activity_default.controls }, /* @__PURE__ */ k(
       "button",
       {
-        class: (0, import_classnames28.default)(Activity_default.icon, Activity_default.controlIcon, Activity_default.disableWhenBusy),
+        class: (0, import_classnames32.default)(Activity_default.icon, Activity_default.controlIcon, Activity_default.disableWhenBusy),
         title: favoriteTitle,
         "data-action": favorite.value ? ACTION_REMOVE_FAVORITE : ACTION_ADD_FAVORITE,
         "data-title": title,
@@ -18482,7 +19842,7 @@
     ), /* @__PURE__ */ k(
       "button",
       {
-        class: (0, import_classnames28.default)(Activity_default.icon, Activity_default.controlIcon, Activity_default.disableWhenBusy),
+        class: (0, import_classnames32.default)(Activity_default.icon, Activity_default.controlIcon, Activity_default.disableWhenBusy),
         title: secondaryTitle,
         "data-action": canBurn ? ACTION_BURN : ACTION_REMOVE,
         value: url8,
@@ -18497,13 +19857,13 @@
     if (isRebrand) return /* @__PURE__ */ k(FireOutlineIcon, null);
     return /* @__PURE__ */ k(FireIcon, null);
   }
-  var import_classnames28, ActivityItem, ActivityItemLegacy;
+  var import_classnames32, ActivityItem, ActivityItemLegacy;
   var init_ActivityItem = __esm({
     "pages/new-tab/app/activity/components/ActivityItem.js"() {
       "use strict";
       init_preact_module();
       init_types();
-      import_classnames28 = __toESM(require_classnames(), 1);
+      import_classnames32 = __toESM(require_classnames(), 1);
       init_Activity();
       init_ActivityLegacy();
       init_FaviconWithState2();
@@ -18532,7 +19892,7 @@
          */
         function ActivityItem2({ canBurn, documentVisibility, title, url: url8, favoriteSrc, faviconMax, etldPlusOne, children }) {
           const isRebrand = useNewTabPageRebranding();
-          return /* @__PURE__ */ k("li", { key: url8, class: (0, import_classnames28.default)(Activity_default.item), "data-testid": "ActivityItem" }, /* @__PURE__ */ k("div", { class: Activity_default.heading }, /* @__PURE__ */ k("a", { class: Activity_default.title, href: url8, "data-url": url8 }, /* @__PURE__ */ k("span", { className: Activity_default.favicon, "data-url": url8 }, documentVisibility === "visible" && /* @__PURE__ */ k(
+          return /* @__PURE__ */ k("li", { key: url8, class: (0, import_classnames32.default)(Activity_default.item), "data-testid": "ActivityItem" }, /* @__PURE__ */ k("div", { class: Activity_default.heading }, /* @__PURE__ */ k("a", { class: Activity_default.title, href: url8, "data-url": url8 }, /* @__PURE__ */ k("span", { className: Activity_default.favicon, "data-url": url8 }, documentVisibility === "visible" && /* @__PURE__ */ k(
             FaviconWithState,
             {
               faviconSrc: favoriteSrc,
@@ -18561,7 +19921,7 @@
          */
         function ActivityItem3({ canBurn, documentVisibility, title, url: url8, favoriteSrc, faviconMax, etldPlusOne, children }) {
           const isRebrand = useNewTabPageRebranding();
-          return /* @__PURE__ */ k("li", { key: url8, class: (0, import_classnames28.default)(ActivityLegacy_default.item), "data-testid": "ActivityItem" }, /* @__PURE__ */ k("div", { class: ActivityLegacy_default.heading }, /* @__PURE__ */ k("a", { class: ActivityLegacy_default.title, href: url8, "data-url": url8 }, /* @__PURE__ */ k("span", { className: ActivityLegacy_default.favicon, "data-url": url8 }, documentVisibility === "visible" && /* @__PURE__ */ k(
+          return /* @__PURE__ */ k("li", { key: url8, class: (0, import_classnames32.default)(ActivityLegacy_default.item), "data-testid": "ActivityItem" }, /* @__PURE__ */ k("div", { class: ActivityLegacy_default.heading }, /* @__PURE__ */ k("a", { class: ActivityLegacy_default.title, href: url8, "data-url": url8 }, /* @__PURE__ */ k("span", { className: ActivityLegacy_default.favicon, "data-url": url8 }, documentVisibility === "visible" && /* @__PURE__ */ k(
             FaviconWithState,
             {
               faviconSrc: favoriteSrc,
@@ -20910,14 +22270,14 @@
           function B4(aA1, aA2) {
             return 3 * aA2 - 6 * aA1;
           }
-          function C4(aA1) {
+          function C3(aA1) {
             return 3 * aA1;
           }
           function calcBezier(aT, aA1, aA2) {
-            return ((A5(aA1, aA2) * aT + B4(aA1, aA2)) * aT + C4(aA1)) * aT;
+            return ((A5(aA1, aA2) * aT + B4(aA1, aA2)) * aT + C3(aA1)) * aT;
           }
           function getSlope(aT, aA1, aA2) {
-            return 3 * A5(aA1, aA2) * aT * aT + 2 * B4(aA1, aA2) * aT + C4(aA1);
+            return 3 * A5(aA1, aA2) * aT * aT + 2 * B4(aA1, aA2) * aT + C3(aA1);
           }
           function binarySubdivide(aX, aA, aB, mX1, mX2) {
             var currentX, currentT, i5 = 0;
@@ -22504,7 +23864,7 @@
             }
             return this._t(sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, 0, 0, 0, 1);
           }
-          function setTransform(a4, b4, c4, d5, e4, f4, g6, h5, i5, j5, k4, l5, m5, n3, o4, p5) {
+          function setTransform(a4, b4, c4, d5, e4, f4, g6, h5, i5, j5, k4, l4, m5, n3, o4, p5) {
             this.props[0] = a4;
             this.props[1] = b4;
             this.props[2] = c4;
@@ -22516,7 +23876,7 @@
             this.props[8] = i5;
             this.props[9] = j5;
             this.props[10] = k4;
-            this.props[11] = l5;
+            this.props[11] = l4;
             this.props[12] = m5;
             this.props[13] = n3;
             this.props[14] = o4;
@@ -24641,13 +26001,13 @@
                   }
                 }
                 if (shouldLoadFont) {
-                  var l5 = createTag("link");
-                  l5.setAttribute("f-forigin", fontArr[i5].fOrigin);
-                  l5.setAttribute("f-origin", fontArr[i5].origin);
-                  l5.type = "text/css";
-                  l5.rel = "stylesheet";
-                  l5.href = fontArr[i5].fPath;
-                  document.body.appendChild(l5);
+                  var l4 = createTag("link");
+                  l4.setAttribute("f-forigin", fontArr[i5].fOrigin);
+                  l4.setAttribute("f-origin", fontArr[i5].origin);
+                  l4.type = "text/css";
+                  l4.rel = "stylesheet";
+                  l4.href = fontArr[i5].fPath;
+                  document.body.appendChild(l4);
                 }
               } else if (fontArr[i5].fOrigin === "t" || fontArr[i5].origin === 2) {
                 loadedSelector = document.querySelectorAll('script[f-forigin="t"], script[f-origin="2"]');
@@ -26573,18 +27933,18 @@
             var pathStringTransformed;
             var redraw;
             var pathNodes;
-            var l5;
+            var l4;
             var lLen = itemData.styles.length;
             var lvl = itemData.lvl;
             var paths;
             var mat;
             var iterations;
             var k4;
-            for (l5 = 0; l5 < lLen; l5 += 1) {
+            for (l4 = 0; l4 < lLen; l4 += 1) {
               redraw = itemData.sh._mdf || isFirstFrame;
-              if (itemData.styles[l5].lvl < lvl) {
+              if (itemData.styles[l4].lvl < lvl) {
                 mat = _matrixHelper.reset();
-                iterations = lvl - itemData.styles[l5].lvl;
+                iterations = lvl - itemData.styles[l4].lvl;
                 k4 = itemData.transformers.length - 1;
                 while (!redraw && iterations > 0) {
                   redraw = itemData.transformers[k4].mProps._mdf || redraw;
@@ -26592,7 +27952,7 @@
                   k4 -= 1;
                 }
                 if (redraw) {
-                  iterations = lvl - itemData.styles[l5].lvl;
+                  iterations = lvl - itemData.styles[l4].lvl;
                   k4 = itemData.transformers.length - 1;
                   while (iterations > 0) {
                     mat.multiply(itemData.transformers[k4].mProps.v);
@@ -26613,12 +27973,12 @@
                     pathStringTransformed += buildShapeString(pathNodes, pathNodes._length, pathNodes.c, mat);
                   }
                 }
-                itemData.caches[l5] = pathStringTransformed;
+                itemData.caches[l4] = pathStringTransformed;
               } else {
-                pathStringTransformed = itemData.caches[l5];
+                pathStringTransformed = itemData.caches[l4];
               }
-              itemData.styles[l5].d += styleData.hd === true ? "" : pathStringTransformed;
-              itemData.styles[l5]._mdf = redraw || itemData.styles[l5]._mdf;
+              itemData.styles[l4].d += styleData.hd === true ? "" : pathStringTransformed;
+              itemData.styles[l4]._mdf = redraw || itemData.styles[l4]._mdf;
             }
           }
           function renderFill(styleData, itemData, isFirstFrame) {
@@ -32147,13 +33507,13 @@
             var min = Math.min(r4, g6, b4);
             var h5;
             var s4;
-            var l5 = (max + min) / 2;
+            var l4 = (max + min) / 2;
             if (max === min) {
               h5 = 0;
               s4 = 0;
             } else {
               var d5 = max - min;
-              s4 = l5 > 0.5 ? d5 / (2 - max - min) : d5 / (max + min);
+              s4 = l4 > 0.5 ? d5 / (2 - max - min) : d5 / (max + min);
               switch (max) {
                 case r4:
                   h5 = (g6 - b4) / d5 + (g6 < b4 ? 6 : 0);
@@ -32169,7 +33529,7 @@
               }
               h5 /= 6;
             }
-            return [h5, s4, l5, val2[3]];
+            return [h5, s4, l4, val2[3]];
           }
           function hue2rgb(p5, q5, t4) {
             if (t4 < 0) t4 += 1;
@@ -32182,17 +33542,17 @@
           function hslToRgb(val2) {
             var h5 = val2[0];
             var s4 = val2[1];
-            var l5 = val2[2];
+            var l4 = val2[2];
             var r4;
             var g6;
             var b4;
             if (s4 === 0) {
-              r4 = l5;
-              b4 = l5;
-              g6 = l5;
+              r4 = l4;
+              b4 = l4;
+              g6 = l4;
             } else {
-              var q5 = l5 < 0.5 ? l5 * (1 + s4) : l5 + s4 - l5 * s4;
-              var p5 = 2 * l5 - q5;
+              var q5 = l4 < 0.5 ? l4 * (1 + s4) : l4 + s4 - l4 * s4;
+              var p5 = 2 * l4 - q5;
               r4 = hue2rgb(p5, q5, h5 + 1 / 3);
               g6 = hue2rgb(p5, q5, h5);
               b4 = hue2rgb(p5, q5, h5 - 1 / 3);
@@ -34485,16 +35845,16 @@
                 if (this.filterManager.effectElements[7].p.v !== 0 || this.filterManager.effectElements[8].p.v !== 100) {
                   var s4 = Math.min(this.filterManager.effectElements[7].p.v, this.filterManager.effectElements[8].p.v) * 0.01;
                   var e4 = Math.max(this.filterManager.effectElements[7].p.v, this.filterManager.effectElements[8].p.v) * 0.01;
-                  var l5 = path.getTotalLength();
-                  dasharrayValue = "0 0 0 " + l5 * s4 + " ";
-                  var lineLength = l5 * (e4 - s4);
+                  var l4 = path.getTotalLength();
+                  dasharrayValue = "0 0 0 " + l4 * s4 + " ";
+                  var lineLength = l4 * (e4 - s4);
                   var segment = 1 + this.filterManager.effectElements[4].p.v * 2 * this.filterManager.effectElements[9].p.v * 0.01;
                   var units = Math.floor(lineLength / segment);
                   var j5;
                   for (j5 = 0; j5 < units; j5 += 1) {
                     dasharrayValue += "1 " + this.filterManager.effectElements[4].p.v * 2 * this.filterManager.effectElements[9].p.v * 0.01 + " ";
                   }
-                  dasharrayValue += "0 " + l5 * 10 + " 0 0";
+                  dasharrayValue += "0 " + l4 * 10 + " 0 0";
                 } else {
                   dasharrayValue = "1 " + this.filterManager.effectElements[4].p.v * 2 * this.filterManager.effectElements[9].p.v * 0.01;
                 }
@@ -34991,20 +36351,20 @@
         canceled = true;
       };
     }, [isBurning.value, isExiting.value, url8]);
-    return /* @__PURE__ */ k("div", { class: (0, import_classnames29.default)(Activity_default.anim, isBurning.value && Activity_default.burning), ref }, !isExiting.value && children, !isExiting.value && isBurning.value && showBurnAnimation && /* @__PURE__ */ k(P3, { fallback: null }, /* @__PURE__ */ k(BurnAnimationLazy, { url: url8, doneBurning })), !isExiting.value && isBurning.value && !showBurnAnimation && /* @__PURE__ */ k(NullBurner, { url: url8, doneBurning }));
+    return /* @__PURE__ */ k("div", { class: (0, import_classnames33.default)(Activity_default.anim, isBurning.value && Activity_default.burning), ref }, !isExiting.value && children, !isExiting.value && isBurning.value && showBurnAnimation && /* @__PURE__ */ k(P3, { fallback: null }, /* @__PURE__ */ k(BurnAnimationLazy, { url: url8, doneBurning })), !isExiting.value && isBurning.value && !showBurnAnimation && /* @__PURE__ */ k(NullBurner, { url: url8, doneBurning }));
   }
   function NullBurner({ url: url8, doneBurning }) {
     h2(() => doneBurning(url8), [url8]);
     return null;
   }
-  var import_classnames29, BurnAnimationLazy;
+  var import_classnames33, BurnAnimationLazy;
   var init_ActivityItemAnimationWrapper = __esm({
     "pages/new-tab/app/activity/components/ActivityItemAnimationWrapper.js"() {
       "use strict";
       init_hooks_module();
       init_BurnProvider();
       init_signals_module();
-      import_classnames29 = __toESM(require_classnames(), 1);
+      import_classnames33 = __toESM(require_classnames(), 1);
       init_Activity();
       init_compat_module();
       init_preact_module();
@@ -35114,15 +36474,15 @@
 
   // pages/new-tab/app/components/TickPill/TickPill.js
   function TickPill({ text: text2, className, displayTick = true }) {
-    return /* @__PURE__ */ k("div", { class: (0, import_classnames30.default)(TickPill_default.tickPill, className || "") }, displayTick && /* @__PURE__ */ k("span", { class: TickPill_default.iconWrapper }, /* @__PURE__ */ k(Check, null)), /* @__PURE__ */ k("span", { class: TickPill_default.text }, text2));
+    return /* @__PURE__ */ k("div", { class: (0, import_classnames34.default)(TickPill_default.tickPill, className || "") }, displayTick && /* @__PURE__ */ k("span", { class: TickPill_default.iconWrapper }, /* @__PURE__ */ k(Check, null)), /* @__PURE__ */ k("span", { class: TickPill_default.text }, text2));
   }
-  var import_classnames30;
+  var import_classnames34;
   var init_TickPill2 = __esm({
     "pages/new-tab/app/components/TickPill/TickPill.js"() {
       "use strict";
       init_preact_module();
       init_Icons2();
-      import_classnames30 = __toESM(require_classnames(), 1);
+      import_classnames34 = __toESM(require_classnames(), 1);
       init_TickPill();
     }
   });
@@ -35938,8 +37298,8 @@
 
   // pages/new-tab/app/remote-messaging-framework/components/RemoteMessagingFramework.js
   function TwoActionButtons({ platform, id, message, primaryAction, secondaryAction }) {
-    const primaryBtn = primaryAction && message.primaryActionText.length > 0 && /* @__PURE__ */ k(Button, { className: (0, import_classnames31.default)(RemoteMessagingFramework_default.actionButton, RemoteMessagingFramework_default.primaryButton), variant: "accentBrand", onClick: () => primaryAction(id) }, message.primaryActionText);
-    const secondaryBtn = secondaryAction && message.secondaryActionText.length > 0 && /* @__PURE__ */ k(Button, { className: (0, import_classnames31.default)(RemoteMessagingFramework_default.actionButton, RemoteMessagingFramework_default.secondaryButton), variant: "standard", onClick: () => secondaryAction(id) }, message.secondaryActionText);
+    const primaryBtn = primaryAction && message.primaryActionText.length > 0 && /* @__PURE__ */ k(Button, { className: (0, import_classnames35.default)(RemoteMessagingFramework_default.actionButton, RemoteMessagingFramework_default.primaryButton), variant: "accentBrand", onClick: () => primaryAction(id) }, message.primaryActionText);
+    const secondaryBtn = secondaryAction && message.secondaryActionText.length > 0 && /* @__PURE__ */ k(Button, { className: (0, import_classnames35.default)(RemoteMessagingFramework_default.actionButton, RemoteMessagingFramework_default.secondaryButton), variant: "standard", onClick: () => secondaryAction(id) }, message.secondaryActionText);
     return /* @__PURE__ */ k("div", { class: RemoteMessagingFramework_default.btnRow }, platform === "windows" ? /* @__PURE__ */ k(S, null, primaryBtn, secondaryBtn) : /* @__PURE__ */ k(S, null, secondaryBtn, primaryBtn));
   }
   function RemoteMessagingFramework({ message, primaryAction, secondaryAction, dismiss }) {
@@ -35948,7 +37308,7 @@
     const isRebrandEnabled = useNewTabPageRebranding();
     const showIcon = messageType !== "small" && Boolean(message.icon);
     const iconSrc = showIcon ? isRebrandEnabled ? `./icons/rebrand/${message.icon}-96.svg` : `./icons/${message.icon}-96.svg` : void 0;
-    return /* @__PURE__ */ k("div", { id, class: (0, import_classnames31.default)(RemoteMessagingFramework_default.root, showIcon && RemoteMessagingFramework_default.icon) }, showIcon && iconSrc && /* @__PURE__ */ k("span", { class: RemoteMessagingFramework_default.iconBlock }, /* @__PURE__ */ k("img", { src: iconSrc, alt: "" })), /* @__PURE__ */ k("div", { class: RemoteMessagingFramework_default.content }, /* @__PURE__ */ k("h2", { class: RemoteMessagingFramework_default.title }, titleText), /* @__PURE__ */ k("p", { class: RemoteMessagingFramework_default.description }, descriptionText), messageType === "big_two_action" && /* @__PURE__ */ k(
+    return /* @__PURE__ */ k("div", { id, class: (0, import_classnames35.default)(RemoteMessagingFramework_default.root, showIcon && RemoteMessagingFramework_default.icon) }, showIcon && iconSrc && /* @__PURE__ */ k("span", { class: RemoteMessagingFramework_default.iconBlock }, /* @__PURE__ */ k("img", { src: iconSrc, alt: "" })), /* @__PURE__ */ k("div", { class: RemoteMessagingFramework_default.content }, /* @__PURE__ */ k("h2", { class: RemoteMessagingFramework_default.title }, titleText), /* @__PURE__ */ k("p", { class: RemoteMessagingFramework_default.description }, descriptionText), messageType === "big_two_action" && /* @__PURE__ */ k(
       TwoActionButtons,
       {
         platform,
@@ -35960,7 +37320,7 @@
     )), messageType === "big_single_action" && message.primaryActionText && primaryAction && /* @__PURE__ */ k("div", { class: RemoteMessagingFramework_default.btnBlock }, /* @__PURE__ */ k(
       Button,
       {
-        className: (0, import_classnames31.default)(RemoteMessagingFramework_default.actionButton, RemoteMessagingFramework_default.secondaryButton),
+        className: (0, import_classnames35.default)(RemoteMessagingFramework_default.actionButton, RemoteMessagingFramework_default.secondaryButton),
         variant: "standard",
         onClick: () => primaryAction(id)
       },
@@ -35982,12 +37342,12 @@
     }
     return null;
   }
-  var import_classnames31;
+  var import_classnames35;
   var init_RemoteMessagingFramework2 = __esm({
     "pages/new-tab/app/remote-messaging-framework/components/RemoteMessagingFramework.js"() {
       "use strict";
       init_preact_module();
-      import_classnames31 = __toESM(require_classnames(), 1);
+      import_classnames35 = __toESM(require_classnames(), 1);
       init_RemoteMessagingFramework();
       init_hooks_module();
       init_RMFProvider();
@@ -36168,7 +37528,7 @@
     const isRebrandEnabled = useNewTabPageRebranding();
     const processedMessageDescription = convertMarkdownToHTMLForStrongTags(message.descriptionText);
     const iconSrc = isRebrandEnabled ? "./icons/rebrand/Subscription-Clock-96.svg" : "./icons/Subscription-Clock-96.svg";
-    return /* @__PURE__ */ k("div", { id: message.id, class: (0, import_classnames32.default)(SubscriptionWinBackBanner_default.root, SubscriptionWinBackBanner_default.icon) }, /* @__PURE__ */ k("span", { class: SubscriptionWinBackBanner_default.iconBlock }, /* @__PURE__ */ k("img", { "aria-hidden": "true", src: iconSrc, alt: "" })), /* @__PURE__ */ k("div", { class: SubscriptionWinBackBanner_default.content }, message.titleText && /* @__PURE__ */ k("h2", { class: SubscriptionWinBackBanner_default.title }, message.titleText), /* @__PURE__ */ k("p", { class: SubscriptionWinBackBanner_default.description, dangerouslySetInnerHTML: { __html: processedMessageDescription } })), message.messageType === "big_single_action" && message?.actionText && action && /* @__PURE__ */ k("div", { class: SubscriptionWinBackBanner_default.btnBlock }, /* @__PURE__ */ k(Button, { size: "md", variant: "accent", onClick: () => action(message.id) }, message.actionText)), message.id && dismiss && /* @__PURE__ */ k(DismissButton, { className: SubscriptionWinBackBanner_default.dismissBtn, onClick: () => dismiss(message.id) }));
+    return /* @__PURE__ */ k("div", { id: message.id, class: (0, import_classnames36.default)(SubscriptionWinBackBanner_default.root, SubscriptionWinBackBanner_default.icon) }, /* @__PURE__ */ k("span", { class: SubscriptionWinBackBanner_default.iconBlock }, /* @__PURE__ */ k("img", { "aria-hidden": "true", src: iconSrc, alt: "" })), /* @__PURE__ */ k("div", { class: SubscriptionWinBackBanner_default.content }, message.titleText && /* @__PURE__ */ k("h2", { class: SubscriptionWinBackBanner_default.title }, message.titleText), /* @__PURE__ */ k("p", { class: SubscriptionWinBackBanner_default.description, dangerouslySetInnerHTML: { __html: processedMessageDescription } })), message.messageType === "big_single_action" && message?.actionText && action && /* @__PURE__ */ k("div", { class: SubscriptionWinBackBanner_default.btnBlock }, /* @__PURE__ */ k(Button, { size: "md", variant: "accent", onClick: () => action(message.id) }, message.actionText)), message.id && dismiss && /* @__PURE__ */ k(DismissButton, { className: SubscriptionWinBackBanner_default.dismissBtn, onClick: () => dismiss(message.id) }));
   }
   function SubscriptionWinBackBannerConsumer() {
     const { state, action, dismiss } = x2(SubscriptionWinBackBannerContext);
@@ -36177,11 +37537,11 @@
     }
     return null;
   }
-  var import_classnames32;
+  var import_classnames36;
   var init_SubscriptionWinBackBanner2 = __esm({
     "pages/new-tab/app/subscription-winback-banner/components/SubscriptionWinBackBanner.js"() {
       "use strict";
-      import_classnames32 = __toESM(require_classnames(), 1);
+      import_classnames36 = __toESM(require_classnames(), 1);
       init_preact_module();
       init_Button2();
       init_DismissButton2();
@@ -36343,7 +37703,7 @@
 
   // pages/new-tab/app/update-notification/components/UpdateNotification.js
   function UpdateNotification({ notes, dismiss, version }) {
-    return /* @__PURE__ */ k("div", { class: UpdateNotification_default.root, "data-reset-layout": "true" }, /* @__PURE__ */ k("div", { class: (0, import_classnames33.default)("layout-centered", UpdateNotification_default.body) }, notes.length > 0 ? /* @__PURE__ */ k(WithNotes, { notes, version }) : /* @__PURE__ */ k(WithoutNotes, { version })), /* @__PURE__ */ k(DismissButton, { onClick: dismiss, className: UpdateNotification_default.dismiss }));
+    return /* @__PURE__ */ k("div", { class: UpdateNotification_default.root, "data-reset-layout": "true" }, /* @__PURE__ */ k("div", { class: (0, import_classnames37.default)("layout-centered", UpdateNotification_default.body) }, notes.length > 0 ? /* @__PURE__ */ k(WithNotes, { notes, version }) : /* @__PURE__ */ k(WithoutNotes, { version })), /* @__PURE__ */ k(DismissButton, { onClick: dismiss, className: UpdateNotification_default.dismiss }));
   }
   function WithNotes({ notes, version }) {
     const id = g2();
@@ -36405,12 +37765,12 @@
     }
     return null;
   }
-  var import_classnames33;
+  var import_classnames37;
   var init_UpdateNotification2 = __esm({
     "pages/new-tab/app/update-notification/components/UpdateNotification.js"() {
       "use strict";
       init_preact_module();
-      import_classnames33 = __toESM(require_classnames(), 1);
+      import_classnames37 = __toESM(require_classnames(), 1);
       init_UpdateNotification();
       init_hooks_module();
       init_UpdateNotificationProvider();
@@ -36450,7 +37810,7 @@
 
   // pages/new-tab/app/components/App.js
   init_preact_module();
-  var import_classnames44 = __toESM(require_classnames(), 1);
+  var import_classnames48 = __toESM(require_classnames(), 1);
 
   // pages/new-tab/app/components/App.module.css
   var App_default = {
@@ -36813,7 +38173,7 @@
   // pages/new-tab/app/customizer/components/CustomizerDrawerInner.js
   init_preact_module();
   init_hooks_module();
-  var import_classnames43 = __toESM(require_classnames(), 1);
+  var import_classnames47 = __toESM(require_classnames(), 1);
 
   // pages/new-tab/app/customizer/components/CustomizerDrawerInner.module.css
   var CustomizerDrawerInner_default = {
@@ -36849,7 +38209,7 @@
 
   // pages/new-tab/app/customizer/components/BackgroundSection.js
   init_preact_module();
-  var import_classnames34 = __toESM(require_classnames(), 1);
+  var import_classnames38 = __toESM(require_classnames(), 1);
   init_values();
   init_Icons2();
   init_signals_module();
@@ -36874,7 +38234,7 @@
     } else {
       gradient = values.gradients.gradient02;
     }
-    return /* @__PURE__ */ k("ul", { class: (0, import_classnames34.default)(CustomizerDrawerInner_default.bgList), role: "radiogroup" }, /* @__PURE__ */ k("li", { class: CustomizerDrawerInner_default.bgListItem }, /* @__PURE__ */ k(
+    return /* @__PURE__ */ k("ul", { class: (0, import_classnames38.default)(CustomizerDrawerInner_default.bgList), role: "radiogroup" }, /* @__PURE__ */ k("li", { class: CustomizerDrawerInner_default.bgListItem }, /* @__PURE__ */ k(
       DefaultPanel,
       {
         checked: data2.value.background.kind === "default",
@@ -36908,7 +38268,7 @@
     return /* @__PURE__ */ k(S, null, /* @__PURE__ */ k(
       "button",
       {
-        class: (0, import_classnames34.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.bgPanelEmpty, CustomizerDrawerInner_default.dynamicIconColor),
+        class: (0, import_classnames38.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.bgPanelEmpty, CustomizerDrawerInner_default.dynamicIconColor),
         "data-color-mode": main,
         "aria-checked": checked,
         "aria-labelledby": id,
@@ -36928,7 +38288,7 @@
     return /* @__PURE__ */ k(S, null, /* @__PURE__ */ k(
       "button",
       {
-        class: (0, import_classnames34.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.dynamicIconColor),
+        class: (0, import_classnames38.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.dynamicIconColor),
         "data-color-mode": props.color.colorScheme,
         onClick: props.onClick,
         "aria-checked": props.checked,
@@ -36950,7 +38310,7 @@
       "button",
       {
         onClick: props.onClick,
-        class: (0, import_classnames34.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.dynamicIconColor),
+        class: (0, import_classnames38.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.dynamicIconColor),
         "data-color-mode": props.gradient.colorScheme,
         "aria-checked": props.checked,
         tabindex: props.checked ? -1 : 0,
@@ -36990,7 +38350,7 @@
       return /* @__PURE__ */ k(S, null, /* @__PURE__ */ k(
         "button",
         {
-          class: (0, import_classnames34.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.bgPanelEmpty, CustomizerDrawerInner_default.dynamicIconColor),
+          class: (0, import_classnames38.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.bgPanelEmpty, CustomizerDrawerInner_default.dynamicIconColor),
           "data-color-mode": props.browserTheme,
           "aria-checked": props.checked,
           "aria-labelledby": id,
@@ -37005,7 +38365,7 @@
     return /* @__PURE__ */ k(S, null, /* @__PURE__ */ k(
       "button",
       {
-        class: (0, import_classnames34.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.dynamicIconColor),
+        class: (0, import_classnames38.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.dynamicIconColor),
         "data-color-mode": scheme,
         onClick: props.onClick,
         "aria-checked": props.checked,
@@ -37031,7 +38391,7 @@
   };
 
   // pages/new-tab/app/customizer/components/BrowserThemeSection.js
-  var import_classnames35 = __toESM(require_classnames(), 1);
+  var import_classnames39 = __toESM(require_classnames(), 1);
   init_preact_module();
   init_signals_module();
   init_types();
@@ -37044,7 +38404,7 @@
     return /* @__PURE__ */ k("ul", { class: BrowserThemeSection_default.themeList }, /* @__PURE__ */ k("li", { class: BrowserThemeSection_default.themeItem }, /* @__PURE__ */ k(
       "button",
       {
-        class: (0, import_classnames35.default)(BrowserThemeSection_default.themeButton, BrowserThemeSection_default.themeButtonLight),
+        class: (0, import_classnames39.default)(BrowserThemeSection_default.themeButton, BrowserThemeSection_default.themeButtonLight),
         role: "radio",
         type: "button",
         "aria-checked": current.value === "light",
@@ -37055,7 +38415,7 @@
     ), /* @__PURE__ */ k("span", null, t4("customizer_browser_theme_light"))), /* @__PURE__ */ k("li", { class: BrowserThemeSection_default.themeItem }, /* @__PURE__ */ k(
       "button",
       {
-        class: (0, import_classnames35.default)(BrowserThemeSection_default.themeButton, BrowserThemeSection_default.themeButtonDark),
+        class: (0, import_classnames39.default)(BrowserThemeSection_default.themeButton, BrowserThemeSection_default.themeButtonDark),
         role: "radio",
         type: "button",
         "aria-checked": current.value === "dark",
@@ -37066,7 +38426,7 @@
     ), /* @__PURE__ */ k("span", null, t4("customizer_browser_theme_dark"))), /* @__PURE__ */ k("li", { class: BrowserThemeSection_default.themeItem }, /* @__PURE__ */ k(
       "button",
       {
-        class: (0, import_classnames35.default)(BrowserThemeSection_default.themeButton, BrowserThemeSection_default.themeButtonSystem),
+        class: (0, import_classnames39.default)(BrowserThemeSection_default.themeButton, BrowserThemeSection_default.themeButtonSystem),
         role: "radio",
         type: "button",
         "aria-checked": current.value === "system",
@@ -37080,7 +38440,7 @@
   // pages/new-tab/app/customizer/components/ThemeSection.js
   init_preact_module();
   init_signals_module();
-  var import_classnames36 = __toESM(require_classnames(), 1);
+  var import_classnames40 = __toESM(require_classnames(), 1);
   init_types();
 
   // pages/new-tab/app/customizer/components/ThemeSection.module.css
@@ -37123,7 +38483,7 @@
     return /* @__PURE__ */ k("div", { class: ThemeSection_default.root }, /* @__PURE__ */ k(
       "div",
       {
-        class: (0, import_classnames36.default)(ThemeSection_default.segmentedControl, {
+        class: (0, import_classnames40.default)(ThemeSection_default.segmentedControl, {
           [ThemeSection_default.vertical]: ["pl", "ru"].includes(locale)
         }),
         role: "radiogroup",
@@ -37194,7 +38554,7 @@
   init_CustomizerMenu();
 
   // pages/new-tab/app/customizer/components/VisibilityMenu.js
-  var import_classnames37 = __toESM(require_classnames(), 1);
+  var import_classnames41 = __toESM(require_classnames(), 1);
   init_preact_module();
   init_hooks_module();
   init_Switch2();
@@ -37215,8 +38575,8 @@
   function EmbeddedVisibilityMenu({ rows }) {
     const platformName = usePlatformName();
     const { browser } = x2(CustomizerThemesContext);
-    return /* @__PURE__ */ k("ul", { className: (0, import_classnames37.default)(VisibilityMenu_default.list, VisibilityMenu_default.embedded) }, rows.map((row) => {
-      return /* @__PURE__ */ k("li", { key: row.id }, /* @__PURE__ */ k("div", { class: (0, import_classnames37.default)(VisibilityMenu_default.menuItemLabel, VisibilityMenu_default.menuItemLabelEmbedded) }, /* @__PURE__ */ k("span", { class: VisibilityMenu_default.svg }, row.icon), /* @__PURE__ */ k("span", { class: VisibilityMenu_default.title }, row.title ?? row.id), /* @__PURE__ */ k(
+    return /* @__PURE__ */ k("ul", { className: (0, import_classnames41.default)(VisibilityMenu_default.list, VisibilityMenu_default.embedded) }, rows.map((row) => {
+      return /* @__PURE__ */ k("li", { key: row.id }, /* @__PURE__ */ k("div", { class: (0, import_classnames41.default)(VisibilityMenu_default.menuItemLabel, VisibilityMenu_default.menuItemLabelEmbedded) }, /* @__PURE__ */ k("span", { class: VisibilityMenu_default.svg }, row.icon), /* @__PURE__ */ k("span", { class: VisibilityMenu_default.title }, row.title ?? row.id), /* @__PURE__ */ k(
         Switch,
         {
           theme: browser.value,
@@ -37259,7 +38619,7 @@
 
   // pages/new-tab/app/customizer/components/ColorSelection.js
   init_preact_module();
-  var import_classnames38 = __toESM(require_classnames(), 1);
+  var import_classnames42 = __toESM(require_classnames(), 1);
   init_values();
   init_Icons2();
   init_signals_module();
@@ -37288,7 +38648,7 @@
       if (!(value2 in values.colors)) return console.warn("could not select color", value2);
       select({ background: { kind: "color", value: value2 } });
     }
-    return /* @__PURE__ */ k("div", null, /* @__PURE__ */ k("button", { type: "button", onClick: back, class: (0, import_classnames38.default)(CustomizerDrawerInner_default.backBtn, CustomizerDrawerInner_default.sectionTitle) }, /* @__PURE__ */ k(BackChevron, null), t4("customizer_background_selection_color")), /* @__PURE__ */ k("div", { class: CustomizerDrawerInner_default.sectionBody }, /* @__PURE__ */ k(InlineErrorBoundary, { format: (message) => `Customizer section 'ColorGrid' threw an exception: ` + message }, /* @__PURE__ */ k("div", { class: (0, import_classnames38.default)(CustomizerDrawerInner_default.bgList), role: "radiogroup", onClick }, /* @__PURE__ */ k(PickerPanel, { data: data2, select }), /* @__PURE__ */ k(ColorGrid, { data: data2 })))));
+    return /* @__PURE__ */ k("div", null, /* @__PURE__ */ k("button", { type: "button", onClick: back, class: (0, import_classnames42.default)(CustomizerDrawerInner_default.backBtn, CustomizerDrawerInner_default.sectionTitle) }, /* @__PURE__ */ k(BackChevron, null), t4("customizer_background_selection_color")), /* @__PURE__ */ k("div", { class: CustomizerDrawerInner_default.sectionBody }, /* @__PURE__ */ k(InlineErrorBoundary, { format: (message) => `Customizer section 'ColorGrid' threw an exception: ` + message }, /* @__PURE__ */ k("div", { class: (0, import_classnames42.default)(CustomizerDrawerInner_default.bgList), role: "radiogroup", onClick }, /* @__PURE__ */ k(PickerPanel, { data: data2, select }), /* @__PURE__ */ k(ColorGrid, { data: data2 })))));
   }
   var entries = Object.keys(values.colors);
   function ColorGrid({ data: data2 }) {
@@ -37325,7 +38685,7 @@
     return /* @__PURE__ */ k("div", { class: CustomizerDrawerInner_default.bgListItem }, /* @__PURE__ */ k(
       "button",
       {
-        className: (0, import_classnames38.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.bgPanelEmpty),
+        className: (0, import_classnames42.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.bgPanelEmpty),
         type: "button",
         tabIndex: 0,
         style: { background: hex.value },
@@ -37350,12 +38710,12 @@
           }
         }
       }
-    ), /* @__PURE__ */ k("span", { class: (0, import_classnames38.default)(CustomizerDrawerInner_default.colorInputIcon, CustomizerDrawerInner_default.dynamicPickerIconColor), "data-color-mode": modeSelected }, /* @__PURE__ */ k(Picker, null)));
+    ), /* @__PURE__ */ k("span", { class: (0, import_classnames42.default)(CustomizerDrawerInner_default.colorInputIcon, CustomizerDrawerInner_default.dynamicPickerIconColor), "data-color-mode": modeSelected }, /* @__PURE__ */ k(Picker, null)));
   }
 
   // pages/new-tab/app/customizer/components/GradientSelection.js
   init_preact_module();
-  var import_classnames39 = __toESM(require_classnames(), 1);
+  var import_classnames43 = __toESM(require_classnames(), 1);
   init_values();
   init_signals_module();
   init_Icons2();
@@ -37383,12 +38743,12 @@
       if (!(value2 in values.gradients)) return console.warn("could not select gradient", value2);
       select({ background: { kind: "gradient", value: value2 } });
     }
-    return /* @__PURE__ */ k("div", null, /* @__PURE__ */ k("button", { type: "button", onClick: back, class: (0, import_classnames39.default)(CustomizerDrawerInner_default.backBtn, CustomizerDrawerInner_default.sectionTitle) }, /* @__PURE__ */ k(BackChevron, null), t4("customizer_background_selection_gradient")), /* @__PURE__ */ k("div", { className: CustomizerDrawerInner_default.sectionBody, onClick }, /* @__PURE__ */ k(InlineErrorBoundary, { format: (message) => `Customizer section 'GradientSelection' threw an exception: ` + message }, /* @__PURE__ */ k(GradientGrid, { data: data2 }))));
+    return /* @__PURE__ */ k("div", null, /* @__PURE__ */ k("button", { type: "button", onClick: back, class: (0, import_classnames43.default)(CustomizerDrawerInner_default.backBtn, CustomizerDrawerInner_default.sectionTitle) }, /* @__PURE__ */ k(BackChevron, null), t4("customizer_background_selection_gradient")), /* @__PURE__ */ k("div", { className: CustomizerDrawerInner_default.sectionBody, onClick }, /* @__PURE__ */ k(InlineErrorBoundary, { format: (message) => `Customizer section 'GradientSelection' threw an exception: ` + message }, /* @__PURE__ */ k(GradientGrid, { data: data2 }))));
   }
   var entries2 = Object.keys(values.gradients);
   function GradientGrid({ data: data2 }) {
     const selected = useComputed(() => data2.value.background.kind === "gradient" && data2.value.background.value);
-    return /* @__PURE__ */ k("ul", { className: (0, import_classnames39.default)(CustomizerDrawerInner_default.bgList) }, entries2.map((key2) => {
+    return /* @__PURE__ */ k("ul", { className: (0, import_classnames43.default)(CustomizerDrawerInner_default.bgList) }, entries2.map((key2) => {
       const entry = values.gradients[key2];
       return /* @__PURE__ */ k("li", { className: CustomizerDrawerInner_default.bgListItem, key: key2 }, /* @__PURE__ */ k(
         "button",
@@ -37416,7 +38776,7 @@
 
   // pages/new-tab/app/customizer/components/ImageSelection.js
   init_preact_module();
-  var import_classnames40 = __toESM(require_classnames(), 1);
+  var import_classnames44 = __toESM(require_classnames(), 1);
   init_signals_module();
   init_DismissButton2();
   init_Icons2();
@@ -37460,7 +38820,7 @@
         customizerContextMenu({ id, target: "userImage" });
       }
     }
-    return /* @__PURE__ */ k("div", { onContextMenu }, /* @__PURE__ */ k("button", { type: "button", onClick: back, class: (0, import_classnames40.default)(CustomizerDrawerInner_default.backBtn, CustomizerDrawerInner_default.sectionTitle) }, /* @__PURE__ */ k(BackChevron, null), t4("customizer_background_selection_image_existing")), /* @__PURE__ */ k("div", { className: CustomizerDrawerInner_default.sectionBody, onClick }, /* @__PURE__ */ k(InlineErrorBoundary, { format: (message) => `Customizer section 'ImageSelection' threw an exception: ` + message }, /* @__PURE__ */ k(ImageGrid, { data: data2, deleteImage, onUpload }))), /* @__PURE__ */ k("div", { className: CustomizerDrawerInner_default.sectionBody }, /* @__PURE__ */ k("p", null, t4("customizer_image_privacy"))));
+    return /* @__PURE__ */ k("div", { onContextMenu }, /* @__PURE__ */ k("button", { type: "button", onClick: back, class: (0, import_classnames44.default)(CustomizerDrawerInner_default.backBtn, CustomizerDrawerInner_default.sectionTitle) }, /* @__PURE__ */ k(BackChevron, null), t4("customizer_background_selection_image_existing")), /* @__PURE__ */ k("div", { className: CustomizerDrawerInner_default.sectionBody, onClick }, /* @__PURE__ */ k(InlineErrorBoundary, { format: (message) => `Customizer section 'ImageSelection' threw an exception: ` + message }, /* @__PURE__ */ k(ImageGrid, { data: data2, deleteImage, onUpload }))), /* @__PURE__ */ k("div", { className: CustomizerDrawerInner_default.sectionBody }, /* @__PURE__ */ k("p", null, t4("customizer_image_privacy"))));
   }
   function ImageGrid({ data: data2, deleteImage, onUpload }) {
     const { t: t4 } = useTypedTranslationWith(
@@ -37475,7 +38835,7 @@
     const max = 8;
     const diff = max - entries4.value.length;
     const placeholders = new Array(diff).fill(null);
-    return /* @__PURE__ */ k("ul", { className: (0, import_classnames40.default)(CustomizerDrawerInner_default.bgList) }, entries4.value.map((entry, index2) => {
+    return /* @__PURE__ */ k("ul", { className: (0, import_classnames44.default)(CustomizerDrawerInner_default.bgList) }, entries4.value.map((entry, index2) => {
       return /* @__PURE__ */ k("li", { className: CustomizerDrawerInner_default.bgListItem, key: entry.id }, /* @__PURE__ */ k(
         "button",
         {
@@ -37509,7 +38869,7 @@
         {
           type: "button",
           onClick: onUpload,
-          class: (0, import_classnames40.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.bgPanelEmpty, CustomizerDrawerInner_default.dynamicIconColor),
+          class: (0, import_classnames44.default)(CustomizerDrawerInner_default.bgPanel, CustomizerDrawerInner_default.bgPanelEmpty, CustomizerDrawerInner_default.dynamicIconColor),
           "data-color-mode": browser
         },
         /* @__PURE__ */ k(PlusIcon, null),
@@ -37520,24 +38880,24 @@
 
   // pages/new-tab/app/customizer/components/CustomizerSection.js
   init_preact_module();
-  var import_classnames41 = __toESM(require_classnames(), 1);
+  var import_classnames45 = __toESM(require_classnames(), 1);
   init_NewBadge2();
   function CustomizerSection({ title, showNewBadge, children }) {
     return /* @__PURE__ */ k("div", { className: CustomizerDrawerInner_default.section }, title === null && children, title !== null && /* @__PURE__ */ k(S, null, /* @__PURE__ */ k("h3", { className: CustomizerDrawerInner_default.sectionTitle }, /* @__PURE__ */ k("span", null, title), showNewBadge && /* @__PURE__ */ k(NewBadge, null)), /* @__PURE__ */ k("div", { className: CustomizerDrawerInner_default.sectionBody }, children)));
   }
   function BorderedSection({ children }) {
-    return /* @__PURE__ */ k("div", { class: (0, import_classnames41.default)(CustomizerDrawerInner_default.section, CustomizerDrawerInner_default.borderedSection) }, children);
+    return /* @__PURE__ */ k("div", { class: (0, import_classnames45.default)(CustomizerDrawerInner_default.section, CustomizerDrawerInner_default.borderedSection) }, children);
   }
 
   // pages/new-tab/app/customizer/components/SettingsLink.js
-  var import_classnames42 = __toESM(require_classnames(), 1);
+  var import_classnames46 = __toESM(require_classnames(), 1);
   init_preact_module();
   function SettingsLink({ title, icon, onClick }) {
     return /* @__PURE__ */ k(
       "a",
       {
         href: "duck://settings",
-        class: (0, import_classnames42.default)(CustomizerDrawerInner_default.settingsLink),
+        class: (0, import_classnames46.default)(CustomizerDrawerInner_default.settingsLink),
         onClick: (event) => {
           event.preventDefault();
           onClick();
@@ -37582,7 +38942,7 @@
     const { customizer } = useInitialSetupData();
     const { showThemeNewBadge } = x2(CustomizerContext);
     const hasThemeVariants = customizer?.themeVariant !== void 0;
-    return /* @__PURE__ */ k("div", { class: CustomizerDrawerInner_default.root }, /* @__PURE__ */ k("header", { class: (0, import_classnames43.default)(CustomizerDrawerInner_default.header, CustomizerDrawerInner_default.internal) }, /* @__PURE__ */ k("h2", null, t4("customizer_drawer_title")), /* @__PURE__ */ k(
+    return /* @__PURE__ */ k("div", { class: CustomizerDrawerInner_default.root }, /* @__PURE__ */ k("header", { class: (0, import_classnames47.default)(CustomizerDrawerInner_default.header, CustomizerDrawerInner_default.internal) }, /* @__PURE__ */ k("h2", null, t4("customizer_drawer_title")), /* @__PURE__ */ k(
       DismissButton,
       {
         onClick: close,
@@ -37641,7 +39001,7 @@
       });
     }
     function pop() {
-      n2(() => {
+      r3(() => {
         col1.value = true;
         visibleScreen.value = "home";
       });
@@ -37652,7 +39012,7 @@
       }
       renderedScreen.value = visibleScreen.value;
     }
-    return /* @__PURE__ */ k("div", { class: CustomizerDrawerInner_default.colwrap }, /* @__PURE__ */ k("div", { class: CustomizerDrawerInner_default.cols, "data-sub": visibleScreen, onTransitionEnd: transitionEnded }, /* @__PURE__ */ k("div", { class: (0, import_classnames43.default)(CustomizerDrawerInner_default.col, CustomizerDrawerInner_default.col1) }, col1.value && left2({ push })), /* @__PURE__ */ k("div", { class: (0, import_classnames43.default)(CustomizerDrawerInner_default.col, CustomizerDrawerInner_default.col2) }, renderedScreen.value !== "home" && right2({ id: renderedScreen.value, pop }))));
+    return /* @__PURE__ */ k("div", { class: CustomizerDrawerInner_default.colwrap }, /* @__PURE__ */ k("div", { class: CustomizerDrawerInner_default.cols, "data-sub": visibleScreen, onTransitionEnd: transitionEnded }, /* @__PURE__ */ k("div", { class: (0, import_classnames47.default)(CustomizerDrawerInner_default.col, CustomizerDrawerInner_default.col1) }, col1.value && left2({ push })), /* @__PURE__ */ k("div", { class: (0, import_classnames47.default)(CustomizerDrawerInner_default.col, CustomizerDrawerInner_default.col2) }, renderedScreen.value !== "home" && right2({ id: renderedScreen.value, pop }))));
   }
 
   // pages/new-tab/app/customizer/components/CustomizerDrawer.js
@@ -37709,7 +39069,7 @@
         "data-drawer-visibility": visibility,
         "data-has-theme-variants": hasThemeVariants
       },
-      /* @__PURE__ */ k("main", { class: (0, import_classnames44.default)(App_default.main, App_default.mainLayout, App_default.mainScroller), "data-main-scroller": true, "data-theme": main }, /* @__PURE__ */ k("div", { class: App_default.content }, /* @__PURE__ */ k("div", { className: App_default.tube, "data-content-tube": true, "data-platform": platformName }, /* @__PURE__ */ k(WidgetList, null)))),
+      /* @__PURE__ */ k("main", { class: (0, import_classnames48.default)(App_default.main, App_default.mainLayout, App_default.mainScroller), "data-main-scroller": true, "data-theme": main }, /* @__PURE__ */ k("div", { class: App_default.content }, /* @__PURE__ */ k("div", { className: App_default.tube, "data-content-tube": true, "data-platform": platformName }, /* @__PURE__ */ k(WidgetList, null)))),
       /* @__PURE__ */ k("div", { class: App_default.themeContext, "data-theme": main }, /* @__PURE__ */ k(CustomizerMenuPositionedFixed, null, /* @__PURE__ */ k(
         CustomizerButton,
         {
@@ -37724,7 +39084,7 @@
       /* @__PURE__ */ k(
         "aside",
         {
-          class: (0, import_classnames44.default)(App_default.aside, App_default.asideLayout, App_default.asideScroller),
+          class: (0, import_classnames48.default)(App_default.aside, App_default.asideLayout, App_default.asideScroller),
           tabindex: tabIndex,
           "aria-hidden": hidden,
           "data-theme": browser,
@@ -38219,6 +39579,58 @@
       title: "Screenshot",
       description: "File name given to a screenshot attached to the AI chat input. Repeats are numbered, e.g. 'Screenshot 2'."
     },
+    omnibar_pastedTextLabel: {
+      title: "Pasted text",
+      description: "Type label on the chip for a long text paste that was attached to the AI chat input instead of inserted."
+    },
+    omnibar_removePastedTextLabel: {
+      title: "Remove pasted text \u201C{summary}\u201D",
+      description: "Accessible label for the button that removes a pasted-text chip from the AI chat input. {summary} is the start of the pasted text."
+    },
+    omnibar_removePastedTextFallbackLabel: {
+      title: "Remove pasted text",
+      description: "Accessible label for the button that removes a pasted-text chip whose text is only whitespace."
+    },
+    omnibar_promptTooLongWarning: {
+      title: "Your message is too long. Shorten it to {limit} characters or fewer, including pasted text.",
+      description: "Shown under the AI chat input when the typed text plus pasted text is over the limit; sending is blocked until it fits. {limit} is the character limit."
+    },
+    omnibar_pastedTextModalTitle: {
+      title: "Pasted Text",
+      description: "Title of the dialog opened from a pasted-text chip, where the user can view and edit the pasted text. Also the accessible name of its text field."
+    },
+    omnibar_pastedTextModalFormattingNote: {
+      title: "Formatting may be inconsistent from source.",
+      description: "Note under the Pasted Text dialog title: the pasted text is plain text, so rich formatting from where it was copied is lost."
+    },
+    omnibar_pastedTextChipCharacterCount: {
+      title: "{count} characters",
+      description: "Line on a pasted-text chip showing the length of the pasted text. Shown in red while the whole message is too long to send. {count} is the number of characters."
+    },
+    omnibar_pastedTextModalCharacterCount: {
+      title: "{count} characters",
+      description: "Footer of the Pasted Text dialog showing the length of the pasted text. {count} is the number of characters."
+    },
+    omnibar_pastedTextModalOverLimit: {
+      title: "{count} characters \u2013 {over} over the limit",
+      description: 'Error in the Pasted Text dialog footer when the message is too long to send. {count} is the length of the whole message (typed text plus all pasted text) and {over} is how many characters it is over the limit, e.g. "16,800 characters \u2013 800 over the limit".'
+    },
+    omnibar_pastedTextModalCancel: {
+      title: "Cancel",
+      description: "Button in the Pasted Text dialog that closes it and discards edits."
+    },
+    omnibar_pastedTextModalSave: {
+      title: "Save Changes",
+      description: "Primary button in the Pasted Text dialog that saves the edited pasted text."
+    },
+    omnibar_pastedTextModalDelete: {
+      title: "Delete text",
+      description: "Red button in the Pasted Text dialog, shown in place of Save Changes once all the text is deleted. Removes the pasted-text attachment."
+    },
+    omnibar_pastedTextModalClose: {
+      title: "Close",
+      description: "Accessible label for the \xD7 button in the Pasted Text dialog, which closes it and discards edits."
+    },
     omnibar_pastedImageFileName: {
       title: "Pasted image",
       description: "File name given to an image pasted from the clipboard into the AI chat input. Repeats are numbered, e.g. 'Pasted image 2'."
@@ -38282,6 +39694,150 @@
     omnibar_modelBadgeInternal: {
       title: "Internal",
       description: "Badge shown next to an AI model in the model selector that is only available to internal users."
+    },
+    omnibar_suggestedPromptsHowDuckAiWorksLabel: {
+      title: "How Duck.ai Works",
+      description: "Pill label that opens a panel explaining how Duck.ai protects privacy. Duck.ai suggested prompts below the Duck.ai chat input on the New Tab Page."
+    },
+    omnibar_suggestedPromptsHowDuckAiWorksAria: {
+      title: "Open the How Duck.ai Works panel",
+      description: "Accessible name for the How Duck.ai Works pill."
+    },
+    omnibar_suggestedPromptsSuggestionsLabel: {
+      title: "Chat Suggestions",
+      description: "Pill label that opens a list of suggested chat prompts. Duck.ai suggested prompts below the Duck.ai chat input on the New Tab Page."
+    },
+    omnibar_suggestedPromptsSuggestionsAria: {
+      title: "Open chat suggestions",
+      description: "Accessible name for the Chat Suggestions pill."
+    },
+    omnibar_suggestedPromptsCreateImageLabel: {
+      title: "Create & Edit Images",
+      description: "Pill label that opens a row of suggested image-generation prompts. Duck.ai suggested prompts below the Duck.ai chat input on the New Tab Page."
+    },
+    omnibar_suggestedPromptsCreateImageAria: {
+      title: "Open create and edit images suggestions",
+      description: "Accessible name for the Create & Edit Images pill."
+    },
+    omnibar_suggestedPromptsPrevPageAria: {
+      title: "Show previous suggestions",
+      description: "Accessible label for the previous-page chevron in the Chat Suggestions panel."
+    },
+    omnibar_suggestedPromptsNextPageAria: {
+      title: "Show next suggestions",
+      description: "Accessible label for the next-page chevron in the Chat Suggestions panel."
+    },
+    omnibar_suggestedPromptsCloseAria: {
+      title: "Close panel",
+      description: "Accessible label for the X button that closes a suggested-prompts panel."
+    },
+    omnibar_suggestedPromptsVoiceChatLabel: {
+      title: "Voice Chat",
+      description: "Label for the Voice Chat chip shown among the Duck.ai suggested-prompt chips on narrow windows. Selecting it starts a Duck.ai voice chat."
+    },
+    omnibar_suggestedPromptsChatTitle: {
+      title: "You Chat",
+      description: "Heading of the chat card in the How Duck.ai Works panel."
+    },
+    omnibar_suggestedPromptsChatBody: {
+      title: "Pick a popular AI to chat with, from OpenAI, Anthropic, Mistral, and more.",
+      description: "Body of the chat card in the How Duck.ai Works panel. Describes choosing from popular AI models."
+    },
+    omnibar_suggestedPromptsAnonymizedTitle: {
+      title: "We Anonymize",
+      description: "Heading of the anonymization card in the How Duck.ai Works panel."
+    },
+    omnibar_suggestedPromptsAnonymizedBody: {
+      title: "All personal metadata (for example, your IP address) is removed before sending a chat to the AI provider.",
+      description: "Body of the anonymization card in the How Duck.ai Works panel."
+    },
+    omnibar_suggestedPromptsNoAiTrainingTitle: {
+      title: "No AI Training",
+      description: "Heading of the no-AI-training card in the How Duck.ai Works panel."
+    },
+    omnibar_suggestedPromptsNoAiTrainingBody: {
+      title: "We have agreements with all AI providers to ensure your chats aren't used to train AIs.",
+      description: "Body of the no-AI-training card in the How Duck.ai Works panel."
+    },
+    omnibar_suggestedPromptsTextJobApplication: {
+      title: "Improve a job application",
+      description: "A suggested chat prompt in the Chat Suggestions panel. Selecting it starts a Duck.ai chat on this topic."
+    },
+    omnibar_suggestedPromptsTextHomeFix: {
+      title: "Fix something in my home",
+      description: "A suggested chat prompt in the Chat Suggestions panel. Selecting it starts a Duck.ai chat on this topic."
+    },
+    omnibar_suggestedPromptsTextFinancialTerms: {
+      title: "Understand common financial terms",
+      description: "A suggested chat prompt in the Chat Suggestions panel. Selecting it starts a Duck.ai chat on this topic."
+    },
+    omnibar_suggestedPromptsTextFitnessPlan: {
+      title: "Build a fitness plan",
+      description: "A suggested chat prompt in the Chat Suggestions panel. Selecting it starts a Duck.ai chat on this topic."
+    },
+    omnibar_suggestedPromptsTextWriteEmail: {
+      title: "Write an important email",
+      description: "A suggested chat prompt in the Chat Suggestions panel. Selecting it starts a Duck.ai chat on this topic."
+    },
+    omnibar_suggestedPromptsTextPlanTrip: {
+      title: "Plan an upcoming trip",
+      description: "A suggested chat prompt in the Chat Suggestions panel. Selecting it starts a Duck.ai chat on this topic."
+    },
+    omnibar_suggestedPromptsTextBuyingHouse: {
+      title: "Learn about buying a house",
+      description: "A suggested chat prompt in the Chat Suggestions panel. Selecting it starts a Duck.ai chat on this topic."
+    },
+    omnibar_suggestedPromptsTextGettingFit: {
+      title: "Tips to start getting fit",
+      description: "A suggested chat prompt in the Chat Suggestions panel. Selecting it starts a Duck.ai chat on this topic."
+    },
+    omnibar_suggestedPromptsTextDifficultConversation: {
+      title: "Prepare for a difficult conversation",
+      description: "A suggested chat prompt in the Chat Suggestions panel. Selecting it starts a Duck.ai chat on this topic."
+    },
+    omnibar_suggestedPromptsTextNewSkill: {
+      title: "Learn a new skill",
+      description: "A suggested chat prompt in the Chat Suggestions panel. Selecting it starts a Duck.ai chat on this topic."
+    },
+    omnibar_suggestedPromptsTextMoneyHabits: {
+      title: "Develop better money habits",
+      description: "A suggested chat prompt in the Chat Suggestions panel. Selecting it starts a Duck.ai chat on this topic."
+    },
+    omnibar_suggestedPromptsTextImproveSleep: {
+      title: "Improve my sleep",
+      description: "A suggested chat prompt in the Chat Suggestions panel. Selecting it starts a Duck.ai chat on this topic."
+    },
+    omnibar_suggestedPromptsImageCreateComic: {
+      title: "Create Comic",
+      description: "Label on an image card in the Create & Edit Images panel. Keep it short; it sits on a small chip over a thumbnail."
+    },
+    omnibar_suggestedPromptsImageDesignSpace: {
+      title: "Design Your Space",
+      description: "Label on an image card in the Create & Edit Images panel. Keep it short; it sits on a small chip over a thumbnail."
+    },
+    omnibar_suggestedPromptsImageEditPhoto: {
+      title: "Edit Photo",
+      description: "Label on an image card in the Create & Edit Images panel. Keep it short; it sits on a small chip over a thumbnail."
+    },
+    omnibar_suggestedPromptsTextPromptTemplate: {
+      title: "{topic}. If needed, ask me 1-2 questions that I can answer in just a few words - to help guide me to the most useful information. Speak in a conversational way, and ensure the response is easy for me to understand.",
+      description: 'The message sent to Duck.ai when a suggested chat prompt is selected. {topic} is replaced with the translated suggestion, for example "Improve a job application". Keep {topic} as is.'
+    },
+    omnibar_suggestedPromptsImageCreateComicPrompt: {
+      title: "Draw a comic-style illustration of a duck shredding some confidential information.",
+      description: "The message sent to Duck.ai's image generator when the Create Comic card is selected."
+    },
+    omnibar_suggestedPromptsImageDesignSpacePrompt: {
+      title: "Visualize a modern living room space.",
+      description: "The message sent to Duck.ai's image generator when the Design Your Space card is selected."
+    },
+    omnibar_modelBadgePlus: {
+      title: "Plus",
+      description: "Badge shown next to an AI model in the model selector that requires a Plus subscription tier."
+    },
+    omnibar_modelBadgePro: {
+      title: "Pro",
+      description: "Badge shown next to an AI model in the model selector that requires a Pro subscription tier."
     },
     nextStepsList_sectionTitle: {
       title: "Next Steps",
@@ -40651,6 +42207,134 @@
     }
   };
 
+  // ../messaging/lib/extension.js
+  var ExtensionMessagingTransport = class {
+    /**
+     * @param {ExtensionMessagingConfig} config
+     * @param {import('../index.js').MessagingContext} messagingContext
+     * @internal
+     */
+    constructor(config, messagingContext) {
+      this.messagingContext = messagingContext;
+      this.config = config;
+    }
+    /**
+     * @param {import('../index.js').NotificationMessage} msg
+     */
+    notify(msg) {
+      this.config.postMessage(msg);
+    }
+    /**
+     * @param {import('../index.js').RequestMessage} msg
+     * @param {{signal?: AbortSignal}} opts
+     * @return {Promise<any>}
+     */
+    request(msg, { signal } = {}) {
+      return new Promise((resolve, reject) => {
+        if (signal?.aborted) return reject(new DOMException("Aborted", "AbortError"));
+        const off = this.config.onMessage((data2) => {
+          if (data2.id !== msg.id || data2.context !== msg.context || data2.featureName !== msg.featureName) return;
+          cleanup();
+          if (data2.error) return reject(new Error(String(data2.error.message || "unknown error")));
+          resolve(data2.result);
+        });
+        const onAbort = () => {
+          cleanup();
+          reject(new DOMException("Aborted", "AbortError"));
+        };
+        const onDisconnect = () => {
+          cleanup();
+          reject(new Error(`${msg.method}: disconnected before a response was received`));
+        };
+        const port = this.config.postMessage(msg);
+        const cleanup = () => {
+          off();
+          signal?.removeEventListener("abort", onAbort);
+          port.onDisconnect.removeListener(onDisconnect);
+        };
+        port.onDisconnect.addListener(onDisconnect);
+        signal?.addEventListener("abort", onAbort);
+      });
+    }
+    /**
+     * @param {import('../index.js').Subscription} msg
+     * @param {(value: unknown | undefined) => void} callback
+     */
+    subscribe(msg, callback) {
+      return this.config.onMessage((data2) => {
+        if (data2.subscriptionName !== msg.subscriptionName || data2.context !== msg.context || data2.featureName !== msg.featureName)
+          return;
+        callback(data2.params);
+      });
+    }
+  };
+  var ExtensionMessagingConfig = class {
+    /** @type {chrome.runtime.Port?} */
+    port = null;
+    /** @type {Set<(data: any) => void>} */
+    handlers = /* @__PURE__ */ new Set();
+    /** Whether the runtime.onMessage listener is registered. */
+    listening = false;
+    /**
+     * @param {object} params
+     * @param {string} params.portName
+     * @internal
+     */
+    constructor(params) {
+      this.platform = "chrome-mv3";
+      this.portName = params.portName;
+    }
+    connect() {
+      const port = chrome.runtime.connect({ name: this.portName });
+      this.port = port;
+      port.onMessage.addListener((msg) => {
+        for (const handler of this.handlers) {
+          handler(msg);
+        }
+      });
+      port.onDisconnect.addListener(() => {
+        if (this.port === port) this.port = null;
+      });
+      return port;
+    }
+    /**
+     * Post a message, connecting first if there is no open port.
+     * @param {any} msg
+     * @returns {chrome.runtime.Port} the port the message was posted on
+     */
+    postMessage(msg) {
+      if (this.port) {
+        try {
+          this.port.postMessage(msg);
+          return this.port;
+        } catch {
+          this.port = null;
+        }
+      }
+      const port = this.connect();
+      port.postMessage(msg);
+      return port;
+    }
+    /**
+     * @param {(data: any) => void} handler
+     * @returns {() => void}
+     */
+    onMessage(handler) {
+      if (!this.listening) {
+        this.listening = true;
+        chrome.runtime.onMessage.addListener((msg) => {
+          if (msg?.subscriptionName) {
+            for (const fn2 of this.handlers) {
+              fn2(msg);
+            }
+          }
+        });
+      }
+      this.handlers.add(handler);
+      return () => this.handlers.delete(handler);
+    }
+  };
+
   // ../injected/src/features.js
   var baseFeatures = (
     /** @type {FeatureName[]} */
@@ -40703,7 +42387,10 @@
       "tabSuspension",
       "autofillPasskeys",
       "textSelection",
-      "chromeWebstorePatching"
+      "chromeWebstorePatching",
+      "selectionTools",
+      "segmentSkip",
+      "pageTranslation"
     ]
   );
   var platformSupport = {
@@ -40713,7 +42400,6 @@
       "contextMenu",
       "duckPlayer",
       "duckPlayerNative",
-      "brokerProtection",
       "breakageReporting",
       "performanceMetrics",
       "clickToLoad",
@@ -40727,9 +42413,13 @@
       "hover",
       "tabSuspension",
       "chromeWebstorePatching",
-      "browserUiLock"
+      "browserUiLock",
+      "segmentSkip"
     ],
+    "apple-broker-protection": ["brokerProtection"],
     "apple-ai-clear": ["duckAiDataClearing"],
+    // Its own bundle: native injects it only when the user translates a page.
+    "apple-page-translation": ["pageTranslation"],
     "apple-ai-history": ["duckAiChatHistory"],
     android: [
       "webDetection",
@@ -40742,10 +42432,12 @@
       "duckPlayer",
       "messageBridge",
       "pageContext",
-      "browserUiLock"
+      "browserUiLock",
+      "segmentSkip"
     ],
     "android-broker-protection": ["brokerProtection"],
     "android-ai-clear": ["duckAiDataClearing"],
+    "android-page-translation": ["pageTranslation"],
     "android-ai-history": ["duckAiChatHistory"],
     "android-autofill-import": ["autofillImport"],
     "android-adsjs": [
@@ -40781,7 +42473,9 @@
       "performanceMetrics",
       "duckAiChatHistory",
       "autofillPasskeys",
-      "chromeWebstorePatching"
+      "chromeWebstorePatching",
+      "selectionTools",
+      "segmentSkip"
     ],
     firefox: ["cookie", "webDetection", ...baseFeatures, "clickToLoad", "webEvents", "webInterferenceDetection", "breakageReporting"],
     chrome: ["cookie", "webDetection", ...baseFeatures, "clickToLoad", "webEvents", "webInterferenceDetection", "breakageReporting"],
@@ -41183,6 +42877,9 @@
     }
     if (config instanceof AndroidAdsjsMessagingConfig) {
       return new AndroidAdsjsMessagingTransport(config, messagingContext);
+    }
+    if (config instanceof ExtensionMessagingConfig) {
+      return new ExtensionMessagingTransport(config, messagingContext);
     }
     if (config instanceof TestTransportConfig) {
       return new TestTransport(config, messagingContext);
@@ -42104,7 +43801,12 @@
       env: opts.env
     });
     try {
-      if (opts.injectName === "windows") {
+      if (opts.injectName === "chrome-mv3") {
+        const extensionMessagingConfig = new ExtensionMessagingConfig({
+          portName: "specialPages"
+        });
+        return new Messaging(messageContext, extensionMessagingConfig);
+      } else if (opts.injectName === "windows") {
         const opts2 = new WindowsMessagingConfig({
           methods: {
             // @ts-expect-error - not in @types/chrome
@@ -42519,9 +44221,9 @@
       this.messaging.notify("stats_showLess");
     }
   };
-  var baseEnvironment = new Environment().withInjectName("windows").withEnv("production");
+  var baseEnvironment = new Environment().withInjectName("chrome-mv3").withEnv("production");
   var rawMessaging = createSpecialPageMessaging({
-    injectName: "windows",
+    injectName: "chrome-mv3",
     env: "production",
     pageName: "newTabPage",
     mockTransport: () => {
@@ -42531,7 +44233,7 @@
     }
   });
   var { messaging, telemetry } = install(rawMessaging);
-  var newTabMessaging = new NewTabPage(messaging, "windows");
+  var newTabMessaging = new NewTabPage(messaging, "chrome-mv3");
   window.addEventListener("error", (event) => {
     let message = "unknown error";
     if (event.error?.message) {

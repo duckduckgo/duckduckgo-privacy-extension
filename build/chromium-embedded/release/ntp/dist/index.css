@@ -1,4 +1,4 @@
-/* ../node_modules/@duckduckgo/design-tokens/build/desktop-browsers/tokens.css */
+/* node_modules/@duckduckgo/design-tokens/build/embedded-fe/tokens.css */
 :root,
 :host {
   --ds-font-family-display:
@@ -47,45 +47,19 @@
   --ds-font-letter-spacing-narrow: -1px;
   --ds-font-letter-spacing-normal: 0;
   --ds-font-letter-spacing-wide: 2px;
-  --ds-font-title-01-line-height: 64px;
-  --ds-font-title-01-size: 64px;
-  --ds-font-title-02-line-height: 52px;
-  --ds-font-title-02-size: 52px;
-  --ds-font-title-03-line-height: 44px;
-  --ds-font-title-03-size: 44px;
-  --ds-font-title-04-line-height: 40px;
-  --ds-font-title-04-size: 36px;
-  --ds-font-title-05-line-height: 32px;
-  --ds-font-title-05-size: 24px;
-  --ds-font-title-06-line-height: 28px;
-  --ds-font-title-06-size: 20px;
-  --ds-font-body-xxl-line-height: 32px;
-  --ds-font-body-xxl-size: 24px;
-  --ds-font-body-xl-line-height: 28px;
-  --ds-font-body-xl-size: 20px;
-  --ds-font-body-lg-line-height: 24px;
-  --ds-font-body-lg-size: 16px;
+  --ds-font-label-01-line-height: 18px;
+  --ds-font-label-01-size: 18px;
+  --ds-font-label-02-line-height: 16px;
+  --ds-font-label-02-size: 16px;
+  --ds-font-label-03-line-height: 14px;
+  --ds-font-label-03-size: 14px;
+  --ds-font-label-04-line-height: 12px;
+  --ds-font-label-04-size: 12px;
   --ds-font-body-md-line-height: 20px;
   --ds-font-body-md-size: 14px;
   --ds-font-body-sm-line-height: 16px;
-  --ds-font-body-sm-size: 12px;
-  --ds-font-eyebrow-01-line-height: 20px;
-  --ds-font-eyebrow-01-size: 18px;
-  --ds-font-eyebrow-01-text-transform: uppercase;
-  --ds-font-eyebrow-02-line-height: 16px;
-  --ds-font-eyebrow-02-size: 14px;
-  --ds-font-eyebrow-02-text-transform: uppercase;
-  --ds-font-button-label-01-line-height: 20px;
   --ds-font-button-label-01-size: 18px;
-  --ds-font-button-label-02-line-height: 16px;
-  --ds-font-button-label-02-size: 16px;
-  --ds-font-button-label-03-line-height: 16px;
   --ds-font-button-label-03-size: 14px;
-  --ds-font-label-01-line-height: 12px;
-  --ds-font-label-01-size: 12px;
-  --ds-font-label-01-text-transform: uppercase;
-  --ds-font-caption-01-line-height: 16px;
-  --ds-font-caption-01-size: 13px;
   --ds-radius-full: 999px;
   --ds-radius-x01: 4px;
   --ds-radius-x02: 8px;
@@ -451,7 +425,7 @@
   --ds-color-theme-default-light-surface-decoration-primary: rgba(0, 0, 0, 0.08627450980392157);
   --ds-color-theme-default-light-surface-decoration-secondary: rgba(0, 0, 0, 0.1568627450980392);
   --ds-color-theme-default-light-surface-decoration-tertiary: rgba(0, 0, 0, 0.23921568627450981);
-  --ds-color-theme-default-light-surface-primary: #f2f2f2;
+  --ds-color-theme-default-light-surface-primary: #f8f8f8;
   --ds-color-theme-default-light-surface-secondary: #fafafa;
   --ds-color-theme-default-light-surface-tertiary: #ffffff;
   --ds-color-theme-default-light-text-primary: rgba(0, 0, 0, 0.9568627450980393);
@@ -1395,60 +1369,22 @@
   --ds-color-theme-violet-light-text-tertiary: rgba(7, 5, 13, 0.3568627450980392);
   --ds-color-theme-violet-light-tone-shade-primary: rgba(35, 20, 81, 0.058823529411764705);
   --ds-color-theme-violet-light-tone-tint-primary: rgba(245, 245, 254, 0.5568627450980392);
-  --ds-font-title-01-font-family: var(--ds-font-family-display);
-  --ds-font-title-01-letter-spacing: var(--ds-font-letter-spacing-narrow);
-  --ds-font-title-01-weight: var(--ds-font-weight-normal);
-  --ds-font-title-02-font-family: var(--ds-font-family-display);
-  --ds-font-title-02-letter-spacing: var(--ds-font-letter-spacing-narrow);
-  --ds-font-title-02-weight: var(--ds-font-weight-normal);
-  --ds-font-title-03-font-family: var(--ds-font-family-display);
-  --ds-font-title-03-letter-spacing: var(--ds-font-letter-spacing-narrow);
-  --ds-font-title-03-weight: var(--ds-font-weight-normal);
-  --ds-font-title-04-font-family: var(--ds-font-family-display);
-  --ds-font-title-04-letter-spacing: var(--ds-font-letter-spacing-narrow);
-  --ds-font-title-04-weight: var(--ds-font-weight-normal);
-  --ds-font-title-05-font-family: var(--ds-font-family-display);
-  --ds-font-title-05-letter-spacing: var(--ds-font-letter-spacing-normal);
-  --ds-font-title-05-weight: var(--ds-font-weight-normal);
-  --ds-font-title-06-font-family: var(--ds-font-family-display);
-  --ds-font-title-06-letter-spacing: var(--ds-font-letter-spacing-normal);
-  --ds-font-title-06-weight: var(--ds-font-weight-normal);
-  --ds-font-body-xxl-font-family: var(--ds-font-family-display);
-  --ds-font-body-xxl-letter-spacing: var(--ds-font-letter-spacing-normal);
-  --ds-font-body-xxl-weight: var(--ds-font-weight-normal);
-  --ds-font-body-xl-font-family: var(--ds-font-family-display);
-  --ds-font-body-xl-letter-spacing: var(--ds-font-letter-spacing-normal);
-  --ds-font-body-xl-weight: var(--ds-font-weight-normal);
-  --ds-font-body-lg-font-family: var(--ds-font-family-product);
-  --ds-font-body-lg-letter-spacing: var(--ds-font-letter-spacing-normal);
-  --ds-font-body-lg-weight: var(--ds-font-weight-normal);
-  --ds-font-body-md-font-family: var(--ds-font-family-product);
-  --ds-font-body-md-letter-spacing: var(--ds-font-letter-spacing-normal);
-  --ds-font-body-md-weight: var(--ds-font-weight-normal);
-  --ds-font-body-sm-font-family: var(--ds-font-family-product);
-  --ds-font-body-sm-letter-spacing: var(--ds-font-letter-spacing-normal);
-  --ds-font-body-sm-weight: var(--ds-font-weight-normal);
-  --ds-font-eyebrow-01-font-family: var(--ds-font-family-product);
-  --ds-font-eyebrow-01-letter-spacing: var(--ds-font-letter-spacing-wide);
-  --ds-font-eyebrow-01-weight: var(--ds-font-weight-semibold);
-  --ds-font-eyebrow-02-font-family: var(--ds-font-family-product);
-  --ds-font-eyebrow-02-letter-spacing: var(--ds-font-letter-spacing-wide);
-  --ds-font-eyebrow-02-weight: var(--ds-font-weight-semibold);
-  --ds-font-button-label-01-font-family: var(--ds-font-family-product);
-  --ds-font-button-label-01-letter-spacing: var(--ds-font-letter-spacing-normal);
-  --ds-font-button-label-01-weight: var(--ds-font-weight-semibold);
-  --ds-font-button-label-02-font-family: var(--ds-font-family-product);
-  --ds-font-button-label-02-letter-spacing: var(--ds-font-letter-spacing-normal);
-  --ds-font-button-label-02-weight: var(--ds-font-weight-bold);
-  --ds-font-button-label-03-font-family: var(--ds-font-family-product);
-  --ds-font-button-label-03-letter-spacing: var(--ds-font-letter-spacing-normal);
-  --ds-font-button-label-03-weight: var(--ds-font-weight-bold);
   --ds-font-label-01-font-family: var(--ds-font-family-product);
   --ds-font-label-01-letter-spacing: var(--ds-font-letter-spacing-normal);
   --ds-font-label-01-weight: var(--ds-font-weight-bold);
-  --ds-font-caption-01-font-family: var(--ds-font-family-product);
-  --ds-font-caption-01-letter-spacing: var(--ds-font-letter-spacing-normal);
-  --ds-font-caption-01-weight: var(--ds-font-weight-normal);
+  --ds-font-label-02-font-family: var(--ds-font-family-product);
+  --ds-font-label-02-letter-spacing: var(--ds-font-letter-spacing-normal);
+  --ds-font-label-02-weight: var(--ds-font-weight-bold);
+  --ds-font-label-03-font-family: var(--ds-font-family-product);
+  --ds-font-label-03-letter-spacing: var(--ds-font-letter-spacing-normal);
+  --ds-font-label-03-weight: var(--ds-font-weight-bold);
+  --ds-font-label-04-font-family: var(--ds-font-family-product);
+  --ds-font-label-04-letter-spacing: var(--ds-font-letter-spacing-normal);
+  --ds-font-label-04-weight: var(--ds-font-weight-bold);
+  --ds-font-body-md-font-family: var(--ds-font-family-product);
+  --ds-font-body-md-letter-spacing: var(--ds-font-letter-spacing-normal);
+  --ds-font-button-label-03-font-family: var(--ds-font-family-product);
+  --ds-font-button-label-03-letter-spacing: var(--ds-font-letter-spacing-normal);
 }
 
 /* shared/styles/design-tokens.css */
@@ -2548,7 +2484,7 @@ body[data-rebrand=true]:not([data-background-kind=default]) .themeContext[data-t
   --ds-color-theme-container-border-secondary: var(--ds-color-theme-ntp-on-custom-background-dark-container-border-secondary);
 }
 
-/* ../node_modules/@duckduckgo/design-tokens/build/desktop-browsers/ntp.css */
+/* node_modules/@duckduckgo/design-tokens/build/embedded-fe/ntp.css */
 :root,
 :host {
   --ds-color-theme-ntp-on-custom-background-dark-container-border-secondary: rgba(255, 255, 255, 0.12);
@@ -2753,6 +2689,7 @@ body[data-rebrand=true]:not([data-background-kind=default]) .themeContext[data-t
   --ntp-btn-dismiss-border: var(--ds-ntp-light-button-dismiss-rest-border-color);
   --ntp-btn-dismiss-color: var(--ds-ntp-light-button-dismiss-rest-color);
   --ntp-btn-dismiss-hover: var(--ds-ntp-light-button-dismiss-hover-background-color);
+  --ntp-control-primary-background-color: rgba(0, 0, 0, 0.06);
 }
 [data-theme=dark] {
   --focus-ring: 0px 0px 0px 1px var(--color-white), 0px 0px 0px 3px var(--color-white);
@@ -2765,6 +2702,39 @@ body[data-rebrand=true]:not([data-background-kind=default]) .themeContext[data-t
   --ntp-btn-dismiss-border: var(--ds-ntp-dark-button-dismiss-rest-border-color);
   --ntp-btn-dismiss-color: var(--ds-ntp-dark-button-dismiss-rest-color);
   --ntp-btn-dismiss-hover: var(--ds-ntp-dark-button-dismiss-hover-background-color);
+  --ntp-control-primary-background-color: rgba(255, 255, 255, 0.12);
+}
+body[data-rebrand=true] {
+  --default-light-background-color: var(--ds-color-theme-default-light-surface-primary);
+  --default-dark-background-color: var(--ds-color-theme-default-dark-surface-primary);
+}
+body[data-rebrand=true][data-theme-variant=coolGray] {
+  --default-light-background-color: var(--ds-color-theme-cool-gray-light-surface-primary);
+  --default-dark-background-color: var(--ds-color-theme-cool-gray-dark-surface-primary);
+}
+body[data-rebrand=true][data-theme-variant=slateBlue] {
+  --default-light-background-color: var(--ds-color-theme-slate-blue-light-surface-primary);
+  --default-dark-background-color: var(--ds-color-theme-slate-blue-dark-surface-primary);
+}
+body[data-rebrand=true][data-theme-variant=green] {
+  --default-light-background-color: var(--ds-color-theme-green-light-surface-primary);
+  --default-dark-background-color: var(--ds-color-theme-green-dark-surface-primary);
+}
+body[data-rebrand=true][data-theme-variant=violet] {
+  --default-light-background-color: var(--ds-color-theme-violet-light-surface-primary);
+  --default-dark-background-color: var(--ds-color-theme-violet-dark-surface-primary);
+}
+body[data-rebrand=true][data-theme-variant=rose] {
+  --default-light-background-color: var(--ds-color-theme-rose-light-surface-primary);
+  --default-dark-background-color: var(--ds-color-theme-rose-dark-surface-primary);
+}
+body[data-rebrand=true][data-theme-variant=orange] {
+  --default-light-background-color: var(--ds-color-theme-orange-light-surface-primary);
+  --default-dark-background-color: var(--ds-color-theme-orange-dark-surface-primary);
+}
+body[data-rebrand=true][data-theme-variant=desert] {
+  --default-light-background-color: var(--ds-color-theme-desert-light-surface-primary);
+  --default-dark-background-color: var(--ds-color-theme-desert-dark-surface-primary);
 }
 :root:has(body[data-platform-name=windows]) {
   --body-font-size: 14px;
@@ -4455,6 +4425,9 @@ body[data-rebrand=true][data-platform-name=windows] .NextStepsListCard_buttonRow
   color: color-mix(in srgb, var(--ds-color-theme-text-primary) 55%, transparent);
   cursor: default;
 }
+.AiChatForm_collapsed .AiChatForm_textarea {
+  overflow: hidden;
+}
 .AiChatForm_hasScroll .AiChatForm_textarea {
   border-bottom: 1px solid var(--ds-color-theme-surface-decoration-tertiary);
   padding-bottom: var(--sp-3);
@@ -4578,6 +4551,14 @@ body[data-rebrand=true] .AiChatForm_buttons {
     transition: none;
   }
 }
+.Omnibar_spacerReserveTransition {
+  transition: margin-bottom 400ms cubic-bezier(0.33, 1, 0.68, 1) 100ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .Omnibar_spacerReserveTransition {
+    transition: none;
+  }
+}
 .Omnibar_popup {
   background: var(--ds-color-theme-surface-tertiary);
   border-radius: 12px;
@@ -4607,20 +4588,20 @@ body[data-rebrand=true] .AiChatForm_buttons {
   backdrop-filter: blur(48px);
   background: rgba(0, 0, 0, 0.3);
 }
-.Omnibar_root:has(input:focus, textarea:focus):not(:has([data-attach-tabs-modal])) .Omnibar_popup {
+.Omnibar_root:has(input:focus, textarea:focus):not(:has([data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup {
   box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.1), 0 20px 40px 0 rgba(0, 0, 0, 0.08);
 }
-.Omnibar_root:not([data-mode=ai]):has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal])) .Omnibar_popup {
+.Omnibar_root:not([data-mode=ai]):has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup {
   border-radius: 15px;
   border: 2px solid var(--ds-color-theme-accent-primary);
   box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.1), 0 20px 40px 0 rgba(0, 0, 0, 0.08);
   margin: 0;
   outline: 2px solid var(--ds-color-theme-accent-glow-primary);
 }
-.Omnibar_root:not([data-mode=ai]):has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal])) .Omnibar_popup .Omnibar_field {
+.Omnibar_root:not([data-mode=ai]):has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup .Omnibar_field {
   margin: 1px;
 }
-.Omnibar_root:not([data-mode=ai]):has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal])) .Omnibar_popup .Omnibar_aiChatsList {
+.Omnibar_root:not([data-mode=ai]):has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup .Omnibar_aiChatsList {
   margin-left: -2px;
   margin-right: -2px;
   margin-top: 3px;
@@ -4690,19 +4671,19 @@ body[data-rebrand=true] .Omnibar_root:not([data-mode=ai]):has([data-omnibar-list
 body[data-rebrand=true] .Omnibar_popup[data-keyboard-focus-within] {
   --keyboard-focus-ring: var(--focus-ring);
 }
-body[data-rebrand=true] .Omnibar_root:has(input:focus, textarea:focus):not(:has([data-attach-tabs-modal])) .Omnibar_popup {
+body[data-rebrand=true] .Omnibar_root:has(input:focus, textarea:focus):not(:has([data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup {
   box-shadow: var(--omnibar-box-shadow-focused), var(--keyboard-focus-ring);
 }
-body[data-rebrand=true] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal])) .Omnibar_popup {
+body[data-rebrand=true] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup {
   border: none;
   box-shadow: var(--omnibar-box-shadow-focused), var(--keyboard-focus-ring);
   margin: 3px;
   outline: none;
 }
-body[data-rebrand=true] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal])) .Omnibar_popup .Omnibar_field {
+body[data-rebrand=true] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup .Omnibar_field {
   margin: 0;
 }
-body[data-rebrand=true] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal])) .Omnibar_popup .Omnibar_aiChatsList {
+body[data-rebrand=true] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup .Omnibar_aiChatsList {
   margin-left: 0;
   margin-right: 0;
   margin-top: 0;
@@ -4746,20 +4727,20 @@ body[data-rebrand=true]:not([data-background-kind=default]) .themeContext[data-t
     0 2px 6px 0 rgba(0, 0, 0, 0.1),
     0 0 0 1px var(--ds-color-white-at-36, rgba(255, 255, 255, 0.36));
 }
-body[data-rebrand=true]:not([data-background-kind=default]) main[data-theme=light] .Omnibar_root:has(input:focus, textarea:focus):not(:has([data-attach-tabs-modal])) .Omnibar_popup,
-body[data-rebrand=true]:not([data-background-kind=default]) main[data-theme=light] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal])) .Omnibar_popup,
-body[data-rebrand=true]:not([data-background-kind=default]) .themeContext[data-theme=light] .Omnibar_root:has(input:focus, textarea:focus):not(:has([data-attach-tabs-modal])) .Omnibar_popup,
-body[data-rebrand=true]:not([data-background-kind=default]) .themeContext[data-theme=light] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal])) .Omnibar_popup {
+body[data-rebrand=true]:not([data-background-kind=default]) main[data-theme=light] .Omnibar_root:has(input:focus, textarea:focus):not(:has([data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup,
+body[data-rebrand=true]:not([data-background-kind=default]) main[data-theme=light] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup,
+body[data-rebrand=true]:not([data-background-kind=default]) .themeContext[data-theme=light] .Omnibar_root:has(input:focus, textarea:focus):not(:has([data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup,
+body[data-rebrand=true]:not([data-background-kind=default]) .themeContext[data-theme=light] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup {
   box-shadow:
     0 10px 20px 0 rgba(0, 0, 0, 0.02),
     0 2px 6px 0 rgba(0, 0, 0, 0.08),
     0 0 0 1px var(--ds-color-black-at-6, rgba(0, 0, 0, 0.06)),
     var(--keyboard-focus-ring);
 }
-body[data-rebrand=true]:not([data-background-kind=default]) main[data-theme=dark] .Omnibar_root:has(input:focus, textarea:focus):not(:has([data-attach-tabs-modal])) .Omnibar_popup,
-body[data-rebrand=true]:not([data-background-kind=default]) main[data-theme=dark] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal])) .Omnibar_popup,
-body[data-rebrand=true]:not([data-background-kind=default]) .themeContext[data-theme=dark] .Omnibar_root:has(input:focus, textarea:focus):not(:has([data-attach-tabs-modal])) .Omnibar_popup,
-body[data-rebrand=true]:not([data-background-kind=default]) .themeContext[data-theme=dark] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal])) .Omnibar_popup {
+body[data-rebrand=true]:not([data-background-kind=default]) main[data-theme=dark] .Omnibar_root:has(input:focus, textarea:focus):not(:has([data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup,
+body[data-rebrand=true]:not([data-background-kind=default]) main[data-theme=dark] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup,
+body[data-rebrand=true]:not([data-background-kind=default]) .themeContext[data-theme=dark] .Omnibar_root:has(input:focus, textarea:focus):not(:has([data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup,
+body[data-rebrand=true]:not([data-background-kind=default]) .themeContext[data-theme=dark] .Omnibar_root:has(input:focus:placeholder-shown, textarea:focus:placeholder-shown):not(:has([data-attachment-warning], [data-attach-tabs-modal], [data-text-pasted-modal])) .Omnibar_popup {
   box-shadow:
     0 10px 20px 0 rgba(0, 0, 0, 0.04),
     0 2px 6px 0 rgba(0, 0, 0, 0.1),
@@ -5241,9 +5222,12 @@ body:not([data-background-kind=default]) .TabSwitcher_tabSwitcher {
   }
 }
 body[data-rebrand=true] .TabSwitcher_tabSwitcher {
-  background: var(--ds-color-theme-control-fill-primary);
+  background: var(--ds-color-theme-ntp-on-custom-background-light-input-control-tertiary-background-color);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+[data-theme=dark] :is(body[data-rebrand=true] .TabSwitcher_tabSwitcher) {
+  background: var(--ds-color-theme-ntp-on-custom-background-dark-input-control-tertiary-background-color);
 }
 body[data-rebrand=true] .TabSwitcher_tab:not([aria-selected=true]) {
   color: var(--ds-color-theme-text-secondary);
@@ -5421,7 +5405,7 @@ body[data-rebrand=true]:not([data-background-kind=default]) .TabSwitcher_blob {
   display: flex;
   flex: none;
   position: relative;
-  width: 116px;
+  width: 174px;
 }
 .AttachmentChip_enter {
   display: flex;
@@ -5433,6 +5417,9 @@ body[data-rebrand=true]:not([data-background-kind=default]) .TabSwitcher_blob {
   .AttachmentChip_enter {
     animation: none;
   }
+}
+.AttachmentChip_openable {
+  cursor: pointer;
 }
 @keyframes AttachmentChip_chipEnter {
   from {
@@ -5449,13 +5436,12 @@ body[data-rebrand=true]:not([data-background-kind=default]) .TabSwitcher_blob {
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   background-color: var(--ds-color-theme-control-fill-primary);
-  border: 1px solid transparent;
   border-radius: 18px;
   box-sizing: border-box;
   color: var(--ds-color-theme-text-primary);
   display: flex;
   flex-direction: column;
-  height: 116px;
+  height: 108px;
   min-width: 0;
   overflow: hidden;
   position: relative;
@@ -5464,14 +5450,18 @@ body[data-rebrand=true]:not([data-background-kind=default]) .TabSwitcher_blob {
 @media (hover: hover) {
   .AttachmentChip_root:hover {
     background-color: var(--ds-color-theme-control-fill-secondary);
-    border-color: var(--ds-color-theme-container-border-primary);
-    box-shadow: 0 0.25px 1px 0 var(--ds-color-theme-shadow-secondary), 0 1px 4px 0 var(--ds-color-theme-shadow-primary);
+    box-shadow:
+      inset 0 0 0 1px var(--ds-color-theme-container-border-primary),
+      0 0.25px 1px 0 var(--ds-color-theme-shadow-secondary),
+      0 1px 4px 0 var(--ds-color-theme-shadow-primary);
   }
 }
 .AttachmentChip_root:active {
   background-color: var(--ds-color-theme-control-fill-tertiary);
-  border-color: var(--ds-color-theme-container-border-secondary);
-  box-shadow: 0 0.25px 1px 0 var(--ds-color-theme-shadow-secondary), 0 1px 4px 0 var(--ds-color-theme-shadow-primary);
+  box-shadow:
+    inset 0 0 0 1px var(--ds-color-theme-container-border-secondary),
+    0 0.25px 1px 0 var(--ds-color-theme-shadow-secondary),
+    0 1px 4px 0 var(--ds-color-theme-shadow-primary);
 }
 .AttachmentChip_imageFill {
   flex: 1 1 auto;
@@ -5491,6 +5481,7 @@ body[data-rebrand=true]:not([data-background-kind=default]) .TabSwitcher_blob {
   box-sizing: border-box;
   display: flex;
   flex: none;
+  max-height: 52px;
   min-width: 0;
   overflow: hidden;
   padding: 12px 12px 2px;
@@ -5528,6 +5519,12 @@ body[data-rebrand=true]:not([data-background-kind=default]) .TabSwitcher_blob {
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 100%;
+}
+.AttachmentChip_metadataInvalid {
+  color: var(--ds-color-theme-destructive-primary, var(--ds-color-theme-default-light-destructive-primary));
+}
+[data-theme=dark] .AttachmentChip_metadataInvalid {
+  color: var(--ds-color-theme-destructive-primary, var(--ds-color-theme-default-dark-destructive-primary));
 }
 .AttachmentChip_info {
   align-items: center;
@@ -5604,6 +5601,228 @@ body[data-rebrand=true]:not([data-background-kind=default]) .TabSwitcher_blob {
   height: 16px;
   justify-content: center;
   width: 16px;
+}
+
+/* pages/new-tab/app/omnibar/components/chat-tools/text-pasted/TextPastedModal.module.css */
+.TextPastedModal_modal {
+  background: var(--ds-color-theme-surface-tertiary);
+  border: none;
+  border-radius: var(--ds-radius-x08);
+  box-shadow: 0 20px 40px 0 rgba(0, 0, 0, 0.04), 0 4px 12px 0 rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
+  color: var(--ds-color-theme-text-primary);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--ds-font-body-md-size);
+  gap: var(--ds-space-x03);
+  margin: auto;
+  max-height: 80vh;
+  max-width: 90vw;
+  overflow: clip;
+  padding: var(--ds-space-x06);
+  width: 800px;
+  --text-pasted-destructive-text: var(--ds-color-theme-destructive-text-primary, var(--ds-color-theme-default-light-destructive-text-primary));
+  --text-pasted-destructive-fill: var(--ds-color-theme-destructive-primary, var(--ds-color-theme-default-light-destructive-primary));
+  --text-pasted-destructive-fill-hover: var(--ds-color-theme-destructive-secondary, var(--ds-color-theme-default-light-destructive-secondary));
+  --text-pasted-destructive-fill-active: var(--ds-color-theme-destructive-tertiary, var(--ds-color-theme-default-light-destructive-tertiary));
+  --text-pasted-destructive-content: var(--ds-color-theme-destructive-content-primary, var(--ds-color-theme-default-light-destructive-content-primary));
+}
+.TextPastedModal_modal:not([open]) {
+  display: none;
+}
+.TextPastedModal_modal::backdrop {
+  background: rgba(0, 0, 0, 0.3);
+}
+[data-theme=dark] .TextPastedModal_modal {
+  background: var(--ds-color-theme-surface-secondary);
+  --text-pasted-destructive-text: var(--ds-color-theme-destructive-text-primary, var(--ds-color-theme-default-dark-destructive-text-primary));
+  --text-pasted-destructive-fill: var(--ds-color-theme-destructive-primary, var(--ds-color-theme-default-dark-destructive-primary));
+  --text-pasted-destructive-fill-hover: var(--ds-color-theme-destructive-secondary, var(--ds-color-theme-default-dark-destructive-secondary));
+  --text-pasted-destructive-fill-active: var(--ds-color-theme-destructive-tertiary, var(--ds-color-theme-default-dark-destructive-tertiary));
+  --text-pasted-destructive-content: var(--ds-color-theme-destructive-content-primary, var(--ds-color-theme-default-dark-destructive-content-primary));
+}
+[data-theme=dark] .TextPastedModal_modal::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.TextPastedModal_header {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--ds-space-x03);
+  justify-content: space-between;
+  margin-bottom: calc(var(--ds-space-x02) * -1);
+}
+.TextPastedModal_header h4 {
+  font-size: var(--ds-font-title-05-size);
+  font-weight: var(--ds-font-weight-normal);
+  letter-spacing: var(--ds-font-letter-spacing-normal);
+  line-height: var(--ds-font-title-05-line-height);
+  margin: 0;
+}
+.TextPastedModal_closeButton {
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: var(--ds-color-theme-text-secondary);
+  cursor: pointer;
+  display: flex;
+  flex-shrink: 0;
+  height: var(--ds-space-x09);
+  justify-content: center;
+  margin-right: calc(var(--ds-space-x1-5) * -1);
+  outline: none;
+  padding: 0;
+  width: var(--ds-space-x09);
+}
+.TextPastedModal_closeButton:hover {
+  background-color: var(--ds-color-theme-control-fill-primary);
+}
+.TextPastedModal_closeButton:active {
+  background-color: var(--ds-color-theme-control-fill-secondary);
+}
+.TextPastedModal_closeButton:focus-visible {
+  background-color: var(--ds-color-theme-control-fill-primary);
+  box-shadow: 0 0 0 2px var(--ds-color-theme-control-border-tertiary);
+}
+.TextPastedModal_note {
+  color: var(--ds-color-theme-text-primary);
+  flex-shrink: 0;
+  font-size: var(--ds-font-body-md-size);
+  font-weight: var(--ds-font-weight-normal);
+  line-height: var(--ds-font-body-md-line-height);
+  margin: 0;
+}
+.TextPastedModal_textarea {
+  background-color: var(--ds-color-theme-surface-tertiary);
+  border: 1px solid var(--ds-color-theme-container-border-tertiary);
+  border-radius: var(--ds-radius-x06);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06), 0 4px 20px rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
+  color: var(--ds-color-theme-text-primary);
+  flex: 1 1 auto;
+  font-family: inherit;
+  font-size: var(--ds-font-body-lg-size);
+  height: 60vh;
+  line-height: var(--ds-font-body-lg-line-height);
+  margin: 0;
+  min-height: 0;
+  outline: none;
+  overflow-wrap: anywhere;
+  padding: var(--ds-space-x04) var(--ds-space-x05);
+  resize: none;
+  width: 100%;
+}
+.TextPastedModal_textarea:focus-visible {
+  outline: 2px solid var(--ds-color-theme-accent-primary);
+  outline-offset: -1px;
+}
+[data-platform=windows] .TextPastedModal_textarea::-webkit-scrollbar {
+  width: 4px;
+}
+[data-platform=windows] .TextPastedModal_textarea::-webkit-scrollbar-track {
+  margin-block: var(--ds-radius-x06);
+}
+[data-platform=windows] .TextPastedModal_textarea::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 6px;
+}
+[data-platform=windows] .TextPastedModal_textarea:hover::-webkit-scrollbar-thumb {
+  background: rgb(108, 108, 108);
+}
+.TextPastedModal_footer {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--ds-space-x03);
+  justify-content: space-between;
+}
+.TextPastedModal_count {
+  color: var(--ds-color-theme-text-secondary);
+  font-size: var(--ds-font-body-md-size);
+  font-weight: var(--ds-font-weight-bold);
+  line-height: var(--ds-font-body-md-line-height);
+  margin: 0;
+  padding-left: var(--ds-space-x05);
+}
+.TextPastedModal_countOverLimit {
+  align-items: center;
+  color: var(--text-pasted-destructive-text);
+  display: flex;
+  font-size: var(--ds-font-body-sm-size);
+  font-weight: var(--ds-font-body-sm-weight);
+  gap: var(--ds-space-x02-5);
+  line-height: var(--ds-font-body-sm-line-height);
+}
+.TextPastedModal_countIcon {
+  flex-shrink: 0;
+}
+.TextPastedModal_footerButtons {
+  display: flex;
+  gap: var(--ds-space-x1-5);
+}
+.TextPastedModal_footerButton {
+  align-items: center;
+  border: none;
+  border-radius: var(--ds-radius-full);
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  font-family: inherit;
+  font-size: var(--ds-font-button-label-03-size);
+  font-weight: var(--ds-font-weight-bold);
+  gap: var(--ds-space-x1-5);
+  justify-content: center;
+  line-height: var(--ds-font-button-label-03-line-height);
+  min-height: var(--ds-space-x09);
+  outline: none;
+  padding: var(--ds-space-x1-5) var(--ds-space-x03);
+}
+.TextPastedModal_footerButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.TextPastedModal_footerButtonSecondary {
+  background-color: var(--ds-color-theme-control-fill-primary);
+  color: var(--ds-color-theme-text-primary);
+}
+.TextPastedModal_footerButtonSecondary:hover,
+.TextPastedModal_footerButtonSecondary:focus-visible {
+  background-color: var(--ds-color-theme-control-fill-secondary);
+}
+.TextPastedModal_footerButtonSecondary:active {
+  background-color: var(--ds-color-theme-control-fill-tertiary);
+}
+.TextPastedModal_footerButtonSecondary:focus-visible {
+  box-shadow: 0 0 0 2px var(--ds-color-theme-text-primary);
+}
+.TextPastedModal_footerButtonPrimary {
+  background-color: var(--ds-color-theme-accent-primary);
+  color: var(--ds-color-theme-accent-content-primary);
+}
+.TextPastedModal_footerButtonPrimary:hover,
+.TextPastedModal_footerButtonPrimary:focus-visible {
+  background-color: var(--ds-color-theme-accent-secondary);
+}
+.TextPastedModal_footerButtonPrimary:active {
+  background-color: var(--ds-color-theme-accent-tertiary);
+}
+.TextPastedModal_footerButtonPrimary:focus-visible {
+  box-shadow: 0 0 0 2px var(--ds-color-theme-accent-primary);
+}
+.TextPastedModal_footerButtonDestructive {
+  background-color: var(--text-pasted-destructive-fill);
+  color: var(--text-pasted-destructive-content);
+}
+.TextPastedModal_footerButtonDestructive:hover,
+.TextPastedModal_footerButtonDestructive:focus-visible {
+  background-color: var(--text-pasted-destructive-fill-hover);
+}
+.TextPastedModal_footerButtonDestructive:active {
+  background-color: var(--text-pasted-destructive-fill-active);
+}
+.TextPastedModal_footerButtonDestructive:focus-visible {
+  box-shadow: 0 0 0 2px var(--text-pasted-destructive-fill);
 }
 
 /* pages/new-tab/app/omnibar/components/chat-tools/attachments/AttachmentChips.module.css */
@@ -5769,6 +5988,26 @@ body[data-rebrand=true]:not([data-background-kind=default]) .TabSwitcher_blob {
   font-size: 13px;
   padding: var(--sp-1) 9px var(--sp-1) 19px;
   white-space: nowrap;
+  gap: var(--sp-1);
+}
+.Dropdown_sectionHeader:has(.Dropdown_sectionAction) {
+  color: var(--ds-color-theme-text-primary);
+}
+.Dropdown_sectionAction {
+  background: none;
+  border: 0;
+  color: var(--ds-color-theme-accent-text-primary);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-decoration: none;
+}
+.Dropdown_sectionAction:hover {
+  text-decoration: underline;
+}
+.Dropdown_sectionAction:focus-visible {
+  outline: 2px solid var(--ds-color-theme-accent-primary);
+  outline-offset: 2px;
 }
 
 /* pages/new-tab/app/omnibar/components/chat-tools/model-selector/ModelSelector.module.css */
@@ -6989,6 +7228,405 @@ body[data-rebrand=true] .NoticeDrawer_dismiss {
   border-radius: 50%;
   height: 24px;
   width: 24px;
+}
+
+/* pages/new-tab/app/omnibar/components/suggested-prompts/SuggestedPrompts.module.css */
+@keyframes SuggestedPrompts_panelEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+}
+@keyframes SuggestedPrompts_panelExit {
+  to {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+}
+@keyframes SuggestedPrompts_contentEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--motion-enter-x, 0), 0, 0);
+  }
+}
+@keyframes SuggestedPrompts_contentExit {
+  to {
+    opacity: 0;
+    transform: translate3d(var(--motion-exit-x, 0), 0, 0);
+  }
+}
+@keyframes SuggestedPrompts_chipEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+}
+.SuggestedPrompts_root {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-x02);
+  margin: var(--ds-space-x06) auto 0;
+  max-width: 560px;
+  width: 100%;
+}
+.SuggestedPrompts_chipRow {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-x02);
+  justify-content: center;
+}
+.SuggestedPrompts_chipRowEnter .SuggestedPrompts_chip {
+  animation: SuggestedPrompts_chipEnter 220ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation-delay: calc(var(--chip-index, 0) * 30ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .SuggestedPrompts_chipRowEnter .SuggestedPrompts_chip {
+    animation: none;
+  }
+}
+.SuggestedPrompts_chips {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-x02);
+  justify-content: center;
+}
+.SuggestedPrompts_chip {
+  align-items: center;
+  background: var(--ntp-control-primary-background-color);
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-full);
+  color: var(--ds-color-theme-text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 600;
+  gap: var(--ds-space-x01);
+  height: 28px;
+  padding: 0 var(--ds-space-x03);
+  white-space: nowrap;
+}
+body:not([data-background-kind=default]) .SuggestedPrompts_chip {
+  -webkit-backdrop-filter: blur(48px);
+  backdrop-filter: blur(48px);
+}
+.SuggestedPrompts_chip:hover {
+  background: var(--ds-color-theme-control-fill-secondary);
+}
+.SuggestedPrompts_chip:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+.SuggestedPrompts_voiceChip {
+  display: none;
+}
+@media screen and (max-width: 900px) {
+  .SuggestedPrompts_chips {
+    display: contents;
+  }
+  .SuggestedPrompts_voiceChip {
+    display: inline-flex;
+  }
+  .SuggestedPrompts_chipRow [data-chip-id=suggestions] {
+    order: 1;
+  }
+  .SuggestedPrompts_chipRow [data-chip-id=create-image] {
+    order: 2;
+  }
+  .SuggestedPrompts_chipRow [data-chip-id=voice] {
+    order: 3;
+  }
+  .SuggestedPrompts_chipRow [data-chip-id=how-duckai-works] {
+    order: 4;
+  }
+}
+.SuggestedPrompts_chipSelected,
+.SuggestedPrompts_chipSelected:hover {
+  background: var(--ds-color-theme-accent-glow-secondary);
+  border-color: var(--ds-color-theme-accent-primary);
+}
+.SuggestedPrompts_chipIcon {
+  color: var(--ds-color-theme-icons-primary);
+  flex-shrink: 0;
+}
+.SuggestedPrompts_panel {
+  animation: SuggestedPrompts_panelEnter 280ms cubic-bezier(0.2, 0, 0, 1) both;
+  background: var(--ds-color-theme-surface-tertiary);
+  border-radius: var(--ds-radius-x08);
+  box-shadow: 0 0.25px 1px 0 var(--ds-color-theme-shadow-primary), 0 1px 4px 0 var(--ds-color-theme-shadow-secondary);
+  box-sizing: border-box;
+  color: var(--ds-color-theme-text-primary);
+  outline: none;
+  position: relative;
+}
+[data-background-kind=color] [data-theme=light] .SuggestedPrompts_panel,
+[data-background-kind=gradient] [data-theme=light] .SuggestedPrompts_panel,
+[data-background-kind=userImage] [data-theme=light] .SuggestedPrompts_panel {
+  -webkit-backdrop-filter: blur(48px);
+  backdrop-filter: blur(48px);
+  background: rgba(255, 255, 255, 0.54);
+}
+[data-background-kind=color] [data-theme=dark] .SuggestedPrompts_panel,
+[data-background-kind=gradient] [data-theme=dark] .SuggestedPrompts_panel {
+  -webkit-backdrop-filter: blur(48px);
+  backdrop-filter: blur(48px);
+  background: rgba(255, 255, 255, 0.12);
+}
+[data-background-kind=userImage] [data-theme=dark] .SuggestedPrompts_panel {
+  -webkit-backdrop-filter: blur(48px);
+  backdrop-filter: blur(48px);
+  background: rgba(0, 0, 0, 0.3);
+}
+@media (prefers-reduced-motion: reduce) {
+  .SuggestedPrompts_panel {
+    animation: none;
+  }
+}
+.SuggestedPrompts_panelExiting {
+  animation: SuggestedPrompts_panelExit 280ms cubic-bezier(0.2, 0, 0, 1) both;
+  pointer-events: none;
+}
+.SuggestedPrompts_contentEntering {
+  --motion-enter-x: 8px;
+  animation: SuggestedPrompts_contentEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.SuggestedPrompts_contentEnteringLeft {
+  --motion-enter-x: -8px;
+}
+.SuggestedPrompts_contentExiting {
+  --motion-exit-x: -8px;
+  animation: SuggestedPrompts_contentExit 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+.SuggestedPrompts_contentExitingRight {
+  --motion-exit-x: 8px;
+}
+.SuggestedPrompts_closeButton {
+  align-items: center;
+  background: none;
+  border: 1px solid var(--ds-color-theme-control-border-primary);
+  border-radius: var(--ds-radius-full);
+  color: var(--ds-color-theme-icons-primary);
+  cursor: pointer;
+  display: flex;
+  height: 28px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  right: var(--ds-space-x03);
+  top: var(--ds-space-x03);
+  width: 28px;
+  z-index: 1;
+}
+.SuggestedPrompts_closeButton:hover {
+  background: var(--ds-color-theme-control-fill-primary);
+}
+.SuggestedPrompts_closeButton:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+.SuggestedPrompts_howItWorks {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-x01);
+  padding: var(--ds-space-x10) var(--ds-space-x05) var(--ds-space-x04);
+}
+.SuggestedPrompts_howItWorksGrid {
+  display: flex;
+  gap: var(--ds-space-x01);
+  justify-content: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+.SuggestedPrompts_howItWorksCard {
+  align-items: center;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--ds-space-x02);
+  min-width: 0;
+  padding: var(--ds-space-x09) var(--ds-space-x02) var(--ds-space-x06);
+  position: relative;
+}
+.SuggestedPrompts_pictogram {
+  height: 40px;
+  left: 50%;
+  position: absolute;
+  top: -14px;
+  transform: translateX(-50%);
+  width: 40px;
+}
+.SuggestedPrompts_howItWorksTitle,
+.SuggestedPrompts_howItWorksBody {
+  margin: 0;
+  text-align: center;
+}
+.SuggestedPrompts_howItWorksTitle {
+  font-size: 13px;
+  font-weight: 600;
+}
+.SuggestedPrompts_howItWorksBody {
+  color: var(--ds-color-theme-text-secondary);
+  font-size: 13px;
+  line-height: 18px;
+}
+.SuggestedPrompts_textPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-x03);
+  padding: var(--ds-space-x04) var(--ds-space-x02) var(--ds-space-x06);
+}
+.SuggestedPrompts_listSlot {
+  position: relative;
+}
+.SuggestedPrompts_textList {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--ds-space-x12) 0 var(--ds-space-x02);
+}
+.SuggestedPrompts_textListEntering {
+  --motion-enter-x: 8px;
+}
+.SuggestedPrompts_textListEnteringLeft {
+  --motion-enter-x: -8px;
+}
+.SuggestedPrompts_textItemEntering {
+  animation: SuggestedPrompts_contentEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 12ms);
+}
+.SuggestedPrompts_textListExiting {
+  --motion-exit-x: -8px;
+  animation: SuggestedPrompts_contentExit 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+.SuggestedPrompts_textListExitingRight {
+  --motion-exit-x: 8px;
+}
+.SuggestedPrompts_textPrompt {
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--ds-radius-x04);
+  color: var(--ds-color-theme-text-primary);
+  cursor: pointer;
+  display: flex;
+  font-size: 13px;
+  gap: var(--ds-space-x03);
+  padding: var(--ds-space-x02) var(--ds-space-x04) var(--ds-space-x02) var(--ds-space-x03);
+  text-align: left;
+  width: 100%;
+}
+.SuggestedPrompts_textPrompt:hover {
+  background: var(--ds-color-theme-control-fill-primary);
+}
+.SuggestedPrompts_textPrompt:focus-visible {
+  background: var(--ds-color-theme-control-fill-primary);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+.SuggestedPrompts_textPromptIcon {
+  color: var(--ds-color-theme-icons-primary);
+  flex-shrink: 0;
+}
+.SuggestedPrompts_pagination {
+  display: flex;
+  gap: var(--ds-space-x02);
+  padding: 0 var(--ds-space-x04);
+}
+.SuggestedPrompts_pageButton {
+  align-items: center;
+  background: var(--ds-color-theme-control-fill-primary);
+  border: none;
+  border-radius: var(--ds-radius-full);
+  color: var(--ds-color-theme-icons-primary);
+  cursor: pointer;
+  display: flex;
+  height: 24px;
+  justify-content: center;
+  padding: 0;
+  width: 24px;
+}
+.SuggestedPrompts_pageButton:hover:not(:disabled) {
+  background: var(--ds-color-theme-control-fill-secondary);
+}
+.SuggestedPrompts_pageButton:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.SuggestedPrompts_pageButton:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+.SuggestedPrompts_imageRow {
+  display: flex;
+  gap: var(--ds-space-x02);
+  list-style: none;
+  margin: 0;
+  padding: var(--ds-space-x10);
+}
+.SuggestedPrompts_imageItem {
+  flex: 1 0 0;
+  min-width: 0;
+}
+.SuggestedPrompts_imageButton {
+  background: var(--ds-color-theme-control-fill-primary);
+  border: none;
+  border-radius: var(--ds-radius-x04);
+  cursor: pointer;
+  height: 200px;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  width: 100%;
+}
+.SuggestedPrompts_imageButton:hover {
+  opacity: 0.92;
+}
+.SuggestedPrompts_imageButton:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+.SuggestedPrompts_image {
+  display: block;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+  width: 100%;
+}
+.SuggestedPrompts_imageDefault {
+  transition: opacity 220ms ease-out;
+}
+.SuggestedPrompts_imageButton:hover .SuggestedPrompts_imageDefault {
+  opacity: 0;
+}
+.SuggestedPrompts_imageChip {
+  align-items: center;
+  background: var(--ds-color-theme-surface-tertiary);
+  border-radius: var(--ds-radius-x04);
+  bottom: var(--ds-space-x02);
+  color: var(--ds-color-theme-text-primary);
+  display: flex;
+  font-size: 13px;
+  font-weight: 700;
+  justify-content: center;
+  left: var(--ds-space-x02);
+  min-height: 28px;
+  padding: var(--ds-space-x02);
+  pointer-events: none;
+  position: absolute;
+  right: var(--ds-space-x02);
 }
 
 /* pages/new-tab/app/protections/components/Protections.module.css */

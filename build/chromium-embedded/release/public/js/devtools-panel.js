@@ -97,7 +97,10 @@
       "tabSuspension",
       "autofillPasskeys",
       "textSelection",
-      "chromeWebstorePatching"
+      "chromeWebstorePatching",
+      "selectionTools",
+      "segmentSkip",
+      "pageTranslation"
     ]
   );
   var platformSupport = {
@@ -107,7 +110,6 @@
       "contextMenu",
       "duckPlayer",
       "duckPlayerNative",
-      "brokerProtection",
       "breakageReporting",
       "performanceMetrics",
       "clickToLoad",
@@ -121,9 +123,13 @@
       "hover",
       "tabSuspension",
       "chromeWebstorePatching",
-      "browserUiLock"
+      "browserUiLock",
+      "segmentSkip"
     ],
+    "apple-broker-protection": ["brokerProtection"],
     "apple-ai-clear": ["duckAiDataClearing"],
+    // Its own bundle: native injects it only when the user translates a page.
+    "apple-page-translation": ["pageTranslation"],
     "apple-ai-history": ["duckAiChatHistory"],
     android: [
       "webDetection",
@@ -136,10 +142,12 @@
       "duckPlayer",
       "messageBridge",
       "pageContext",
-      "browserUiLock"
+      "browserUiLock",
+      "segmentSkip"
     ],
     "android-broker-protection": ["brokerProtection"],
     "android-ai-clear": ["duckAiDataClearing"],
+    "android-page-translation": ["pageTranslation"],
     "android-ai-history": ["duckAiChatHistory"],
     "android-autofill-import": ["autofillImport"],
     "android-adsjs": [
@@ -175,7 +183,9 @@
       "performanceMetrics",
       "duckAiChatHistory",
       "autofillPasskeys",
-      "chromeWebstorePatching"
+      "chromeWebstorePatching",
+      "selectionTools",
+      "segmentSkip"
     ],
     firefox: ["cookie", "webDetection", ...baseFeatures, "clickToLoad", "webEvents", "webInterferenceDetection", "breakageReporting"],
     chrome: ["cookie", "webDetection", ...baseFeatures, "clickToLoad", "webEvents", "webInterferenceDetection", "breakageReporting"],

@@ -18,10 +18,6 @@
       throw mod = 0, e;
     }
   };
-  var __export = (target, all) => {
-    for (var name in all)
-      __defProp(target, name, { get: all[name], enumerable: true });
-  };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
       for (let key of __getOwnPropNames(from))
@@ -786,73 +782,12 @@
   });
 
   // src/captured-globals.js
-  var captured_globals_exports = {};
-  __export(captured_globals_exports, {
-    Arrayfrom: () => Arrayfrom,
-    CustomEvent: () => CustomEvent2,
-    DOMException: () => DOMException2,
-    Error: () => Error2,
-    JSONparse: () => JSONparse,
-    JSONstringify: () => JSONstringify,
-    Map: () => Map2,
-    NodePrototype: () => NodePrototype,
-    Promise: () => Promise2,
-    Proxy: () => Proxy2,
-    Reflect: () => Reflect2,
-    ReflectApply: () => ReflectApply,
-    ReflectDeleteProperty: () => ReflectDeleteProperty,
-    ReflectGet: () => ReflectGet,
-    Set: () => Set2,
-    String: () => String2,
-    Symbol: () => Symbol2,
-    TextDecoder: () => TextDecoder,
-    TextEncoder: () => TextEncoder,
-    TypeError: () => TypeError2,
-    URL: () => URL2,
-    Uint16Array: () => Uint16Array,
-    Uint32Array: () => Uint32Array2,
-    Uint8Array: () => Uint8Array2,
-    addEventListener: () => addEventListener,
-    atob: () => atob,
-    charCodeAt: () => charCodeAt,
-    console: () => console2,
-    consoleError: () => consoleError,
-    consoleLog: () => consoleLog,
-    consoleWarn: () => consoleWarn,
-    customElementsDefine: () => customElementsDefine,
-    customElementsGet: () => customElementsGet,
-    decrypt: () => decrypt,
-    dispatchEvent: () => dispatchEvent,
-    encrypt: () => encrypt,
-    exportKey: () => exportKey,
-    functionToString: () => functionToString,
-    generateKey: () => generateKey,
-    getOwnPropertyDescriptor: () => getOwnPropertyDescriptor,
-    getOwnPropertyDescriptors: () => getOwnPropertyDescriptors,
-    getOwnPropertyNames: () => getOwnPropertyNames,
-    getPrototypeOf: () => getPrototypeOf,
-    getRandomValues: () => getRandomValues,
-    hasOwnProperty: () => hasOwnProperty,
-    importKey: () => importKey,
-    isArray: () => isArray,
-    numberIsFinite: () => numberIsFinite,
-    numberIsNaN: () => numberIsNaN,
-    objectDefineProperty: () => objectDefineProperty,
-    objectEntries: () => objectEntries,
-    objectFromEntries: () => objectFromEntries,
-    objectKeys: () => objectKeys,
-    performanceNow: () => performanceNow,
-    randomUUID: () => randomUUID,
-    removeEventListener: () => removeEventListener,
-    toString: () => toString
-  });
   var Set2 = globalThis.Set;
   var Reflect2 = globalThis.Reflect;
   var customElementsGet = globalThis.customElements?.get.bind(globalThis.customElements);
   var customElementsDefine = globalThis.customElements?.define.bind(globalThis.customElements);
   var getOwnPropertyDescriptor = Object.getOwnPropertyDescriptor;
   var getOwnPropertyDescriptors = Object.getOwnPropertyDescriptors;
-  var getOwnPropertyNames = Object.getOwnPropertyNames;
   var getPrototypeOf = Object.getPrototypeOf;
   var isArray = Array.isArray;
   var numberIsFinite = Number.isFinite;
@@ -860,7 +795,6 @@
   var toString = Object.prototype.toString;
   var objectKeys = Object.keys;
   var objectEntries = Object.entries;
-  var objectFromEntries = Object.fromEntries;
   var objectDefineProperty = Object.defineProperty;
   var URL2 = globalThis.URL;
   var Proxy2 = globalThis.Proxy;
@@ -890,7 +824,6 @@
   var Uint32Array2 = globalThis.Uint32Array;
   var JSONstringify = JSON.stringify;
   var JSONparse = JSON.parse;
-  var Arrayfrom = Array.from;
   var atob = globalThis.atob?.bind(globalThis);
   var DOMException2 = globalThis.DOMException;
   var charCodeAt = globalThis.String.prototype.charCodeAt;
@@ -903,6 +836,12 @@
   var importKey = globalThis.crypto?.subtle?.importKey?.bind(globalThis.crypto?.subtle);
   var encrypt = globalThis.crypto?.subtle?.encrypt?.bind(globalThis.crypto?.subtle);
   var decrypt = globalThis.crypto?.subtle?.decrypt?.bind(globalThis.crypto?.subtle);
+  var NO_ARGS = [];
+  function captureGetter(prototype, name) {
+    const getter = prototype && getOwnPropertyDescriptor(prototype, name)?.get;
+    if (!getter) return (target) => target[name];
+    return (target) => ReflectApply(getter, target, NO_ARGS);
+  }
 
   // src/features.js
   var baseFeatures = (
@@ -956,7 +895,10 @@
       "tabSuspension",
       "autofillPasskeys",
       "textSelection",
-      "chromeWebstorePatching"
+      "chromeWebstorePatching",
+      "selectionTools",
+      "segmentSkip",
+      "pageTranslation"
     ]
   );
   var platformSupport = {
@@ -966,7 +908,6 @@
       "contextMenu",
       "duckPlayer",
       "duckPlayerNative",
-      "brokerProtection",
       "breakageReporting",
       "performanceMetrics",
       "clickToLoad",
@@ -980,9 +921,13 @@
       "hover",
       "tabSuspension",
       "chromeWebstorePatching",
-      "browserUiLock"
+      "browserUiLock",
+      "segmentSkip"
     ],
+    "apple-broker-protection": ["brokerProtection"],
     "apple-ai-clear": ["duckAiDataClearing"],
+    // Its own bundle: native injects it only when the user translates a page.
+    "apple-page-translation": ["pageTranslation"],
     "apple-ai-history": ["duckAiChatHistory"],
     android: [
       "webDetection",
@@ -995,10 +940,12 @@
       "duckPlayer",
       "messageBridge",
       "pageContext",
-      "browserUiLock"
+      "browserUiLock",
+      "segmentSkip"
     ],
     "android-broker-protection": ["brokerProtection"],
     "android-ai-clear": ["duckAiDataClearing"],
+    "android-page-translation": ["pageTranslation"],
     "android-ai-history": ["duckAiChatHistory"],
     "android-autofill-import": ["autofillImport"],
     "android-adsjs": [
@@ -1034,7 +981,9 @@
       "performanceMetrics",
       "duckAiChatHistory",
       "autofillPasskeys",
-      "chromeWebstorePatching"
+      "chromeWebstorePatching",
+      "selectionTools",
+      "segmentSkip"
     ],
     firefox: ["cookie", "webDetection", ...baseFeatures, "clickToLoad", "webEvents", "webInterferenceDetection", "breakageReporting"],
     chrome: ["cookie", "webDetection", ...baseFeatures, "clickToLoad", "webEvents", "webInterferenceDetection", "breakageReporting"],
@@ -1520,7 +1469,10 @@
     // only enabled on apple platforms
     "textSelection",
     "uaChBrands",
-    "chromeWebstorePatching"
+    "chromeWebstorePatching",
+    "selectionTools",
+    "pageTranslation"
+    // native triggers it; runs without a config entry and on sites with protections off
   ];
   var selfGatingFeatures = ["trackerProtection", "uaChBrands"];
   function isPlatformSpecificFeature(featureName) {
@@ -2515,6 +2467,134 @@
     }
   };
 
+  // ../messaging/lib/extension.js
+  var ExtensionMessagingTransport = class {
+    /**
+     * @param {ExtensionMessagingConfig} config
+     * @param {import('../index.js').MessagingContext} messagingContext
+     * @internal
+     */
+    constructor(config2, messagingContext) {
+      this.messagingContext = messagingContext;
+      this.config = config2;
+    }
+    /**
+     * @param {import('../index.js').NotificationMessage} msg
+     */
+    notify(msg) {
+      this.config.postMessage(msg);
+    }
+    /**
+     * @param {import('../index.js').RequestMessage} msg
+     * @param {{signal?: AbortSignal}} opts
+     * @return {Promise<any>}
+     */
+    request(msg, { signal } = {}) {
+      return new Promise((resolve, reject) => {
+        if (signal?.aborted) return reject(new DOMException("Aborted", "AbortError"));
+        const off = this.config.onMessage((data) => {
+          if (data.id !== msg.id || data.context !== msg.context || data.featureName !== msg.featureName) return;
+          cleanup();
+          if (data.error) return reject(new Error(String(data.error.message || "unknown error")));
+          resolve(data.result);
+        });
+        const onAbort = () => {
+          cleanup();
+          reject(new DOMException("Aborted", "AbortError"));
+        };
+        const onDisconnect = () => {
+          cleanup();
+          reject(new Error(`${msg.method}: disconnected before a response was received`));
+        };
+        const port = this.config.postMessage(msg);
+        const cleanup = () => {
+          off();
+          signal?.removeEventListener("abort", onAbort);
+          port.onDisconnect.removeListener(onDisconnect);
+        };
+        port.onDisconnect.addListener(onDisconnect);
+        signal?.addEventListener("abort", onAbort);
+      });
+    }
+    /**
+     * @param {import('../index.js').Subscription} msg
+     * @param {(value: unknown | undefined) => void} callback
+     */
+    subscribe(msg, callback) {
+      return this.config.onMessage((data) => {
+        if (data.subscriptionName !== msg.subscriptionName || data.context !== msg.context || data.featureName !== msg.featureName)
+          return;
+        callback(data.params);
+      });
+    }
+  };
+  var ExtensionMessagingConfig = class {
+    /**
+     * @param {object} params
+     * @param {string} params.portName
+     * @internal
+     */
+    constructor(params) {
+      /** @type {chrome.runtime.Port?} */
+      __publicField(this, "port", null);
+      /** @type {Set<(data: any) => void>} */
+      __publicField(this, "handlers", /* @__PURE__ */ new Set());
+      /** Whether the runtime.onMessage listener is registered. */
+      __publicField(this, "listening", false);
+      this.platform = "chrome-mv3";
+      this.portName = params.portName;
+    }
+    connect() {
+      const port = chrome.runtime.connect({ name: this.portName });
+      this.port = port;
+      port.onMessage.addListener((msg) => {
+        for (const handler of this.handlers) {
+          handler(msg);
+        }
+      });
+      port.onDisconnect.addListener(() => {
+        if (this.port === port) this.port = null;
+      });
+      return port;
+    }
+    /**
+     * Post a message, connecting first if there is no open port.
+     * @param {any} msg
+     * @returns {chrome.runtime.Port} the port the message was posted on
+     */
+    postMessage(msg) {
+      if (this.port) {
+        try {
+          this.port.postMessage(msg);
+          return this.port;
+        } catch {
+          this.port = null;
+        }
+      }
+      const port = this.connect();
+      port.postMessage(msg);
+      return port;
+    }
+    /**
+     * @param {(data: any) => void} handler
+     * @returns {() => void}
+     */
+    onMessage(handler) {
+      if (!this.listening) {
+        this.listening = true;
+        chrome.runtime.onMessage.addListener((msg) => {
+          if (msg?.subscriptionName) {
+            for (const fn of this.handlers) {
+              fn(msg);
+            }
+          }
+        });
+      }
+      this.handlers.add(handler);
+      return () => this.handlers.delete(handler);
+    }
+  };
+
   // ../messaging/lib/android-adsjs.js
   var AndroidAdsjsMessagingTransport = class {
     /**
@@ -2884,6 +2964,9 @@
     }
     if (config2 instanceof AndroidAdsjsMessagingConfig) {
       return new AndroidAdsjsMessagingTransport(config2, messagingContext);
+    }
+    if (config2 instanceof ExtensionMessagingConfig) {
+      return new ExtensionMessagingTransport(config2, messagingContext);
     }
     if (config2 instanceof TestTransportConfig) {
       return new TestTransport(config2, messagingContext);
@@ -4091,6 +4174,7 @@
   }
 
   // src/config-feature.js
+  var RELEASE_VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
   var _bundledConfig, _args;
   var ConfigFeature = class {
     /**
@@ -4115,6 +4199,7 @@
        *   messagingContextName: string,
        *   currentCohorts?: Array<{feature: string, cohort: string, subfeature: string}>,
        *   trackerData?: import('./features/tracker-protection/tracker-resolver.js').TrackerData,
+       *   disableScriptSurrogateInjection?: boolean,
        * } | null}
        */
       __privateAdd(this, _args);
@@ -4151,6 +4236,13 @@
      */
     get injectName() {
       return void 0;
+    }
+    /**
+     * Getter for the C-S-S release version, will be overridden by subclasses (namely ContentFeature)
+     * @returns {string | null}
+     */
+    get contentScopeScriptsVersion() {
+      return null;
     }
     /**
      * Given a config key, interpret the value as a list of conditionals objects, and return the elements that match the current page
@@ -4207,6 +4299,8 @@
         experiment: this._matchExperimentConditional,
         minSupportedVersion: this._matchMinSupportedVersion,
         maxSupportedVersion: this._matchMaxSupportedVersion,
+        minContentScopeScriptsVersion: this._matchMinContentScopeScriptsVersion,
+        maxContentScopeScriptsVersion: this._matchMaxContentScopeScriptsVersion,
         injectName: this._matchInjectNameConditional,
         internal: this._matchInternalConditional,
         preview: this._matchPreviewConditional
@@ -4339,6 +4433,34 @@
     _matchMaxSupportedVersion(conditionBlock) {
       if (!conditionBlock.maxSupportedVersion) return false;
       return isMaxSupportedVersion(conditionBlock.maxSupportedVersion, __privateGet(this, _args)?.platform?.version);
+    }
+    /**
+     * Takes a condition block and returns true if the C-S-S version satisfies the `minContentScopeScriptsVersion`.
+     * Unversioned builds count as newer than every release, so they always match.
+     * A value not in `major.minor.patch` form never matches.
+     * @param {ConditionBlock} conditionBlock
+     * @returns {boolean}
+     */
+    _matchMinContentScopeScriptsVersion(conditionBlock) {
+      const minVersion = conditionBlock.minContentScopeScriptsVersion;
+      if (typeof minVersion !== "string" || !RELEASE_VERSION_PATTERN.test(minVersion)) return false;
+      const contentScopeScriptsVersion = this.contentScopeScriptsVersion;
+      if (!contentScopeScriptsVersion) return true;
+      return isSupportedVersion(minVersion, contentScopeScriptsVersion);
+    }
+    /**
+     * Takes a condition block and returns true if the C-S-S version satisfies the `maxContentScopeScriptsVersion`.
+     * Unversioned builds count as newer than every release, so they never match.
+     * A value not in `major.minor.patch` form never matches.
+     * @param {ConditionBlock} conditionBlock
+     * @returns {boolean}
+     */
+    _matchMaxContentScopeScriptsVersion(conditionBlock) {
+      const maxVersion = conditionBlock.maxContentScopeScriptsVersion;
+      if (typeof maxVersion !== "string" || !RELEASE_VERSION_PATTERN.test(maxVersion)) return false;
+      const contentScopeScriptsVersion = this.contentScopeScriptsVersion;
+      if (!contentScopeScriptsVersion) return false;
+      return isMaxSupportedVersion(maxVersion, contentScopeScriptsVersion);
     }
     /**
      * Check if a state value is enabled for the current platform.
@@ -4641,6 +4763,12 @@
      */
     get injectName() {
       return __privateGet(this, _importConfig).injectName;
+    }
+    /**
+     * @returns {string | null}
+     */
+    get contentScopeScriptsVersion() {
+      return __privateGet(this, _importConfig).contentScopeScriptsVersion ?? null;
     }
     /**
      * @returns {boolean}
@@ -5276,14 +5404,6 @@
       super(`${path}: ${message}`);
     }
   };
-  var FILLS = {
-    number: /* @__PURE__ */ new Set(["number", "value"]),
-    boolean: /* @__PURE__ */ new Set(["boolean", "value"]),
-    value: /* @__PURE__ */ new Set(["value"]),
-    list: /* @__PURE__ */ new Set(["list", "value", "number"]),
-    array: /* @__PURE__ */ new Set(["list", "value"]),
-    any: /* @__PURE__ */ new Set(["boolean", "value", "number", "list"])
-  };
   var NAME_PATTERN = /^[a-zA-Z][a-zA-Z0-9_]*$/;
   var DEFINE_NAME_PATTERN = /^(this\.)?[a-zA-Z][a-zA-Z0-9_]*$/;
   var ACTION_KEYS = /* @__PURE__ */ new Set(["fireEvent", "breakageReportData", "define"]);
@@ -5326,18 +5446,7 @@
   function typeName(value) {
     if (value === null) return "null";
     if (isArray(value)) return "array";
-    switch (typeof value) {
-      case "number":
-      case "string":
-      case "boolean":
-      case "undefined":
-        return (
-          /** @type {'number' | 'string' | 'boolean' | 'undefined'} */
-          typeof value
-        );
-      default:
-        return "object";
-    }
+    return typeof value;
   }
   function getOrCreate(map, key, create) {
     let value = map.get(key);
@@ -5359,7 +5468,7 @@
     constructor(iterator, shortcuts = {}) {
       /** @type {unknown[]} */
       __publicField(this, "values", []);
-      /** Whether it is the condition leaf, `element` without `field` or `text`, which holds in boolean position when it has an item */
+      /** Whether it is the condition leaf, `element` without `field` or `text`, which under any / all / none is one boolean, whether it has an item */
       __publicField(this, "leaf", false);
       /** @type {Failure | undefined} */
       __publicField(this, "failure");
@@ -5547,7 +5656,7 @@
   var OPERATORS = /* @__PURE__ */ new Set(["eq", "in", "lt", "lte", "gt", "gte", "fails", "type"]);
   var COMBINATORS = /* @__PURE__ */ new Set(["any", "all", "none"]);
   var FIRST_OPERATORS = ["fails", "type"];
-  var TYPE_NAMES = /* @__PURE__ */ new Set(["number", "string", "boolean", "null", "undefined", "array", "object"]);
+  var TYPE_NAMES = /* @__PURE__ */ new Set(["number", "string", "boolean", "null", "undefined", "array", "object", "function", "symbol", "bigint"]);
   var isTypeName = (name) => TYPE_NAMES.has(name);
   function testPredicate(predicate, subject, ctx) {
     return lowered(predicate)(subject, ctx);
@@ -5770,7 +5879,6 @@
   function* selectItems(items, { where, field }, ctx) {
     for (const item of items) {
       if (where) {
-        if (typeof item !== "object" || item === null) throw new DetectionError("`where` on an item that is not an object");
         const held = testPredicate(where, item, ctx);
         if (isFailure(held)) {
           yield held;
@@ -5811,7 +5919,6 @@
     return {
       key: "api",
       parse: (raw, path, hooks, key) => parseApiBody(raw, path, hooks, key),
-      fills: (body) => body.where ? FILLS.list : FILLS.any,
       read(bodies, ctx) {
         const body = (
           /** @type {ApiBody} */
@@ -5842,7 +5949,6 @@
   // src/features/web-detection/sources/roots.js
   function parseRoot(raw, path, hooks) {
     if (raw === void 0) return void 0;
-    if (isArray(raw) && raw.length === 0) throw new ConfigParseError(path, "`root` needs at least one entry");
     return { entries: asArray(raw).map((entry, i) => hooks.expression(entry, isArray(raw) ? `${path}.${i}` : path, "root")) };
   }
   function resolveRoots(root, ctx) {
@@ -5949,7 +6055,6 @@
         ...parseItemKeys(raw, path, hooks)
       };
     },
-    fills: (body) => body.field ? FILLS.list : FILLS.any,
     read(bodies, ctx) {
       return new ItemBuffer(selectElements(bodies, ctx), {
         hasAny() {
@@ -6101,7 +6206,6 @@
         rootIsSource: root !== void 0 && raw.selector === void 0 && xpaths.length === 0
       };
     },
-    fills: () => FILLS.any,
     read(bodies, ctx) {
       return new ItemBuffer(textMatches(bodies, ctx), {
         count: () => countTextMatches(bodies, ctx)
@@ -6159,75 +6263,41 @@
   }
 
   // src/features/web-detection/compile/positions.js
-  function fillsOf(node) {
+  function givesList(node) {
     switch (node.kind) {
-      case "literal":
-        if (typeof node.value === "number") return FILLS.number;
-        return typeof node.value === "boolean" ? FILLS.boolean : FILLS.value;
-      case "source": {
-        const [first, ...rest] = node.bodies.map((body) => node.source.fills(body));
-        return new Set([...first ?? []].filter((position) => rest.every((fills) => fills.has(position))));
-      }
-      case "length":
-      case "only":
-      case "sum":
-      case "mul":
-      case "div":
-        return FILLS.number;
-      case "any":
-      case "all":
-      case "none":
-      case "and":
-        return FILLS.boolean;
-      case "if": {
-        const elseFills = node.else ? occurrenceFills(node.else) : FILLS.value;
-        return new Set([...occurrenceFills(node.then)].filter((p) => elseFills.has(p) && p !== "list"));
-      }
-      case "sequence":
-        return occurrenceFills(
-          /** @type {Node} */
-          node.elements[node.elements.length - 1]
-        );
+      case "source":
       case "ref":
       case "item":
-        return FILLS.any;
+      case "only":
+      case "list":
+        return true;
+      case "if":
+        return occurrenceGivesList(node.then) || node.else !== void 0 && occurrenceGivesList(node.else);
+      case "sequence": {
+        const last2 = node.elements[node.elements.length - 1];
+        return last2 !== void 0 && occurrenceGivesList(last2);
+      }
       case "expr":
       case "using":
-        return occurrenceFills(node.operand);
-      case "list":
-        return FILLS.array;
-      case "define":
-      case "fireEvent":
-      case "breakageReportData":
-        return FILLS.value;
+        return occurrenceGivesList(node.operand);
+      default:
+        return false;
     }
   }
-  function occurrenceFills(node) {
-    return node.is ? FILLS.boolean : fillsOf(node);
+  function occurrenceGivesList(node) {
+    return !node.is && givesList(node);
   }
   function finish(scope) {
     for (const { node, single: single2 } of scope.slots) {
       const leaf = single2 === "boolean" && isPresenceLeaf(node);
-      node.position = fillsOf(node).has("list") && !leaf ? "spread" : single2;
+      node.position = givesList(node) && !leaf ? "spread" : single2;
       node.single = single2;
-    }
-    for (const node of scope.nodes) {
-      if (!fits(fillsOf(node), node.position)) {
-        const what = node.kind === "source" ? `'${node.source.key}'${node.withField ? " with field" : ""}` : `'${node.kind}'`;
-        const hint = node.position === "boolean" && fillsOf(node).has("number") ? "; numbers become booleans only through `is`" : node.kind === "if" && !node.else ? "; without `else` it gives `undefined` when the condition does not hold" : "";
-        throw new ConfigParseError(node.path, `${what} does not fill ${node.position} position${hint}`);
-      }
     }
   }
   function isPresenceLeaf(node) {
     let current = node;
     while ((current.kind === "expr" || current.kind === "using") && !current.operand.is) current = current.operand;
     return current.kind === "source" && current.leaf;
-  }
-  function fits(fills, position) {
-    if (position === "spread") return fills.has("list");
-    if (position === "root") return fills.has("list") || fills.has("value");
-    return fills.has(position);
   }
 
   // src/features/web-detection/compile/compile.js
@@ -6282,7 +6352,6 @@
   }
   function compileBody(raw, position, path, scope) {
     if (!isArray(raw)) return compileExpr(raw, position, path, scope);
-    if (raw.length === 0) throw new ConfigParseError(path, "a sequence holds at least one element");
     const elements = raw.map((element, i) => compileExpr(element, i === raw.length - 1 ? position : "value", `${path}.${i}`, scope));
     return makeNode(scope, { kind: "sequence", elements, path, position });
   }
@@ -6295,45 +6364,28 @@
     }
     if (!isPlainObject(raw)) throw new ConfigParseError(path, "expected an expression");
     const keys = objectKeys(raw);
-    if (keys.some((key) => ACTION_KEYS.has(key))) return compileActions(raw, keys, position, path, scope);
+    if (keys.some((key2) => ACTION_KEYS.has(key2))) return compileActions(raw, keys, position, path, scope);
     const expressionKeys = [];
-    for (const key of keys) {
-      if (EXPRESSION_KEYS.has(key)) expressionKeys.push(key);
-      else if (BRANCH_KEYS.has(key)) {
-        if (raw.if === void 0) throw new ConfigParseError(`${path}.${key}`, `'${key}' sits beside 'if' only`);
-      } else if (!MODIFIER_KEYS.has(key)) throw new ConfigParseError(`${path}.${key}`, `unknown expression key '${key}'`);
+    for (const key2 of keys) {
+      if (EXPRESSION_KEYS.has(key2)) expressionKeys.push(key2);
+      else if (BRANCH_KEYS.has(key2)) {
+        if (raw.if === void 0) throw new ConfigParseError(`${path}.${key2}`, `'${key2}' sits beside 'if' only`);
+      } else if (!MODIFIER_KEYS.has(key2)) throw new ConfigParseError(`${path}.${key2}`, `unknown expression key '${key2}'`);
     }
-    if (raw.if !== void 0 && expressionKeys.length > 1) {
-      throw new ConfigParseError(path, `'if' takes no other expression key beside it`);
+    const [key, ...others] = expressionKeys;
+    if (key === void 0 || others.length > 0) {
+      const found = key === void 0 ? "none" : `${expressionKeys.join(", ")}: \`{"all": [...]}\` ANDs several`;
+      throw new ConfigParseError(path, `an object takes one expression key, and this one has ${found}`);
     }
     const hasIs = raw.is !== void 0;
     const hasUsing = raw.using !== void 0;
-    if (hasIs && position !== "boolean" && position !== "value")
-      throw new ConfigParseError(path, "`is` gives a boolean, in boolean or value position");
     const valuePosition = hasIs ? "value" : position;
     const keyPosition = hasUsing ? "value" : valuePosition;
-    let node;
-    if (expressionKeys.length === 0) {
-      if (hasUsing) throw new ConfigParseError(path, "`using` reads from an expression, and this object has no expression key");
-      if (hasIs || position !== "boolean") throw new ConfigParseError(path, "no expression key");
-      node = makeNode(scope, { kind: "literal", value: true, path, position });
-    } else if (expressionKeys.length > 1) {
-      if (hasIs && !hasUsing || keyPosition !== "boolean" && keyPosition !== "value") {
-        throw new ConfigParseError(path, "several expression keys are their AND, in boolean or value position and never beside `is`");
-      }
-      const operands = expressionKeys.map((key) => compileKey(key, raw[key], "boolean", `${path}.${key}`, scope));
-      node = makeNode(scope, { kind: "and", operands, path, position: keyPosition });
-    } else {
-      const key = (
-        /** @type {string} */
-        expressionKeys[0]
-      );
-      node = key === "if" ? compileIf(raw, keyPosition, path, scope) : compileKey(key, raw[key], keyPosition, `${path}.${key}`, scope);
-    }
+    let node = key === "if" ? compileIf(raw, keyPosition, path, scope) : compileKey(key, raw[key], keyPosition, `${path}.${key}`, scope);
     if (hasUsing) node = compileUsing(raw.using, node, valuePosition, path, scope);
     if (hasIs) {
       node.is = compilePredicate(raw.is, "value", `${path}.is`, scope.hooks);
-      if (position === "value") return makeNode(scope, { kind: "expr", operand: node, path, position });
+      if (position !== "boolean") return makeNode(scope, { kind: "expr", operand: node, path, position });
     }
     return node;
   }
@@ -6362,8 +6414,7 @@
     return node;
   }
   function compileDefine(raw, path, scope) {
-    if (!isPlainObject(raw) || objectKeys(raw).length === 0)
-      throw new ConfigParseError(path, "`define` takes an object of at least one name");
+    if (!isPlainObject(raw)) throw new ConfigParseError(path, "`define` takes an object of names");
     return objectKeys(raw).map((name) => {
       const namePath = `${path}.${name}`;
       if (!DEFINE_NAME_PATTERN.test(name)) throw new ConfigParseError(namePath, `invalid name '${name}'`);
@@ -6432,7 +6483,6 @@
   }
   function compileIf(raw, position, path, scope) {
     const ifPath = `${path}.if`;
-    if (position === "list") throw new ConfigParseError(ifPath, `'if' does not fill list position`);
     if (raw.then === void 0) throw new ConfigParseError(ifPath, `'if' needs 'then'`);
     const test2 = compileExpr(raw.if, "boolean", ifPath, scope);
     const then = compileBody(raw.then, position, `${path}.then`, scope);
@@ -6471,7 +6521,6 @@
     const source = scope.sources[key];
     if (key === "api" && isArray(body)) throw new ConfigParseError(path, "`api` takes one body");
     const bodies = asArray(body).map((raw, i) => source.parse(raw, isArray(body) ? `${path}.${i}` : path, scope.hooks));
-    if (bodies.length === 0) throw new ConfigParseError(path, "no bodies");
     const withField = bodies.some(hasField);
     const leaf = key === "text" || key === "element" && !withField;
     return makeNode(scope, { kind: "source", source, bodies, withField, leaf, path, position });
@@ -6525,9 +6574,6 @@
       }
     ]
   );
-  function isValidName(name) {
-    return NAME_PATTERN.test(name);
-  }
   function normalizeDetector(config2) {
     return {
       // Detectors are enabled by default
@@ -6549,10 +6595,14 @@
             /** @type {ConditionBlockOrArray} */
             config2.triggers?.auto?.runConditions ?? DEFAULT_RUN_CONDITIONS
           ),
-          when: config2.triggers?.auto?.when ?? { intervalMs: [] }
+          when: { intervalMs: intervalsOf(config2.triggers?.auto?.when) }
         }
       }
     };
+  }
+  function intervalsOf(when) {
+    const intervals = isPlainObject(when) ? when.intervalMs : void 0;
+    return isArray(intervals) ? intervals.filter((interval) => typeof interval === "number") : [];
   }
   function compileDetectorConfig(config2, global) {
     try {
@@ -6567,12 +6617,12 @@
       return detectors;
     }
     for (const [groupName, groupConfig] of Object.entries(detectorsConfig)) {
-      if (!isValidName(groupName) || !isPlainObject(groupConfig)) {
+      if (!isPlainObject(groupConfig)) {
         continue;
       }
       const groupDetectors = {};
       for (const [detectorId, detectorConfig] of Object.entries(groupConfig)) {
-        if (!isValidName(detectorId) || !isPlainObject(detectorConfig)) {
+        if (!isPlainObject(detectorConfig)) {
           continue;
         }
         groupDetectors[detectorId] = normalizeDetector(detectorConfig);
@@ -6697,14 +6747,13 @@
         case "any":
         case "all":
         case "none":
-        case "and":
           result = computeLogic(node, ctx);
           break;
         case "if":
-          result = computeIf(node, ctx);
+          result = computeIf(node, position, ctx);
           break;
         case "sequence":
-          result = computeSequence(node, ctx);
+          result = computeSequence(node, position, ctx);
           break;
         case "define":
         case "fireEvent":
@@ -6725,15 +6774,12 @@
     return error;
   }
   function checkType(value, position) {
-    if (isItemBuffer(value) && position === "boolean") {
-      throw new DetectionError("a list is read through any, all, none or only, or its length through using");
-    }
     if (position === "number" && typeof value !== "number") throw new DetectionError(`expected a number, got ${typeName(value)}`);
     if (position === "boolean" && typeof value !== "boolean") throw new DetectionError(`expected a boolean, got ${typeName(value)}`);
   }
   function positioned(value, position) {
     if (!isItemBuffer(value)) return value;
-    if (position === "boolean" && value.leaf) return presence(value);
+    if (position === "boolean") return presence(value);
     if (position === "number") return single(value);
     return value;
   }
@@ -6798,19 +6844,23 @@
     if (values.length > 1) throw new DetectionError(`'only' over several items`);
     return values[0];
   }
-  function computeIf(node, ctx) {
+  function computeIf(node, position, ctx) {
     const test2 = evaluateOccurrence(node.test, ctx);
     if (isFailure(test2)) return test2;
     const branch = test2 ? node.then : node.else;
-    return branch ? evaluateOccurrence(branch, ctx) : void 0;
+    return branch ? evaluateResult(branch, position, ctx) : void 0;
   }
-  function computeSequence(node, ctx) {
+  function computeSequence(node, position, ctx) {
     let value;
+    const last2 = node.elements[node.elements.length - 1];
     for (const element of node.elements) {
-      value = evaluateOccurrence(element, ctx);
+      value = element === last2 ? evaluateResult(element, position, ctx) : evaluateOccurrence(element, ctx);
       if (isFailure(value)) return value;
     }
     return value;
+  }
+  function evaluateResult(node, position, ctx) {
+    return position === "spread" && !node.is ? evaluate(node, "spread", ctx) : evaluateOccurrence(node, ctx);
   }
   function runAction(node, ctx) {
     try {
@@ -9125,7 +9175,15 @@
   var SubscriptionUnsubscribe = _SubscriptionUnsubscribe;
 
   // src/features/message-bridge/create-page-world-bridge.js
-  var captured = captured_globals_exports;
+  var captured = {
+    dispatchEvent,
+    addEventListener,
+    removeEventListener,
+    CustomEvent: CustomEvent2,
+    String: String2,
+    Error: Error2,
+    randomUUID
+  };
   var ERROR_MSG = "Did not install Message Bridge";
   function createPageWorldBridge(featureName, token, context) {
     if (typeof featureName !== "string" || !token) {
@@ -9320,6 +9378,9 @@
   var shouldInjectStyleTag = false;
   var styleTagInjected = false;
   var mediaAndFormSelectors = "video,canvas,embed,object,audio,map,form,input,textarea,select,option,button";
+  var emptyCheck = "domParser";
+  var compactAdLabels = [];
+  var adLabelTextLimit = 1;
   var hideTimeouts = [0, 100, 300, 500, 1e3, 2e3, 3e3];
   var unhideTimeouts = [1250, 2250, 3e3];
   var featureInstance;
@@ -9409,7 +9470,118 @@
     hiddenElements.delete(element);
     element.hidden = false;
   }
+  var ElementPrototype = globalThis.Element?.prototype;
+  var readFirstChild = captureGetter(NodePrototype, "firstChild");
+  var readNextSibling = captureGetter(NodePrototype, "nextSibling");
+  var readParentNode = captureGetter(NodePrototype, "parentNode");
+  var readNodeType = captureGetter(NodePrototype, "nodeType");
+  var readLocalName = captureGetter(ElementPrototype, "localName");
+  var readTextData = captureGetter(globalThis.CharacterData?.prototype, "data");
+  var readHidden = captureGetter(globalThis.HTMLElement?.prototype, "hidden");
+  var readFrameSrc = captureGetter(globalThis.HTMLIFrameElement?.prototype, "src");
+  var nativeMatches = ElementPrototype?.matches;
+  var TEXT_NODE = 3;
+  var ELEMENT_NODE = 1;
+  var walkSkippedTags = /* @__PURE__ */ new Set(["base", "link", "meta", "script", "style", "template", "title", "desc", "noscript"]);
+  var voidTags = /* @__PURE__ */ new Set([
+    "area",
+    "base",
+    "basefont",
+    "bgsound",
+    "br",
+    "col",
+    "embed",
+    "frame",
+    "hr",
+    "img",
+    "input",
+    "keygen",
+    "link",
+    "meta",
+    "param",
+    "source",
+    "track",
+    "wbr"
+  ]);
+  var MAX_WALK_NODES = 1e4;
+  function compactText(text) {
+    return text.replace(/\s+/g, " ").trim().toLocaleLowerCase().replace(/:$/, "");
+  }
+  function isContentElement(el, localName) {
+    const matches = nativeMatches ? ReflectApply(nativeMatches, el, [mediaAndFormSelectors]) : el.matches(mediaAndFormSelectors);
+    if (matches) return true;
+    if (localName === "iframe") {
+      return !(readHidden(el) || readFrameSrc(el) === "about:blank");
+    }
+    return false;
+  }
+  function walkForContent(root, maxText) {
+    let text = "";
+    let cap = maxText;
+    let visited = 0;
+    let climbs = 0;
+    let current = root;
+    while (current) {
+      if (++visited > MAX_WALK_NODES) return { content: true, text };
+      let descend = false;
+      const nodeType = readNodeType(current);
+      if (nodeType === TEXT_NODE) {
+        text += readTextData(current);
+        if (text.length > cap) {
+          if (compactText(text).length > maxText) return { content: true, text };
+          cap = text.length * 2;
+        }
+      } else if (nodeType === ELEMENT_NODE) {
+        const el = (
+          /** @type {Element} */
+          current
+        );
+        const localName = readLocalName(el);
+        if (localName === "br") {
+          text += " ";
+        } else if (!walkSkippedTags.has(localName)) {
+          if (isContentElement(el, localName)) return { content: true, text };
+          descend = !voidTags.has(localName) && readFirstChild(el) !== null;
+        }
+      }
+      if (descend) {
+        current = readFirstChild(current);
+        continue;
+      }
+      if (current === root) break;
+      while (current && readNextSibling(current) === null) {
+        if (++climbs > MAX_WALK_NODES) return { content: true, text };
+        current = readParentNode(current);
+        if (!current || current === root) current = null;
+      }
+      if (current) current = readNextSibling(current);
+    }
+    return { content: false, text };
+  }
+  function isDomNodeEmptyWalk(node) {
+    if (node.tagName === "BODY") {
+      return false;
+    }
+    try {
+      const found = walkForContent(node, adLabelTextLimit);
+      if (found.content) return false;
+      const visibleText = compactText(found.text);
+      if (visibleText !== "" && !compactAdLabels.includes(visibleText)) return false;
+      const visibleImages = [...node.querySelectorAll("img,svg")].some((image) => {
+        return image.getBoundingClientRect().width > 20 || image.getBoundingClientRect().height > 20;
+      });
+      return !visibleImages;
+    } catch {
+      return false;
+    }
+  }
   function isDomNodeEmpty(node) {
+    if (emptyCheck === "walk") {
+      return isDomNodeEmptyWalk(node);
+    }
+    return isDomNodeEmptyParser(node);
+  }
+  function isDomNodeEmptyParser(node) {
     if (node.tagName === "BODY") {
       return false;
     }
@@ -9524,6 +9696,9 @@
       hideTimeouts = this.getFeatureSetting("hideTimeouts") || hideTimeouts;
       unhideTimeouts = this.getFeatureSetting("unhideTimeouts") || unhideTimeouts;
       mediaAndFormSelectors = this.getFeatureSetting("mediaAndFormSelectors");
+      emptyCheck = this.getFeatureSetting("emptyCheck") ?? "domParser";
+      compactAdLabels = adLabelStrings.map((label) => compactText(label));
+      adLabelTextLimit = compactAdLabels.reduce((max, label) => Math.max(max, label.length), 0) + 1;
       if (!mediaAndFormSelectors) {
         mediaAndFormSelectors = "video,canvas,embed,object,audio,map,form,input,textarea,select,option,button";
       }
@@ -10933,6 +11108,19 @@
   }
 
   // src/dom-utils.js
+  function escapeXML(str) {
+    const replacements = {
+      "&": "&amp;",
+      '"': "&quot;",
+      "'": "&apos;",
+      "<": "&lt;",
+      ">": "&gt;"
+    };
+    return String(str).replace(/[&"'<>]/g, (m) => (
+      /** @type {string} */
+      replacements[m]
+    ));
+  }
   var Template = class _Template {
     /**
      * @param {readonly string[]} strings
@@ -10941,27 +11129,6 @@
     constructor(strings, values) {
       this.values = values;
       this.strings = strings;
-    }
-    /**
-     * Escapes any occurrences of &, ", <, > or / with XML entities.
-     *
-     * @param {string} str
-     *        The string to escape.
-     * @return {string} The escaped string.
-     */
-    escapeXML(str) {
-      const replacements = {
-        "&": "&amp;",
-        '"': "&quot;",
-        "'": "&apos;",
-        "<": "&lt;",
-        ">": "&gt;",
-        "/": "&#x2F;"
-      };
-      return String(str).replace(/[&"'<>/]/g, (m) => (
-        /** @type {string} */
-        replacements[m]
-      ));
     }
     /**
      * @param {unknown} value
@@ -10977,7 +11144,7 @@
         }
         throw new Error("Unknown object to escape");
       }
-      return this.escapeXML(
+      return escapeXML(
         /** @type {string} */
         value
       );
@@ -13776,7 +13943,8 @@
     const importConfig = {
       trackerLookup: {"com":{"2020mustang":1,"33across":1,"360yield":1,"3lift":1,"4dsply":1,"9gtb":1,"a-mx":1,"aaxads":1,"abtasty":1,"acsbapp":1,"acscdn":1,"acuityplatform":1,"ad-score":1,"adalyser":1,"adapf":1,"adara":1,"addtoany":1,"adelixir":1,"adentifi":1,"adgrx":1,"adhese":1,"adition":1,"adkernel":1,"adlightning":1,"admanmedia":1,"admedo":1,"adnxs":1,"adobedtm":1,"adpone":1,"adpushup":1,"adroll":1,"ads-twitter":1,"adsafeprotected":1,"adswizz":1,"adthrive":1,"adtng":1,"adultfriendfinder":1,"adventive":1,"adyen":1,"aegpresents":1,"affinity":1,"affirm":1,"agilone":1,"agkn":1,"agoda":1,"ahrefs":1,"aimbase":1,"albacross":1,"alcmpn":1,"alia-prod":1,"alicdn":1,"aliyuncs":1,"alocdn":1,"amazon-adsystem":1,"amazon":1,"amplitude":1,"amspbs":1,"amxrtb":1,"analytics-egain":1,"aniview":1,"anymind360":1,"app-us1":1,"appboycdn":1,"apple-mapkit":1,"applovin":1,"aswpsdkus":1,"atlassian":1,"atmtd":1,"attntags":1,"audioeye":1,"automizely-analytics":1,"automizely":1,"avantlink":1,"aweber":1,"awswaf":1,"azure":1,"b2c":1,"batch":1,"bc0a":1,"beehiiv":1,"betweendigital":1,"bfmio":1,"bing":1,"bizrate":1,"blis":1,"blismedia":1,"blogherads":1,"bloomreach":1,"bluecava":1,"booking":1,"boomtrain":1,"bounceexchange":1,"bqstreamer":1,"brainlyads":1,"brand-display":1,"brandmetrics":1,"brealtime":1,"browsiprod":1,"btloader":1,"bttrack":1,"btttag":1,"bugsnag":1,"buzzoola":1,"byspotify":1,"c1904584f2":1,"callrail":1,"campaigner":1,"canva":1,"captcha-delivery":1,"cartstack":1,"casalemedia":1,"cdn-net":1,"cdninstagram":1,"cdnwidget":1,"channeladvisor":1,"chartbeat":1,"chaseherbalpasty":1,"chatango":1,"chaturbate":1,"cheqzone":1,"ck-ie":1,"clearbit":1,"clickagy":1,"clicktripz":1,"clientgear":1,"cloudflare":1,"cloudflareinsights":1,"cnn":1,"cnzz":1,"codedrink":1,"cognitivlabs":1,"collegenet":1,"comm100":1,"company-target":1,"config-security":1,"connatix":1,"consentmo":1,"contentabc":1,"contextweb":1,"convertexperiments":1,"convertkit":1,"cookie-script":1,"coosync":1,"cootlogix":1,"copper6":1,"coveo":1,"cquotient":1,"crazyegg":1,"crcldu":1,"creative-serving":1,"creativecdn":1,"criteo":1,"ctctcdn":1,"ctnsnet":1,"cudasvc":1,"cxense":1,"dailymotion":1,"datadoghq-browser-agent":1,"deadlinefunnel":1,"dealerinspire":1,"deepintent":1,"delivra":1,"demandbase":1,"dianomi":1,"digitaloceanspaces":1,"dimelochat":1,"discover":1,"disqus":1,"docaccess":1,"dotomi":1,"doubleverify":1,"driftt":1,"dtscout":1,"dwin1":1,"dynamicyield":1,"dynatrace":1,"ebxcdn":1,"eccmp":1,"elfsight":1,"eloqua":1,"emxdgt":1,"en25":1,"endowmentoverhangutmost":1,"ensighten":1,"epichosted":1,"eskimi":1,"evergage":1,"evgnet":1,"evidon":1,"exdynsrv":1,"exelator":1,"exoclick":1,"exosrv":1,"exponea":1,"exponential":1,"extole":1,"ezodn":1,"ezoicanalytics":1,"ezojs":1,"feefo":1,"five9":1,"flashtalking":1,"flippback":1,"flixcdn":1,"flodesk":1,"foresee":1,"fouanalytics":1,"freshworks":1,"fullstory":1,"g2":1,"gannett-cdn":1,"gbqofs":1,"getcandid":1,"getdrip":1,"getelevar":1,"getrockerbox":1,"getsitecontrol":1,"godaddy":1,"google-analytics":1,"google":1,"googleadservices":1,"googlehosted":1,"googleoptimize":1,"googlesyndication":1,"googletagmanager":1,"googletagservices":1,"greylabeldelivery":1,"groovehq":1,"gsitrix":1,"gstatic":1,"guarantee-cdn":1,"gumgum":1,"hawksearch":1,"hearstnp":1,"heatmap":1,"hextom":1,"histats":1,"hotjar":1,"hrzn-nxt":1,"hs-banner":1,"hs-scripts":1,"htlbid":1,"html-load":1,"hubspot":1,"hubspotfeedback":1,"iadvize":1,"id5-sync":1,"igodigital":1,"iljmp":1,"impact":1,"impactcdn":1,"impactradius-event":1,"improvedcontactform":1,"improvedigital":1,"imrworldwide":1,"indexww":1,"infolinks":1,"infusionsoft":1,"inmobi":1,"inq":1,"inside-graph":1,"instagram":1,"intentiq":1,"intergient":1,"intuit":1,"investingchannel":1,"invocacdn":1,"iperceptions":1,"iplsc":1,"ipredictive":1,"iqm":1,"issuu":1,"iteratehq":1,"janusaent":1,"jimstatic":1,"journeymv":1,"journity":1,"amazonaws":{"us-west-2":{"s3":1},"ap-southeast-2":1,"eu-west-3":{"s3":{"yelda-chat":1}}},"juicyads":1,"jwplayer":1,"kargo":1,"ketchcdn":1,"kettledroopingcontinuation":1,"kit":1,"klarna":1,"klaviyo":1,"krushmedia":1,"kueezrtb":1,"ladesk":1,"ladsp":1,"leadsrx":1,"lendingtree":1,"lexisnexis":1,"liadm":1,"licdn":1,"liftdsp":1,"lightboxcdn":1,"lijit":1,"linkconnector":1,"linkedin":1,"linksynergy":1,"list-manage":1,"listrakbi":1,"livechatinc":1,"lngtdv":1,"localytics":1,"loggly":1,"loop11":1,"luckyorange":1,"magsrv":1,"mailchimp":1,"mailchimpapp":1,"mailerlite":1,"maillist-manage":1,"mantis-intelligence":1,"marketiq":1,"marketo":1,"marphezis":1,"marzaent":1,"matheranalytics":1,"mathtag":1,"mavrtracktor":1,"maxmind":1,"mczbf":1,"measureadv":1,"medallia":1,"media6degrees":1,"mediarithmics":1,"mediavine":1,"memberful":1,"mercari":1,"mfadsrvr":1,"mgid":1,"micpn":1,"minutemedia-prebid":1,"mixpo":1,"mktoresp":1,"mktoweb":1,"ml314":1,"mmvideocdn":1,"moloco":1,"monsido":1,"mookie1":1,"mountain":1,"mouseflow":1,"mpeasylink":1,"mql5":1,"mxpnl":1,"mygaru":1,"myregistry":1,"newrelic":1,"newscgp":1,"nextdoor":1,"nextmillmedia":1,"nitropay":1,"noibu":1,"nosto":1,"npttech":1,"nuance":1,"nytrng":1,"omappapi":1,"omguk":1,"omnisnippet1":1,"omnisrc":1,"omnitagjs":1,"onaudience":1,"onesignal":1,"onetag-sys":1,"opecloud":1,"opentable":1,"opentext":1,"openwebmp":1,"opera":1,"opmnstr":1,"opti-digital":1,"optidigital":1,"optimizely":1,"optimonk":1,"optmnstr":1,"optmstr":1,"optnmnstr":1,"optnmstr":1,"optum":1,"oraclecloud":1,"orbsrv":1,"osano":1,"outbrain":1,"outbrainimg":1,"ownlocal":1,"parastorage":1,"pardot":1,"parsely":1,"patreon":1,"paypal":1,"pbstck":1,"peer-39":1,"pemsrv":1,"perfalytics":1,"perfdrive":1,"permutive":1,"picreel":1,"pinterest":1,"pippio":1,"pixlee":1,"playwire":1,"postaffiliatepro":1,"posthog":1,"postrelease":1,"preferencenail":1,"pricespider":1,"protrafficinspector":1,"providesupport":1,"ptengine":1,"publir":1,"publitas":1,"pubmatic":1,"pubnation":1,"pulseinsights":1,"pulselive":1,"pushnami":1,"qq":1,"qualaroo":1,"qualified":1,"qualtrics":1,"quantcount":1,"quantserve":1,"quantummetric":1,"quora":1,"rakuten":1,"raptivecdn":1,"realizationnewestfangs":1,"realsrv":1,"rebuyengine":1,"recombee":1,"recruitics":1,"reddit":1,"redditstatic":1,"refinery89":1,"reson8":1,"responsiveads":1,"retargetly":1,"revcontent":1,"rezync":1,"rfihub":1,"rfksrv":1,"richaudience":1,"ringcentral":1,"rkdms":1,"rlcdn":1,"rmhfrtnd":1,"rmtag":1,"roeyecdn":1,"rogersmedia":1,"route":1,"rtbhouse":1,"rubiconproject":1,"rudderlabs":1,"rudderstack":1,"rvlife":1,"sail-horizon":1,"sailthru":1,"salecycle":1,"salesforce-sites":1,"salesforceliveagent":1,"sascdn":1,"scene7":1,"scholarlyiq":1,"schwab":1,"scorecardresearch":1,"screenpopper":1,"scriptwrapper":1,"searchserverapi1":1,"securedvisit":1,"seedtag":1,"segment":1,"servenobid":1,"serverbid":1,"herokuapp":{"session-recording-now":1},"sharethis":1,"sharethrough":1,"shb-sync":1,"shgcdn3":1,"sibautomation":1,"signifyd":1,"site":1,"siteimprove":1,"siteimproveanalytics":1,"sitescout":1,"skimresources":1,"slickstream":1,"smartadserver":1,"smartnews-ads":1,"smilewanted":1,"snapchat":1,"snigelweb":1,"socdm":1,"sojern":1,"sonobi":1,"sparteo":1,"spendsdetachment":1,"sportradar":1,"sportradarserving":1,"sportslocalmedia":1,"springserve":1,"stackadapt":1,"startappnetwork":1,"statcounter":1,"stay22":1,"googleapis":{"storage":1,"imasdk":1,"ajax":1,"fonts":1,"translate":1},"streamrail":1,"stripchat":1,"sumome":1,"swaven":1,"swymrelay":1,"syf":1,"symantec":1,"syncingbridge":1,"taboola":1,"talkable":1,"taobao":1,"tapad":1,"tapioni":1,"tappx":1,"teads-xo":1,"tealiumiq":1,"temu":1,"the-ozone-project":1,"theadex":1,"thejobnetwork":1,"thestar":1,"thrtle":1,"tiktok":1,"tinypass":1,"tiqcdn":1,"trackjs":1,"trafficjunky":1,"travelaudience":1,"travelpayouts":1,"treasuredata":1,"tremorhub":1,"trendemon":1,"tribalfusion":1,"trueleadid":1,"trustedstack":1,"trustpielote":1,"trustpilot":1,"trvdp":1,"tsyndicate":1,"turn":1,"tvpixel":1,"tvspix":1,"tvsquared":1,"tweakwise":1,"twitter":1,"tynt":1,"uidapi":1,"unbxdapi":1,"undertone":1,"unpkg":1,"unrulymedia":1,"uplift-platform":1,"uplift":1,"upsellit":1,"urbanairship":1,"usabilla":1,"usablenet":1,"usbrowserspeed":1,"useamp":1,"usemessages":1,"userapi":1,"uservoice":1,"valuecommerce":1,"verint-cdn":1,"vidazoo":1,"videoplayerhub":1,"vidoomy":1,"vimeocdn":1,"vistarsagency":1,"visually-io":1,"visualwebsiteoptimizer":1,"vk":1,"vrtcal":1,"wbd":1,"we-stats":1,"webcontentassessor":1,"webengage":1,"webeyez":1,"webtraxs":1,"webtrends-optimize":1,"webtrends":1,"weglot":1,"woosmap":1,"workdeadlinededicate":1,"wt-safetag":1,"wysistat":1,"x":1,"yahoo":1,"yandex":1,"yango":1,"yieldlove":1,"yieldmo":1,"ymmobi":1,"yotpo":1,"youtube-nocookie":1,"youtube":1,"zemanta":1,"zendesk":1,"zeotap":1,"zi-scripts":1,"zohocdn":1,"zoologyfibre":1,"zoominfo":1,"zopim":1,"createsend1":1,"jivox":1,"klarnaservices":1,"solarwinds":1,"ivitrack":1,"kiyoh":1,"adnuntius":1,"schibsted":1,"facebook":1,"attentivemobile":1,"bootstrapcdn":1,"cloudinary":1,"cookieyes":1,"dtscdn":1,"fontawesome":1,"getclicky":1,"microsoft":1,"playdigo":1,"roeye":1,"rtbwise":1,"shopifycdn":1,"shopifysvc":1,"stripe":1,"vimeo":1,"wp":1,"yimg":1,"yandexmetrica":1,"ymetrica1":1},"net":{"2mdn":1,"a-mo":1,"acint":1,"adform":1,"adhigh":1,"adobedc":1,"adspeed":1,"aggle":1,"appier":1,"edgekey":{"au":1,"com-v1":1,"de":1,"fr":1,"io":1,"net":1,"nl":1,"org":1,"com":{"scene7":1},"com-v2":1},"azurefd":1,"bannerflow":1,"basis":1,"bf-ad":1,"bidswitch":1,"blueconic":1,"buysellads":1,"cachefly":1,"ccgateway":1,"confiant-integrations":1,"contentpass":1,"contentsquare":1,"criteo":1,"crwdcntrl":1,"cloudfront":{"d14jnfavjicsbe":1,"d1af033869koo7":1,"d1j0xlutvd326g":1,"d1vg5xiq7qffdj":1,"d1x4rwm1kh8pnu":1,"d21gpk1vhmjuf5":1,"d2trly8m2h0e8p":1,"d38xvr37kwwhcm":1,"d3djbgmgf0l8ev":1,"d3fukwxve5r8zf":1,"d3fv2pqyjay52z":1,"d3nn82uaxijpm6":1,"d6tizftlrpuof":1,"dm2q9qfzyjfox":1,"dokumfe7mps0i":1,"dsh7ky7308k4b":1,"duube1y6ojsji":1,"dvagh3p3rk8xj":1,"d2638j3z8ek976":1},"datatrac":1,"demdex":1,"dotmetrics":1,"doubleclick":1,"e-planning":1,"episerver":1,"esm1":1,"eulerian":1,"everestjs":1,"everesttech":1,"eyeota":1,"ezoic":1,"facebook":1,"fastclick":1,"fbcdn":1,"fonts":1,"fuseplatform":1,"fwmrm":1,"gcprivacy":1,"go-mpulse":1,"go-vip":1,"gtranslate":1,"hadronid":1,"hs-analytics":1,"hsadspixel":1,"hsappstatic":1,"hscta":1,"im-apps":1,"impervadns":1,"fastly":{"global":{"sni":{"j":1,"m":1,"s":1}}},"jsdelivr":1,"kakaocdn":1,"listhub":1,"livedoor":1,"liveperson":1,"lpsnmedia":1,"magnetmail":1,"marketo":1,"mateti":1,"media":1,"mjedge":1,"mobon":1,"monetate":1,"mrktmtrcs":1,"mxptint":1,"naver":1,"nr-data":1,"ojrq":1,"omtrdc":1,"onecount":1,"openx":1,"openxcdn":1,"opta":1,"optimove":1,"p7cloud":1,"pages02":1,"pages03":1,"pages04":1,"pages05":1,"pages06":1,"pages08":1,"pingdom":1,"pmdstatic":1,"popcash":1,"pro-market":1,"protechts":1,"akamaihd":{"pxlclnmdecom-a":1},"r9cdn":1,"rfihub":1,"akamaized":{"s13emagst":1,"tmssl":1},"sancdn":1,"sc-static":1,"semasio":1,"sexad":1,"smaato":1,"spreadshirts":1,"tfaforms":1,"uuidksinc":1,"viafoura":1,"visx":1,"w55c":1,"witglobal":1,"wt-eu02":1,"yandex":1,"yastatic":1,"zencdn":1,"zetaglobal":1,"zucks":1,"emarsys":1,"apicit":1,"tradetracker":1,"ad-delivery":1,"bkcdn":1,"chartbeat":1,"ortb":1,"eviltracker":1},"io":{"506":1,"4dex":1,"adapex":1,"aditude":1,"adnami":1,"advolve":1,"aidata":1,"anonm":1,"anonymised":1,"bidr":1,"branch":1,"center":1,"chatra":1,"connectad":1,"cordial":1,"edgetag":1,"extole":1,"fsrv":1,"grsm":1,"hbrd":1,"instana":1,"intelligems":1,"juicer":1,"kameleoon":1,"karte":1,"litix":1,"lytics":1,"mediago":1,"missena":1,"mrf":1,"nexx360":1,"northbeam":1,"ntv":1,"optad360":1,"oracleinfinity":1,"p-n":1,"personalizer":1,"pghub":1,"piano":1,"postscript":1,"powr":1,"presage":1,"rapidedge":1,"receptivity":1,"searchspring":1,"segment":1,"smct":1,"smile":1,"sspinc":1,"stape":1,"t13":1,"termly":1,"wovn":1,"yellowblue":1,"zprk":1,"pzz":1,"1rx":1,"akstat":1,"digitalaudience":1,"hotjar":1,"inmobi-choice":1,"pinklion":1},"co":{"6sc":1,"ayads":1,"clinch":1,"empowerlocal":1,"getlasso":1,"idio":1,"increasingly":1,"jads":1,"nc0":1,"optable":1,"pm-serv":1,"prmutv":1,"t":1,"tctm":1,"tidio":1,"ujet":1,"vibe":1,"zip":1},"gt":{"ad":1},"cloud":{"aditude":1,"stpd":1,"squiz":1},"cc":{"admaster":1,"html-load":1},"jp":{"admatrix":1,"fout":1,"ne":{"hatena":1},"impact-ad":1,"nakanohito":1,"ptengine":1,"r10s":1,"co":{"rakuten":1,"yahoo":1},"rtoaster":1,"shinobi":1,"team-rec":1,"uncn":1,"yimg":1},"pl":{"adocean":1,"gemius":1,"nsaudience":1,"onet":1,"salesmanago":1,"wp":1},"re":{"adsco":1},"org":{"adsrvr":1,"ampproject":1,"browser-update":1,"cleantalk":1,"featureassets":1,"flowplayer":1,"openstreetmap":1,"privacy-center":1,"webvisor":1,"framasoft":1,"prodregistryv2":1,"do-not-tracker":1,"trackersimulator":1},"biz":{"adtarget":1},"google":{"adtrafficquality":1},"tv":{"attn":1,"iris":1,"ispot":1,"teads":1,"twitch":1},"de":{"auswaertiges-amt":1,"ioam":1,"itzbund":1,"stroeerdigitalgroup":1},"ai":{"axon":1,"blackcrow":1,"dxtech":1,"evolv":1,"hybrid":1,"m2":1,"nrich":1,"programmaticx":1,"sardine":1,"wknd":1},"delivery":{"ay":1,"monu":1},"ws":{"bids":1,"rmbl":1},"ms":{"clarity":1},"my":{"cnt":1},"chat":{"crisp":1,"gorgias":1},"gov":{"dhs":1,"digitalgov":1,"weather":1},"ru":{"digitaltarget":1,"mail":1,"megafon":1,"mts":1,"rambler":1,"top100":1,"yadro":1,"yandex":1},"nl":{"dpgmedia":1,"rijksoverheid":1},"tech":{"dv":1,"ingage":1,"primis":1,"yads":1},"es":{"gaug":1,"pandect":1},"ca":{"bc":{"gov":1}},"me":{"grow":1,"loopme":1,"tldw":1},"media":{"grv":1,"nextday":1,"townsquare":1,"underdog":1},"health":{"hcn":1},"page":{"hlx":1},"cz":{"imedia":1,"performax":1,"seznam":1},"app":{"infusionsoft":1,"permutive":1,"shop":1,"run":{"us-central1":1},"web":{"wec-virtualassistant-cx-prod":1}},"live":{"iqzonertb":1},"br":{"com":{"jsuol":1}},"eu":{"kameleoon":1,"medallia":1,"rqtrk":1,"slgnt":1,"media01":1,"trengo":1},"services":{"marketingautomation":1},"sg":{"mediacorp":1},"info":{"navistechnologies":1,"usergram":1,"webantenna":1},"au":{"com":{"news":1,"nine":1,"zipmoney":1}},"bi":{"newsroom":1},"fr":{"open-system":1},"fm":{"pdst":1},"pro":{"piwik":1,"usocial":1},"it":{"plug":1,"stbm":1},"network":{"pub":1},"ch":{"ringier-advertising":1,"admin":1,"da-services":1},"fi":{"satis":1,"simpli":1},"ac":{"script":1},"pe":{"shop":1},"us":{"shopmy":1,"tiktokw":1,"trkn":1,"zoom":1},"xyz":{"tracookiepixel":1},"digital":{"postmedia":1},"no":{"acdn":1,"api":1},"events":{"growplow":1},"goog":{"merchant-center-analytics":1},"example":{"ad-company":1},"site":{"ad-company":1,"third-party":{"bad":1,"broken":1}}}
 ,
-      injectName: "chrome-mv3"
+      injectName: "chrome-mv3",
+      contentScopeScriptsVersion: "23.8.0"
     };
     const bundledFeatureNames = typeof importConfig.injectName === "string" ? platformSupport[importConfig.injectName] ?? [] : [];
     const featuresToLoad = isGloballyDisabled(args) ? platformSpecificFeatures : args.site.enabledFeatures || bundledFeatureNames;
@@ -13881,7 +14049,7 @@
     },
     site: computeLimitedSiteObject(),
     // @ts-expect-error https://app.asana.com/0/1201614831475344/1203979574128023/f
-    bundledConfig: {"readme":"https://github.com/duckduckgo/privacy-configuration","version":1793888060126,"features":{"navigatorInterface":{"exceptions":[{"domain":"marvel.com"},{"domain":"noaprints.com"},{"domain":"localhost"},{"domain":"127.0.0.1"},{"domain":"::1"},{"domain":"livenation.com"},{"domain":"ticketmaster.com"}],"settings":{"privilegedDomains":[{"domain":"duckduckgo.com"},{"domain":"duck.co"}]},"state":"enabled","hash":"4202e45b123f9dfb95674980d524455e"},"cookie":{"settings":{"trackerCookie":"enabled","nonTrackerCookie":"disabled","excludedCookieDomains":[{"domain":"accounts.google.com","reason":"On some Google sign-in flows, there is an error after entering username and proceeding: 'Your browser has cookies disabled. Make sure that your cookies are enabled and try again.'"},{"domain":"pay.google.com","reason":"After sign-in for Google Pay flows, there is repeated flickering and a loading spinner, preventing the flow from proceeding."},{"domain":"payments.google.com","reason":"After sign-in for Google Pay flows (after flickering is resolved), blocking this causes the loading spinner to spin indefinitely, and the payment flow cannot proceed."},{"domain":"docs.google.com","reason":"Embedded Google docs get into redirect loop if signed into a Google account"}],"firstPartyTrackerCookiePolicy":{"threshold":86400,"maxAge":86400},"firstPartyCookiePolicy":{"threshold":604800,"maxAge":604800},"thirdPartyCookieNames":["user_id","__Secure-3PAPISID","SAPISID","APISID"]},"exceptions":[{"domain":"nespresso.com"},{"domain":"optout.aboutads.info"},{"domain":"optout.networkadvertising.org"},{"domain":"news.ti.com"},{"domain":"instructure.com"},{"domain":"duckduckgo.com"},{"domain":"marvel.com"},{"domain":"noaprints.com"},{"domain":"soundcloud.com"},{"domain":"disneyplus.com"},{"domain":"legalandgeneral.com"},{"domain":"cnbc.com"},{"domain":"localhost"},{"domain":"127.0.0.1"},{"domain":"::1"},{"domain":"livenation.com"},{"domain":"ticketmaster.com"}],"state":"enabled","minSupportedVersion":"2022.6.1","hash":"90b974f6314c0d6a22f076e227003dc0"},"adClickAttribution":{"readme":"https://help.duckduckgo.com/duckduckgo-help-pages/privacy/web-tracking-protections/#3rd-party-tracker-loading-protection","state":"enabled","exceptions":[],"settings":{"linkFormats":[{"url":"duckduckgo.com/y.js","adDomainParameterName":"ad_domain","desc":"SERP Ads"},{"url":"www.search-company.site/y.js","adDomainParameterName":"ad_domain","desc":"Test Domain"},{"url":"www.search-company.example/y.js","adDomainParameterName":"ad_domain","desc":"Test Domain"},{"url":"links.duckduckgo.com/m.js","adDomainParameterName":"ad_domain","desc":"Shopping Ads"},{"url":"www.search-company.site/m.js","adDomainParameterName":"ad_domain","desc":"Test Domain"},{"url":"www.search-company.example/m.js","adDomainParameterName":"ad_domain","desc":"Test Domain"}],"allowlist":[{"blocklistEntry":"bing.com","host":"bat.bing.com"},{"blocklistEntry":"ad-company.site","host":"convert.ad-company.site"},{"blocklistEntry":"ad-company.example","host":"convert.ad-company.example"}],"navigationExpiration":1800,"totalExpiration":604800,"heuristicDetection":"enabled","domainDetection":"enabled"},"hash":"b813ade8472a097ffbd43a3331116fe1"}},"unprotectedTemporary":[]},
+    bundledConfig: {"readme":"https://github.com/duckduckgo/privacy-configuration","version":1795774978210,"features":{"navigatorInterface":{"exceptions":[{"domain":"marvel.com"},{"domain":"noaprints.com"},{"domain":"localhost"},{"domain":"127.0.0.1"},{"domain":"::1"},{"domain":"livenation.com"},{"domain":"ticketmaster.com"}],"settings":{"privilegedDomains":[{"domain":"duckduckgo.com"},{"domain":"duck.co"}]},"state":"enabled","hash":"4202e45b123f9dfb95674980d524455e"},"cookie":{"settings":{"trackerCookie":"enabled","nonTrackerCookie":"disabled","excludedCookieDomains":[{"domain":"accounts.google.com","reason":"On some Google sign-in flows, there is an error after entering username and proceeding: 'Your browser has cookies disabled. Make sure that your cookies are enabled and try again.'"},{"domain":"pay.google.com","reason":"After sign-in for Google Pay flows, there is repeated flickering and a loading spinner, preventing the flow from proceeding."},{"domain":"payments.google.com","reason":"After sign-in for Google Pay flows (after flickering is resolved), blocking this causes the loading spinner to spin indefinitely, and the payment flow cannot proceed."},{"domain":"docs.google.com","reason":"Embedded Google docs get into redirect loop if signed into a Google account"}],"firstPartyTrackerCookiePolicy":{"threshold":86400,"maxAge":86400},"firstPartyCookiePolicy":{"threshold":604800,"maxAge":604800},"thirdPartyCookieNames":["user_id","__Secure-3PAPISID","SAPISID","APISID"]},"exceptions":[{"domain":"nespresso.com"},{"domain":"optout.aboutads.info"},{"domain":"optout.networkadvertising.org"},{"domain":"news.ti.com"},{"domain":"instructure.com"},{"domain":"duckduckgo.com"},{"domain":"marvel.com"},{"domain":"noaprints.com"},{"domain":"soundcloud.com"},{"domain":"disneyplus.com"},{"domain":"legalandgeneral.com"},{"domain":"cnbc.com"},{"domain":"localhost"},{"domain":"127.0.0.1"},{"domain":"::1"},{"domain":"livenation.com"},{"domain":"ticketmaster.com"}],"state":"enabled","minSupportedVersion":"2022.6.1","hash":"90b974f6314c0d6a22f076e227003dc0"},"adClickAttribution":{"readme":"https://help.duckduckgo.com/duckduckgo-help-pages/privacy/web-tracking-protections/#3rd-party-tracker-loading-protection","state":"enabled","exceptions":[],"settings":{"linkFormats":[{"url":"duckduckgo.com/y.js","adDomainParameterName":"ad_domain","desc":"SERP Ads"},{"url":"www.search-company.site/y.js","adDomainParameterName":"ad_domain","desc":"Test Domain"},{"url":"www.search-company.example/y.js","adDomainParameterName":"ad_domain","desc":"Test Domain"},{"url":"links.duckduckgo.com/m.js","adDomainParameterName":"ad_domain","desc":"Shopping Ads"},{"url":"www.search-company.site/m.js","adDomainParameterName":"ad_domain","desc":"Test Domain"},{"url":"www.search-company.example/m.js","adDomainParameterName":"ad_domain","desc":"Test Domain"}],"allowlist":[{"blocklistEntry":"bing.com","host":"bat.bing.com"},{"blocklistEntry":"ad-company.site","host":"convert.ad-company.site"},{"blocklistEntry":"ad-company.example","host":"convert.ad-company.example"}],"navigationExpiration":1800,"totalExpiration":604800,"heuristicDetection":"enabled","domainDetection":"enabled"},"hash":"b813ade8472a097ffbd43a3331116fe1"}},"unprotectedTemporary":[]},
     messagingContextName: "contentScopeScripts"
   });
   window.addEventListener(secret, ({ detail: encodedMessage }) => {

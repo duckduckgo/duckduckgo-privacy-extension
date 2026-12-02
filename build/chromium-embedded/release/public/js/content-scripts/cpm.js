@@ -299,6 +299,7 @@
     EVAL_TRUSTARC_FRAME_TEST: () => window && window.QueryString && window.QueryString.preferences === "0",
     EVAL_TRUSTARC_FRAME_GTM: () => window && window.QueryString && window.QueryString.gtm === "1",
     // declarative rules
+    EVAL_ACCEPTRICS_TEST: () => Object.values(JSON.parse(localStorage.getItem("__acceptrics_settings")).purposes).every((purpose) => purpose === "rejected"),
     EVAL_ADOPT_TEST: () => !!localStorage.getItem("adoptConsentMode"),
     EVAL_ADULTFRIENDFINDER_TEST: () => !!localStorage.getItem("cookieConsent"),
     EVAL_AYLO_COOKIE_MANAGER_READY: () => !!(window.wl_cookie_consent_manager || window._Cookie_Consent_Manager_brand),
@@ -317,7 +318,6 @@
       )
     ).consents.statistics,
     EVAL_CC_BANNER2_0: () => !!document.cookie.match(/sncc=[^;]+D%3Dtrue/),
-    EVAL_COINBASE_0: () => JSON.parse(decodeURIComponent(document.cookie.match(/cm_(eu|default)_preferences=([0-9a-zA-Z\\{\\}\\[\\]%:]*);?/)[2])).consent.length <= 1,
     // the close icon is an SVG, which has no click() method
     EVAL_COOKIE_POPUP_CLOSE: () => document.querySelector("#cookie-popup #close-cookies").dispatchEvent(new MouseEvent("click", { bubbles: true })) || true,
     EVAL_COOKIE_LAW_INFO_0: () => {
@@ -327,12 +327,6 @@
       return true;
     },
     EVAL_COOKIE_LAW_INFO_DETECT: () => !!window.CLI,
-    EVAL_COOKIE_MANAGER_POPUP_0: () => JSON.parse(
-      document.cookie.split(";").find((c) => c.trim().startsWith("CookieLevel")).split("=")[1]
-    ).social === false,
-    EVAL_COOKIEALERT_0: () => document.querySelector("body").removeAttribute("style") || true,
-    EVAL_COOKIEALERT_1: () => document.querySelector("body").removeAttribute("style") || true,
-    EVAL_COOKIEALERT_2: () => window.CookieConsent.declined === true,
     EVAL_COOKIEFIRST_0: () => ((o) => o.performance === false && o.functional === false && o.advertising === false)(
       JSON.parse(
         decodeURIComponent(
@@ -372,19 +366,44 @@
     EVAL_ETSY_1: () => document.querySelector(".gdpr-overlay-view button[data-wt-overlay-close]").click() || true,
     EVAL_EZOIC_0: () => ezCMP.handleAcceptAllClick(),
     EVAL_FIDES_DETECT_POPUP: () => window.Fides?.initialized,
-    EVAL_GDPR_LEGAL_COOKIE_DETECT_CMP: () => !!window.GDPR_LC,
-    EVAL_GDPR_LEGAL_COOKIE_TEST: () => !!window.GDPR_LC?.userConsentSetting,
+    // Zero while the embedding page still keeps the consent iframe collapsed.
+    EVAL_IFRAME_SHOWN: () => window.innerHeight > 0,
     EVAL_IUBENDA_0: () => document.querySelectorAll(".purposes-item input[type=checkbox]:not([disabled])").forEach((x) => {
       if (x.checked) x.click();
     }) || true,
     EVAL_IUBENDA_1: () => !!document.cookie.match(/_iub_cs-\d+=/),
+    EVAL_KALLES_THEME_TEST: () => {
+      const consent2 = window.Shopify.customerPrivacy.currentVisitorConsent();
+      return consent2.marketing === "no" && consent2.analytics === "no";
+    },
     EVAL_KROWN_COOKIE_BANNER_TEST: () => localStorage.getItem("krown-cookie-banner") === "true",
+    // the decline handler listens for mouseup/touchend, which element.click() does not dispatch
+    EVAL_LETHPOLYTECH_DECLINE: () => document.querySelector(".consent-banner .cookie-decline").dispatchEvent(new MouseEvent("mouseup", { bubbles: true, cancelable: true, view: window })) || true,
+    // reading a cross-origin parent's document throws
+    EVAL_MERCADOLIBRE_CROSS_ORIGIN_PARENT: () => {
+      try {
+        return !window.parent.document;
+      } catch (e) {
+        return true;
+      }
+    },
+    // the embedded preferences page saves its current toggles on this message, normally sent by the parent's Save button
+    EVAL_MERCADOLIBRE_SAVE: () => window.postMessage({ eventName: "saveCookiesPreference" }, "*") || true,
     EVAL_MICROSOFT_0: () => Array.from(document.querySelectorAll("div > button")).filter((el) => el.innerText.match("Reject|Ablehnen"))[0].click() || true,
     EVAL_MICROSOFT_1: () => Array.from(document.querySelectorAll("div > button")).filter((el) => el.innerText.match("Accept|Annehmen"))[0].click() || true,
     EVAL_MICROSOFT_2: () => !!document.cookie.match("MSCC|GHCC"),
     EVAL_MOOVE_0: () => document.querySelectorAll("#moove_gdpr_cookie_modal input").forEach((i) => {
       if (!i.disabled) i.checked = i.name === "moove_gdpr_strict_cookies" || i.id === "moove_gdpr_strict_cookies";
     }) || true,
+    // the site reloads on banner button clicks, which can abort the SDK's deferred save
+    EVAL_NFL_ONETRUST_ALLOW_ALL: () => {
+      window.OneTrust.AllowAll();
+      return true;
+    },
+    EVAL_NFL_ONETRUST_REJECT_ALL: () => {
+      window.OneTrust.RejectAll();
+      return true;
+    },
     EVAL_NHNIEUWS_TEST: () => !!localStorage.getItem("psh:cookies-seen"),
     EVAL_OSANO_DETECT: () => !!window.Osano?.cm?.dialogOpen,
     EVAL_PANDECTES_TEST: () => document.cookie.includes("_pandectes_gdpr=") && JSON.parse(
@@ -392,6 +411,7 @@
         document.cookie.split(";").find((s) => s.trim().startsWith("_pandectes_gdpr")).split("=")[1]
       )
     ).status === "deny",
+    EVAL_POSTHOG_TEST: () => localStorage.getItem("cookie_consent") === "acknowledged",
     EVAL_POVR_GOBACK: () => window.history.back() || true,
     EVAL_PUBTECH_0: () => document.cookie.includes("euconsent-v2") && (document.cookie.match(/.YAAAAAAAAAAA/) || document.cookie.match(/.aAAAAAAAAAAA/) || document.cookie.match(/.YAAACFgAAAAA/)),
     EVAL_SHOPIFY_TEST: () => document.cookie.includes("gdpr_cookie_consent=0") || document.cookie.includes("_tracking_consent=") && JSON.parse(
@@ -399,7 +419,6 @@
         document.cookie.split(";").find((s) => s.trim().startsWith("_tracking_consent")).split("=")[1]
       )
     ).purposes.a === false,
-    EVAL_SKYSCANNER_TEST: () => document.cookie.match(/gdpr=[^;]*adverts:::false/) && !document.cookie.match(/gdpr=[^;]*init:::true/),
     EVAL_SIRDATA_UNBLOCK_SCROLL: () => {
       document.documentElement.classList.forEach((cls) => {
         if (cls.startsWith("sd-cmp-")) document.documentElement.classList.remove(cls);
@@ -424,12 +443,13 @@
       });
       return true;
     },
+    EVAL_SS_COM_OPT_OUT: () => _gdpr_confirm(false) || true,
+    EVAL_SS_COM_TEST: () => /-necessary$/.test(localStorage.getItem("ss_cc")),
     EVAL_STEAMPOWERED_0: () => JSON.parse(
       decodeURIComponent(
         document.cookie.split(";").find((s) => s.trim().startsWith("cookieSettings")).split("=")[1]
       )
     ).preference_state === 2,
-    EVAL_TAKEALOT_0: () => document.body.classList.remove("freeze") || (document.body.style = "") || true,
     EVAL_TARTEAUCITRON_0: () => tarteaucitron.userInterface.respondAll(false) || true,
     EVAL_TARTEAUCITRON_1: () => tarteaucitron.userInterface.respondAll(true) || true,
     EVAL_TARTEAUCITRON_2: () => document.cookie.match(/tarteaucitron=[^;]*/)?.[0].includes("false"),
@@ -444,8 +464,21 @@
     EVAL_TESTCMP_STEP: () => !!document.querySelector("#reject-all"),
     EVAL_TESTCMP_0: () => window.results.results[0] === "button_clicked",
     EVAL_TESTCMP_COSMETIC_0: () => window.results.results[0] === "banner_hidden",
-    EVAL_THEFREEDICTIONARY_0: () => cmpUi.showPurposes() || cmpUi.rejectAll() || true,
-    EVAL_THEFREEDICTIONARY_1: () => cmpUi.allowAll() || true,
+    // Same handler the banner buttons call; which button refuses differs per template.
+    EVAL_TRUSTCOMMANDER_BANNER_SHOWN: () => {
+      const wrapper = document.getElementById("tc-privacy-wrapper");
+      return !!wrapper && getComputedStyle(wrapper).visibility !== "hidden";
+    },
+    EVAL_TRUSTCOMMANDER_OPTIN: () => {
+      if (typeof window.tC?.privacy?.clickBanner !== "function") return false;
+      window.tC.privacy.clickBanner("optin");
+      return true;
+    },
+    EVAL_TRUSTCOMMANDER_OPTOUT: () => {
+      if (typeof window.tC?.privacy?.clickBanner !== "function") return false;
+      window.tC.privacy.clickBanner("optout");
+      return true;
+    },
     EVAL_USERCENTRICS_API_0: () => typeof UC_UI === "object",
     EVAL_USERCENTRICS_API_1: () => !!UC_UI.closeCMP(),
     EVAL_USERCENTRICS_API_2: () => !!UC_UI.denyAllConsents(),
@@ -453,9 +486,8 @@
     EVAL_USERCENTRICS_API_4: () => !!UC_UI.closeCMP(),
     EVAL_USERCENTRICS_API_5: () => UC_UI.areAllConsentsAccepted() === true,
     EVAL_USERCENTRICS_API_6: () => UC_UI.areAllConsentsAccepted() === false,
-    EVAL_USERCENTRICS_BUTTON_0: () => JSON.parse(localStorage.getItem("usercentrics")).consents.every((c) => c.isEssential || !c.consentStatus),
-    EVAL_WAITROSE_0: () => Array.from(document.querySelectorAll("label[id$=cookies-deny-label]")).forEach((e) => e.click()) || true,
-    EVAL_WBD_LTP_CLOSE: () => document.querySelector("dialog#ltp-dialog").close() || true
+    EVAL_WBD_LTP_CLOSE: () => document.querySelector("dialog#ltp-dialog").close() || true,
+    EVAL_ZOHO_TEST: () => localStorage.getItem("zglobal_Acookie_optOut") === "3"
   };
   function getFunctionBody(snippetFunc) {
     const snippetStr = snippetFunc.toString();
@@ -463,23 +495,43 @@
   }
   var patternOf = (p) => p instanceof RegExp ? p : p.pattern;
   var BY_CONTINUING_PRIVACY = /(?:by continuing.{0,100}privacy)|(?:privacy.{0,100}by continuing)/gi;
-  var ACCEPT_ALL = /accept all/gi;
   var USE_OF_COOKIES = /use of cookies/gi;
   var UTILISATION_DES_COOKIES = /utilisation.{0,100}des.{0,100}cookies/gi;
   var ACCEPTEZ_UTILISATION = /acceptez.{0,100}l.{0,100}utilisation/gi;
   var VERWENDUNG_VON_COOKIES = /verwendung.{0,100}von.{0,100}cookies/gi;
   var DE_COOKIE_VERB = /\b(?:nutzen|nutzt|verwenden|verwendet|setzen|setzt|benutzen|benutzt|speichert|platzieren)\b(?: \S+){0,4} cookies\b/gi;
   var GEBRUIK_VAN_COOKIES = /gebruik.{0,100}van.{0,100}cookies/gi;
+  var USO_DEI_COOKIE = /\b(?:uso|utilizzo) dei cookies?\b/gi;
+  var ANVANDNING_AV_COOKIES = /\b(?:användning|användningen|användandet) av (?:\S+ )?(?:cookies|kakor)\b/gi;
+  var DE_THIS_SITE_COOKIES = /\b(?:unsere|diese)[rs]? (?:web)?(?:seite|site)\b.{0,100}cookies/gi;
+  var DE_SITE_USES_COOKIES = /\b(?:seite|site)\b.{0,100}\b(?:nutzt|benutzt)\b.{0,100}cookies/gi;
   var DETECT_PATTERNS = [
+    // no bare "accept all" / "reject all" labels in any language: page content with bulk actions has them too
     /accept cookies/gi,
-    ACCEPT_ALL,
-    /reject all/gi,
     /only necessary cookies/gi,
     // "only necessary" is probably too broad
     /(?:by continuing.{0,100}cookie)|(?:cookie.{0,100}by continuing)/gi,
+    /\bby using (?:this|our) (?:web)?site\b.{0,100}cookie/gi,
+    // "By clicking 'Accept all', you agree to the storing of cookies …"
+    /\bby clicking\b.{0,80}?\byou (?:allow|accept|agree|consent)\w*\b.{0,100}?\b(?:cookies?|technologies)\b/gi,
+    // button labels count only with the cookie noun: bare "accept all" / "reject all" also label bulk actions in page content
+    /accept all cookies/gi,
+    /\breject non-(?:essential|necessary)\b/gi,
+    /\bwhich (?:types? of )?cookies (?:that )?you (?:accept|allow|want)\b/gi,
+    /\bstores? cookies on your (?:device|computer|browser)\b/gi,
+    /\byour consent to (?:collect|use|store|process|set)\b/gi,
+    /\byou agree to (?:our |the )?cookie use\b/gi,
+    /\bblocking some types of cookies\b/gi,
+    // consent management platform footers
+    /\bpowered by usercentrics\b|\b(?:realisiert mit|realized with) klaro\b/gi,
     BY_CONTINUING_PRIVACY,
     // up to two qualifiers are common: "optional", "essential", "analytics", "google analytics", "third party", ...
-    /we (?:use|serve)(?: \w+){0,2} cookies/gi,
+    // singular too, but not "cookie-free"
+    /we (?:also )?(?:use|serve)(?: \w+){0,2} cookies?\b(?!-)/gi,
+    /\bwe use (?:\S+ )?cookie files\b/gi,
+    // consent asked as a question: "can I use cookies to …?", "allow analytics cookies?"
+    /\b(?:can|may) (?:i|we) use (?:\S+ ){0,2}cookies\b/gi,
+    /\ballow (?:\S+ )?cookies\?/gi,
     /we are using cookies/gi,
     USE_OF_COOKIES,
     /website uses cookies to enhance your browsing experience/gi,
@@ -488,7 +540,7 @@
     /such as cookies/gi,
     /read more about.{0,100}cookies/gi,
     /consent to.{0,100}cookies/gi,
-    /we and our partners.{0,100}cookies/gi,
+    /we and our (?:\w+ )?partners.{0,100}cookies/gi,
     /we.{0,100}store.{0,100}information.{0,100}such as.{0,100}cookies/gi,
     /store and\/or access information.{0,100}on a device/gi,
     /personalised ads and content, ad and content measurement/gi,
@@ -514,11 +566,21 @@
     /["“]?(?:share|sell)["”]? or ["“]?(?:sell|share)["”]? (?:your )?(?:personal )?information\b/gi,
     /\bresidents have (?:certain )?rights with regard to the sale\b/gi,
     /\bwe use technologies (?:on this website )?(?:that may )?(?:to )?collect\b/gi,
+    /\bwe use third[- ]party tools to collect information\b/gi,
     // pay-or-consent walls
     /\bcontinue reading with advertising\b|\b(?:with|mit) (?:advertising|werbung) (?:and|und) tracking\b/gi,
     /\bconsent and continue\b/gi,
     // preference centres are often in the page but hidden, so popup text only
     { pattern: /\bstore or retrieve information on your browser\b|\bstockées dans votre navigateur ou récupérées\b/gi, input: "popup" },
+    /\bwe have cookies\b/gi,
+    /\b(?:revoke|withdraw) your consent at any time\b|\beinwilligung jederzeit widerrufen\b/gi,
+    /\bwe use (?:[\w-]+ )?analytics (?:to|for)\b|\bwe use google analytics\b.{0,100}\bcookie/gi,
+    /\b(?:con|senza) il (?:tuo|vostro) consenso\b/gi,
+    /\baccept or (?:reject|decline) (?:all |optional |non-essential )?cookies\b/gi,
+    // the consent choice itself, as in FR/IT/ES: "continuer sans accepter"
+    /\bcontinue without accepting\b/gi,
+    // "choose between essential cookies that are required for the site to work or all cookies"
+    /\bcookies (?:that are )?(?:strictly )?(?:required|necessary|needed) for (?:the|this|our) (?:web)?site to (?:work|function)\b/gi,
     // it might be tempting to add the patterns below, but they cause too many false positives. Don't do it :)
     // /cookies? settings/i,
     // /cookies? preferences/i,
@@ -533,17 +595,19 @@
     /stocker.{0,100}et.{0,100}ou.{0,100}accéder/gi,
     /consentement.{0,100}à.{0,100}tout.{0,100}moment/gi,
     /votre.{0,100}consentement/gi,
-    /accepter.{0,100}tout/gi,
     UTILISATION_DES_COOKIES,
     /cookies.{0,100}ou.{0,100}technologies/gi,
     ACCEPTEZ_UTILISATION,
     /continuer sans accepter/gi,
-    /tout refuser/gi,
     /(?:refuser|rejeter) tous les cookies/gi,
     // not "je refuse d'…" in a headline
     /je refuse(?! d['’e])/gi,
     /refuser et continuer/gi,
-    /refuser les cookies/gi,
+    /\ben cliquant sur\b.{0,80}?\bvous (?:acceptez|consentez)\b.{0,60}?\b(?:cookies|traceurs)\b/gi,
+    /\bvous consentez\b.{0,60}\bcookies\b/gi,
+    /\baccepter ou refuser (?:\S+ ){0,3}cookies\b/gi,
+    /\bles cookies nous (?:sont|permettent|aident)\b/gi,
+    /\btraceurs (?:optionnels|publicitaires|non essentiels)\b/gi,
     /seulement nécessaires/gi,
     /je désactive les finalités non essentielles/gi,
     /cookies essentiels uniquement/gi,
@@ -553,6 +617,11 @@
     /\bconsentez à l.utilisation (?:de |des )?cookies\b|\bdépôt (?:de|des) cookies\b/gi,
     /\bles cookies nous permettent\b|\bnos partenaires et nous(?:-mêmes)?\b/gi,
     /\baccepter (?:&|et) fermer\b/gi,
+    // up to two qualifiers, as in English: "nous utilisons nos propres cookies", "nous utilisons des cookies tiers"
+    /\b(?:on utilise|nous utilisons)(?: \S+){0,2} cookies\b/gi,
+    /\ben (?:naviguant|poursuivant)\b.{0,100}cookies/gi,
+    /(?:en continuant.{0,100}cookie)|(?:cookie.{0,100}en continuant)/gi,
+    /\ben (?:naviguant|poursuivant|continuant)\b.{0,100}confidentialité/gi,
     // DE
     /wir.{0,100}verwenden.{0,100}cookies/gi,
     /wir.{0,100}und.{0,100}unsere.{0,100}partner/gi,
@@ -562,10 +631,10 @@
     VERWENDUNG_VON_COOKIES,
     /wir.{0,100}nutzen.{0,100}cookies/gi,
     /verwendet.{0,100}cookies/gi,
+    /nutzt.{0,100}cookies/gi,
     /sie.{0,100}können.{0,100}ihre.{0,100}auswahl/gi,
     /und.{0,100}ähnliche.{0,100}technologien/gi,
     /cookies.{0,100}wir.{0,100}verwenden/gi,
-    /alles?.{0,100}ablehnen/gi,
     /(?:nur|nicht).{0,100}(?:zusätzliche|essenzielle|funktionale|notwendige|erforderliche).{0,100}(?:cookies|akzeptieren|erlauben|ablehnen)/gi,
     /weiter.{0,100}(?:ohne|mit).{0,100}(?:einwilligung|zustimmung|cookies)/gi,
     /(?:cookies|einwilligung).{0,100}ablehnen/gi,
@@ -578,30 +647,65 @@
     /\b(?:werden|wird) (?:\S+ ){0,3}cookies (?:verwendet|eingesetzt|gesetzt|genutzt)\b/gi,
     /\bcookies? zum einsatz\b|\beinsatz von cookies\b/gi,
     /\beinverstanden\b.{0,60}\bcookies\b|\bcookies\b.{0,80}\beinverstanden\b/gi,
-    /\b(?:alle|alles) (?:cookies |optionalen \S+ )?(?:akzeptieren|zulassen|erlauben|zustimmen)\b/gi,
+    /\b(?:alle|alles) (?:cookies|optionalen \S+) (?:akzeptieren|zulassen|erlauben|zustimmen)\b/gi,
     /\bzustimmen und weiter\b|\bweiter,? ohne zu (?:akzeptieren|zustimmen)\b/gi,
     /\b(?:einwilligung|zustimmung) (?:zu|zur|in die) (?:\S+ )?cookies\b|\bcookie-(?:zustimmung|einwilligung)\b/gi,
     /\btracking-technologien\b/gi,
+    DE_SITE_USES_COOKIES,
+    // verb before the subject: "Für die Analyse nutzen wir Cookies"
+    /\b(?:verwenden|nutzen|benutzen|setzen) wir\b.{0,100}cookies/gi,
+    /\bwir\b.{0,100}\bsetzen\b.{0,100}cookies/gi,
+    /\bbenutz(?:t|en)\b.{0,100}cookies/gi,
+    /\bdurch die (?:weitere )?nutzung (?:unserer|dieser) (?:webseite|website|seite)\b.{0,100}datenschutz/gi,
     /\bakzeptier\w* (?:du |sie )?(?:die )?verwendung (?:\S+ )?cookies\b/gi,
     /\bmit werbetracking weiterlesen\b|\bweiter mit werbung\b|\bcon tracking e annunci\b/gi,
+    // in page text, a footer line such as "Diese Website verwendet Cookies. Mehr erfahren" needs a consent control nearby (see heuristic-negatives.ts)
+    DE_THIS_SITE_COOKIES,
+    /(?:durch die weitere nutzung.{0,100}cookie)|(?:cookie.{0,100}durch die weitere nutzung)/gi,
+    /\b(?:analyse|statistik)-?cookies\b/gi,
+    /\b(?:marketing|tracking)-?cookies\b/gi,
+    /\bcookies oder (?:andere|ähnliche)/gi,
+    // "Wenn Sie auf „Alle akzeptieren“ klicken, stimmen Sie …", "Durch Klicken auf „Alle akzeptieren“ gestatten Sie …"
+    /\b(?:indem sie auf|wenn sie auf|durch (?:das )?klicken auf)\b.{0,80}?\b(?:stimmen sie|gestatten sie|willigen sie|erklären sie sich)\b/gi,
+    /\bbenötigen wir (?:ihre|deine) (?:einwilligung|zustimmung)\b/gi,
+    {
+      pattern: /\b(?:einwilligung|zustimmung)\b.{0,60}\b(?:jederzeit|widerrufen)\b|\bmit (?:ihrer|deiner) (?:einwilligung|zustimmung)\b/gi,
+      input: "popup"
+    },
+    /\bwelche cookies sie (?:zulassen|akzeptieren)\b/gi,
+    /\bcookies?\b.{0,60}\bauf (?:ihrem|deinem) (?:gerät|endgerät)\b/gi,
+    /\bin form von cookies\b|\bblockierung bestimmter arten von cookies\b/gi,
+    /\b(?:notwendige|essenzielle|funktionale) cookies\b/gi,
+    // innerText can put every word on its own line
+    /\bwir\s+(?:verwenden|nutzen|setzen)\s+cookies\b/gi,
+    /\bzwecken und anbietern\b/gi,
+    /\bweiter ohne akzeptanz\b/gi,
     // NL
     GEBRUIK_VAN_COOKIES,
     /(?:we|wij).{0,100}gebruiken.{0,100}cookies.{0,100}om/gi,
     /cookies.{0,100}en.{0,100}vergelijkbare/gi,
-    /(?:alles|cookies).{0,100}(?:afwijzen|weigeren|verwerpen)/gi,
+    /cookies.{0,100}(?:afwijzen|weigeren|verwerpen)/gi,
     /alleen.{0,100}noodzakelijke?\b/gi,
     /cookies weigeren/gi,
-    /weiger.{0,100}(?:cookies|alles)/gi,
+    /weiger.{0,100}cookies/gi,
     /doorgaan zonder (?:te accepteren|akkoord te gaan)/gi,
-    /alleen.{0,100}(?:optionele|functionele|functioneel|noodzakelijke|essentiële).{0,100}cookies/gi,
-    /wijs alles af/gi,
+    /alleen.{0,100}(?:optionele|functionele|functioneel|noodzakelijke|essentiële|standaard).{0,100}cookies/gi,
     /\b(?:op te slaan en\/of te (?:raadplegen|openen|lezen)|opslaan en\/of (?:openen|raadplegen|lezen)|slaan informatie\b.{0,60}\bop en\/of)\b/gi,
     /\bonze partners vragen om (?:jouw|uw|je) toestemming\b/gi,
     /\bwij en onze (?:\d+ )?partners\b/gi,
     /\b(?:gebruiken|gebruikt|plaatsen|plaatst)\b(?: \S+){0,3} cookies\b/gi,
-    /\baccepteer (?:alles|alle cookies)\b/gi,
+    /\baccepteer alle cookies\b/gi,
     // Dutch words only: "tracking cookies" and "marketing cookies" are also English prose and footer links
     /\b(?:analytische|functionele|essentiële|noodzakelijke) cookies\b/gi,
+    /(?:te blijven gebruiken.{0,100}cookie)|(?:cookie.{0,100}te blijven gebruiken)/gi,
+    /cookies.{0,100}beste? (?:mogelijke )?(?:ervaring|gebruikerservaring)/gi,
+    /\b(?:we|wij) (?:gebruiken|plaatsen)\b.{0,100}cookies/gi,
+    /\bgebruiken (?:we|wij) cookies\b/gi,
+    /\bplaatsen van\b.{0,50}cookies/gi,
+    /\bte blijven gebruiken\b.{0,100}privacy/gi,
+    /\bdoor op\b.{0,60}?\bte klikken\b.{0,40}?\bga(?:at)? (?:u|je) akkoord\b/gi,
+    /\balle cookies accepteren\b/gi,
+    /\btoestemming voor (?:\S+ ){0,3}cookies\b/gi,
     // Spanish (ES)
     /(si|al) contin[úu]a[sr]?( navegando)?.{0,100} cookie/gi,
     /(usamos|utilizar?|utilizamos)( (tanto|las))?.{0,20}cookie/gi,
@@ -621,17 +725,22 @@
     /\b(?:almacenar|almacenamos) y\/o (?:acceder|accedemos)\b/gi,
     /\bnuestros socios solicitan su consentimiento\b/gi,
     /\b(?:tanto nosotros como|nosotros y) nuestros (?:\d+ )?socios\b/gi,
-    /\b(?:aceptar|rechazar) todas\b|\bcontinuar sin aceptar\b|\bsolo las necesarias\b/gi,
+    /\bcontinuar sin aceptar\b|\bsolo las necesarias\b/gi,
     /\bacept\w* (?:\S+ ){0,3}uso de (?:las )?cookies\b/gi,
     /\bcookies (?:técnicas|analíticas|propias|de terceros|opcionales|necesarias)\b/gi,
     /\blas cookies nos (?:ayudan|permiten)\b/gi,
     /\b(?:instalamos|empleamos)\b(?: \S+){0,4} cookies\b/gi,
     /\bacept(?:a|ar|as)? (?:el uso de |las )?(?:\S+ )?cookies\b|\bnecesitamos usar cookies\b/gi,
+    /\bal hacer clic en\b.{0,80}?\bcookies\b/gi,
+    /\b(?:aceptar|rechazar) todas las cookies\b/gi,
+    /\bestrictamente necesarias\b/gi,
+    /\balmacenar o acceder a (?:la )?información\b/gi,
+    /\btecnolog[ií]as de seguimiento\b/gi,
     // Polish (PL)
     // examples:
     //  wykorzystuje pliki cookie (uses cookies)
     //  Wykorzystujemy informacje w plikach cookie (We use information in cookies)
-    /(używamy|stosujemy|stosuje|wykorzystujemy|wykorzyst(uje|ywane))( są)?.{0,20} plik(i|ów|ach) cookie/gi,
+    /(używamy|stosujemy|stosuje|wykorzystujemy|wykorzyst(uje|ywane))( są)?.{0,20} plik(i|ów|ach) [„"]?cookie/gi,
     /(używać|używamy).{0,80} (ciasteczek|cookie)/gi,
     /cele przetwarzania twoich danych przez zaufanych partnerów iab/gi,
     /dzięki (plikom cookie|ciasteczkom|cookie)/gi,
@@ -647,7 +756,7 @@
     /strona.{0,50} używa (ciasteczek|cookie)/gi,
     /ta strona korzysta z ciasteczek/gi,
     /uzyskujemy dostęp i przechowujemy informacje na urządzeniu/gi,
-    /używa plik[ió]w? cookie/gi,
+    /używa(?:ją)? plik[ió]w? cookie/gi,
     /używamy plików.{0,20}cookie/gi,
     /wykorzystują .{0,100}cookie/gi,
     /za pomocą plików cookies.{0,100} my lub nasi partnerzy/gi,
@@ -678,12 +787,17 @@
     // note: \w does not match Cyrillic, so these use explicit character ranges
     /использу[а-яё]*.{0,40}(?:файл[а-яё]*[\s-]+)?(?:cookie|куки)/gi,
     /(?:cookie|куки).{0,40}использу[а-яё]*/gi,
-    /(?:использовани[а-яё]*|обработк[а-яё]*|хранени[а-яё]*).{0,20}(?:файл(?:ов|ы)[\s-]+)?(?:cookie|куки)/gi,
+    /(?:использовани[а-яё]*|обраб(?:отк|атыва)[а-яё]*|хранени[а-яё]*).{0,20}(?:файл(?:ов|ы)[\s-]+)?(?:cookie|куки)/gi,
     /технологи[а-яё]*\s+(?:cookie|куки)/gi,
     // e.g. "сайт собирает cookie", "мы применяем файлы cookie", "сохраняем куки на вашем устройстве"
     /(?:собира[а-яё]*|сбор|применя[а-яё]*|сохраня[а-яё]*|размеща[а-яё]*|устанавлива[а-яё]*).{0,30}(?:файл[а-яё]*[\s-]+)?(?:cookie|куки)/gi,
     // "файлы cookie" / "cookie-файлы" / "куки-файлы" in any phrasing
     /(?:файл[а-яё]*[\s-]+(?:cookie|куки)|(?:cookie|куки)[\s-]+файл[а-яё]*)/gi,
+    // cookies described without the word: "файлов, сохраняемых в браузере пользователя"
+    /файл[а-яё]*,?\s+(?:сохраня[а-яё]*|хран[а-яё]*)[а-яё\s]{0,30}браузер/gi,
+    // e.g. "продолжая работу, ты принимаешь cookie", "вы принимаете куки"
+    /продолжая.{0,100}(?:cookie|куки)/gi,
+    /принима[а-яё]*\s+(?:cookie|куки)/gi,
     // Italian (IT)
     // e.g. "usiamo i cookie", "utilizziamo cookie tecnici", "questo sito utilizza i cookie", "noi e i nostri partner utilizziamo i cookie"
     /(?:usiamo|utilizziamo).{0,20}cookie/gi,
@@ -694,38 +808,79 @@
     /\bcookies? (?:tecnici|di profilazione|di terze parti|analitici|statistici|di marketing)\b/gi,
     /\b(?:acconsent|accett)\w*\b.{0,40}\b(?:uso|utilizzo|installazione)\b.{0,15}\bcookies?\b/gi,
     /\b(?:continuando|proseguendo)(?: la| nella)? navigazione\b.{0,80}\b(?:accett|acconsent)\w*/gi,
-    /\b(?:accetta|accetto|accettare|rifiuta|rifiuto|rifiutare)(?: tutti| tutto)\b/gi,
     /\b(?:continua|prosegui|chiudi) senza accettare\b/gi,
     /\brifiuta e abbonati\b/gi,
     /\bconsenso (?:all.(?:uso|utilizzo) (?:dei |di )?)?cookies?\b/gi,
     /\b(?:insieme ai|con i) nostri (?:\d+ )?partner\b/gi,
     /\bterze parti selezionate\b/gi,
     /\b(?:archiviare|archiviamo|memorizzare|memorizziamo) e\/o (?:accedere|accediamo)\b/gi,
+    USO_DEI_COOKIE,
+    /\butilizz\w*\b.{0,30}cookie/gi,
+    /\b(?:questo|il nostro) sito\b.{0,100}cookie/gi,
+    /\bcookie\b.{0,30}\btecnologie (?:simili|analoghe)\b/gi,
+    /\bcliccando su\b.{0,80}?\bcookie/gi,
+    /\b(?:accetta|rifiuta) tutti i cookie/gi,
+    // TCF: "noi e i nostri partner archiviamo …", "… potremmo utilizzare dati di localizzazione", not "partner commerciali"
+    /\bnoi e i nostri (?:\d+ )?partner (?:archivia\w*|memorizz\w*|potremmo|trattiamo)\b/gi,
+    /\bcookies? (?:essenziali|necessari)\b/gi,
     // Swedish (SV)
     // e.g. "vi använder cookies", "vi använder spårningstekniker såsom cookies", "webbplatsen använder kakor"
     /(?:vi|webbplatsen|webbplats|sajten|sidan)\s+använder.{0,60}(?:cookies|kakor)/gi,
+    // any subject and inverted order: "Svenska kraftnät använder kakor", "använder vi också cookies", "vill använda cookies",
+    // "vi sätter inga egna cookies"
+    /\b(?:använd(?:er|a)|sätter|nyttjar) (?:vi |sig av |oss av )?(?:\S+ ){0,3}(?:cookies|kakor)\b/gi,
+    // passive: "på webbplatsen används kakor", "kakor används för att …"
+    /\banvänds (?:\S+ ){0,2}(?:cookies|kakor)\b|\b(?:cookies|kakor)\b.{0,60}\banvänds\b/gi,
+    ANVANDNING_AV_COOKIES,
+    /\b(?:godkänn|accepter|tillåt)\S* (?:\S+ ){0,4}(?:cookies|kakor)\b|\b(?:cookies|kakor) (?:som )?du tillåter\b/gi,
+    // a button or "… nödvändiga kakor", not "endast nödvändiga resurser"
+    /\b(?:endast|bara|enbart) nödvändiga(?: (?:cookies|kakor))?(?![ \t]*[\wåäö])/gi,
+    // TCF wording
+    /\blagra och\/eller (?:få åtkomst till|komma åt) information\b/gi,
+    /\b(?:dess|våra) partners?\b.{0,100}\b(?:cookies|kakor)\b/gi,
+    /\btekniker (?:såsom|som) (?:cookies|kakor)\b/gi,
     // Japanese (JA)
     // e.g. "当サイトはCookieを使用しています", "クッキー（Cookie）を利用しています"
-    /(?:cookie|クッキー).{0,10}を(?:使用|利用)/gi,
+    /(?:cookie|クッキー).{0,20}を(?:使用|利用)/gi,
+    // e.g. "閲覧履歴を外部サービスに送信"
+    /(?:閲覧履歴|端末情報|利用者情報).{0,30}を外部(?:サービス|事業者|に|へ)/gi,
     // Danish (DA)
     // e.g. "vi bruger cookies", "hjemmesiden bruger cookies til at ..."
-    /bruger cookies/gi,
+    /\b(?:bruger|anvender|benytter) cookies\b/gi,
     // Norwegian (NO)
     // e.g. "vi bruker informasjonskapsler", "kan vi bruke valgfrie informasjonskapsler", "nettstedet bruker cookies"
-    /\b(?:vi|nettstedet|nettsiden|siden)\s+bruker?\s.{0,60}?(?:informasjonskapsler|cookies)/gi
+    /\b(?:vi|nettstedet|nettsiden|siden)\s+bruker?\s.{0,60}?(?:informasjonskapsler|cookies)/gi,
+    /\bvi benytter(?: \S+)? (?:cookies|informasjonskapsler)\b/gi,
+    /\bbruk av (?:cookies|informasjonskapsler)\b/gi,
+    // Turkish (TR): the verb comes last, hence the long gap; [ıI]/[iİ] match capitals, where the i flag pairs neither
+    // e.g. "çerezler kullanıyoruz", "tanımlama bilgilerini ... için kullanıyoruz"; the verb endings skip "Kullanım Koşulları"
+    /(?:çerez|cookie|tan[ıI]mlama b[iİ]lg[iİ])[^.]{0,200}(?:kullan|yararlan|faydalan)(?:[ıI]yor|makta|[ıI]lmakta|[ıI]l[ıI]yor|[ıI]l[ıI]r|[ıI]r)/gi,
+    // e.g. "kullandığımız çerezler"
+    /kulland[ıI]ğ[ıI]m[ıI]z (?:çerez|cookie|tan[ıI]mlama b[iİ]lg[iİ])/gi,
+    // e.g. "Detaylı bilgi için Çerez Politikamızı inceleyebilirsiniz", "çerez aydınlatma metninden ulaşabilirsiniz"
+    /çerez (?:pol[iİ]t[iİ]ka|ayd[ıI]nlatma)[^.]{0,40}(?:[iİ]ncele|ula[şŞ]|oku)/gi,
+    // Greek (EL); accented vowels are matched with and without tonos, since all-caps Greek drops it
+    // e.g. "χρησιμοποιούμε cookies", "η ιστοσελίδα χρησιμοποιεί cookies", "χρησιμοποιεί αρχεία cookie"
+    /χρησιμοποι\S{0,6}\s(?:\S+\s){0,3}?(?:cookies?|μπισκ[οό]τα)/gi,
+    // e.g. "cookies και άλλες παρόμοιες τεχνολογίες"
+    /(?:cookies?|μπισκ[οό]τα).{0,40}παρ[οό]μοιε[σς]\s+τεχνολογ/gi,
+    /συγκατ[αά]θεσ[ηή].{0,60}(?:cookies?|μπισκ[οό]τ)/gi,
+    /αποδοχ[ηή]\s+[οό]λων/gi,
+    /απ[οό]ρριψη\s+[οό]λων/gi
   ];
   var REJECT_PATTERNS_ENGLISH = [
-    // e.g. "reject", "reject all", "reject all cookies", "deny all", "refuse cookies", "decline",
+    // e.g. "reject", "reject all", "reject all cookies", "reject cookie", "deny all", "refuse cookies", "decline", "disallow cookies",
     // "reject non-essential cookies", "reject unnecessary cookies", "reject all but necessary", "reject all and close"
     // note that "reject and subscribe" and "reject and pay" are excluded via BUTTON_NEVER_MATCH_PATTERNS
-    /^\s*(no,?\s*)?(i\s+)?(reject|deny|refuse|decline|disable)\s*(all)?\s*(but|except)?\s*(non[- ]?essential|un(necessary|required)|optional|additional|targeting|analytics|marketing|non[- ]?necessary|extra|tracking|advertising|necessary|essential)?\s*(cookies)?\s*(and\s+close)?\s*$/is,
-    // e.g. "i do not accept", "do not accept cookies", "i do not accept the use of cookies"
-    /^\s*(no,?\s*)?(i\s+)?do\s+not\s+accept\s*(the\s+use\s+of\s+)?(any\s+)?(cookies)?\s*$/is,
+    /^\s*(no,?\s*)?(i\s+)?(reject|deny|refuse|decline|disable|disallow)\s*(all)?\s*(but|except)?\s*(non[- ]?essential|un(necessary|required)|optional|additional|targeting|analytics|marketing|non[- ]?necessary|extra|tracking|advertising|necessary|essential)?\s*(cookies?)?\s*(and\s+close)?\s*$/is,
+    // e.g. "i do not accept", "do not accept cookies", "i do not accept the use of cookies", "do not allow cookies", "dont allow"
+    /^\s*(no,?\s*)?(i\s+)?(do\s+not|dont)\s+(accept|allow)\s*(the\s+use\s+of\s+)?(any\s+)?(cookies)?\s*$/is,
     // e.g. "continue without accepting", "continue without agreeing", "continue without agreeing →"
     /^\s*(continue|proceed|continue\s+browsing)\s+without\s+(accepting|agreeing|consent|cookies|tracking)(\s*→)?\s*$/is,
     // essential/necessary/functional-only, e.g. "essential cookies only", "accept only essential cookies",
-    // "allow necessary cookies continue", "use essential cookies only", "functional only", "essential only cookies", "i confirm necessary"
-    /^\s*(i\s+)?(want\s+to\s+)?(only\s+)?(use|accept|allow|keep|enable|choose|continue\s+with|i\s+confirm)\s*(only\s+)?(strictly\s+)?(necessary|essential|essentials|functional|required|minimal)\s*(cookies)?\s*(continue|only)?\s*$/is,
+    // "allow necessary cookies continue", "use essential cookies only", "functional only", "essential only cookies", "i confirm necessary",
+    // "proceed with necessary cookies only"
+    /^\s*(i\s+)?(want\s+to\s+)?(only\s+)?(use|accept|allow|keep|enable|choose|continue\s+with|proceed\s+with|i\s+confirm)\s*(only\s+)?(strictly\s+)?(necessary|essential|essentials|functional|required|minimal)\s*(cookies)?\s*(continue|only)?\s*$/is,
     /^\s*(i\s+)?(want\s+to\s+)?only\s+(strictly\s+)?(necessary|essential|essentials|functional|required|minimal)\s*(cookies)?\s*(continue|only)?\s*$/is,
     /^\s*(strictly\s+)?(necessary|essential|essentials|functional|required|minimal)\s+((cookies\s+)?only|only\s+cookies)\s*$/is,
     // e.g. "do not sell or share my personal information", "do not share my personal information", "opt out of sale ..." (CCPA)
@@ -739,6 +894,9 @@
     /^(i\s+)?disagree\s*(and\s+close)?$/i,
     "no",
     /^no,? thank(s| you)$/is,
+    // e.g. "no cookies", "no cookies for me, thanks", "rather not", "no, rather not"
+    /^no,?\s+cookies(\s+for\s+me)?(,?\s*thank(s| you))?$/is,
+    /^(no,?\s+)?rather not$/is,
     /^opt[ -]out$/is,
     "dont enable",
     "i do not agree"
@@ -762,7 +920,9 @@
     "liever niet",
     "geen cookies toestaan",
     "liever geen cookies",
-    "functioneel altijd actief"
+    "functioneel altijd actief",
+    // e.g. "ik accepteer geen cookies", "nee, ik wil geen optimale cookies"
+    /^(nee,?\s+)?(ik\s+)?(wil|accepteer|aanvaard)\s+geen\s+(\S+\s+)?cookies$/is
   ];
   var REJECT_PATTERNS_FRENCH = [
     // refuser / rejeter / interdire / décliner (reject verbs, any position)
@@ -783,6 +943,8 @@
     /verweiger/is,
     // essential/necessary/functional-only variants (accepting only necessary → reject)
     /^\s*(nur|ausschließlich|lediglich|weiter\s+mit|mit|akzeptiere?n?|unbedingt|es\s+werden\s+nur)?\s*(technisch\s+)?(notwendige?[nrs]?|essenzielle?[nrs]?|essentielle?[nrs]?|erforderliche?[nrs]?|funktionale?[nrs]?|funktionelle?[nrs]?|wesentliche?[nrs]?)\s*(cookies?|technologien|funktionscookies|dienste)?\s*(akzeptieren|erlauben|zulassen|verwenden|annehmen|setzen|speichern|zustimmen|auswählen)?\.?\s*$/is,
+    // continue with only necessary/functional cookies
+    /^(weiter\s+|nur\s+)?mit\s+(nur\s+|ausschließlich\s+|lediglich\s+)?(den\s+)?(technisch\s+)?(notwendigen|essenziellen|essentiellen|erforderlichen|funktionalen|funktionellen)\s+(cookies\s+)?fortfahren\.?$/is,
     // continue without consent
     /(^|\s)(ohne\s+(zu\s+)?(einwilligung|zustimmung|einverständnis|annahme|annehmen|akzeptanz|akzeptieren)|(weiter|fortfahren)\s+ohne)/is,
     // negations / refusals not covered by the regexes above
@@ -792,9 +954,7 @@
     "nicht zustimmen",
     "nicht einverstanden",
     "ich lehne ab",
-    "mit erforderlichen einstellungen fortfahren",
-    "mit erforderlichen cookies fortfahren",
-    "mit notwendigen fortfahren"
+    "mit erforderlichen einstellungen fortfahren"
   ];
   var REJECT_PATTERNS_ITALIAN = [
     // rifiuta / rifiutare / rifiuto / nega / negare / blocca (reject verbs)
@@ -824,7 +984,7 @@
     // "rechazar y pagar" / "rechazar y suscribirse" are excluded via BUTTON_NEVER_MATCH_PATTERNS
     /(^|\s)(rechaz|recház|deneg|negar|declin)/is,
     // accept/allow/use (only) necessary / essential / technical / functional / own
-    /^\s*(aceptar?|acepta|permitir|permite|usar|utilizar)?\s*(solo|sólo|només|únicamente)?\s*(las?\s+|los\s+)?(cookies?\s+)?(estrictamente\s+)?(necesari\w*|esencial\w*|técnic\w*|obligatori\w*|funcional\w*|propias)\s*$/is,
+    /^\s*(aceptar?|acepta|permitir|permite|usar|utilizar)?\s*(solo|sólo|només|únicamente)?\s*(las?\s+|los\s+)?(cookies?\s+)?(estrictamente\s+)?(necesari\w*|esencial\w*|imprescindibl\w*|técnic\w*|obligatori\w*|funcional\w*|propias)\s*$/is,
     // "solo/sólo/no, sólo ... necessary/essential"
     /^(no,?\s+)?(solo|sólo|només)\s+(usar\s+|las?\s+|los\s+|lo\s+)?.{0,20}(necesari|esencial|estrictamente)/is,
     // refusals / opt-outs
@@ -851,16 +1011,29 @@
     /(^|\s)afvis/is,
     // (accept/allow) only necessary cookies
     /^(accepter\s+|tillad\s+)?(kun|udelukkende)\s+(strengt\s+)?nødvendige( cookies)?$/is,
-    // "nej tak" (no thanks)
-    /^nej(,?\s+tak)?$/is
+    // "nej tak" (no thanks), e.g. "du kan sige nej tak til statistik"
+    /^nej(,?\s+tak)?$/is,
+    /^(du kan )?(sige )?nej,? tak til \S+$/is
   ];
   var REJECT_PATTERNS_NORWEGIAN = [
-    // avvis / avslå (reject verbs)
-    /(^|\s)(avvis|avslå)/is,
+    // avvis / avslå (reject verbs), not the status "avslått" (rejected)
+    /(^|\s)(avvis|avslå)(\s|$)/is,
     // (accept/allow/use) only necessary cookies
     /^(godta\s+|tillat\s+|aksepter\s+|bruk\s+)?(kun|bare)\s+(strengt\s+)?nødvendige( (informasjonskapsler|cookies))?$/is,
     // "nei" / "nei takk" (no thanks)
     /^nei(,?\s+takk)?$/is
+  ];
+  var REJECT_PATTERNS_GREEK = [
+    // απόρριψη / απορρίπτω / απόρριψε (reject); not "απόρρητο" (privacy)
+    /(^|\s)απ[οό]ρρ[ιί](ψ|πτ)/is,
+    /^[αά]ρνηση/is,
+    // (accept) only necessary / mandatory / functional, e.g. "αποδοχή υποχρεωτικών", "μόνο τα απαραίτητα cookies"
+    /^(αποδοχ[ηή]\s+|αποδ[εέ]χομαι\s+|επιτρ[εέ]ψτε\s+)?(μ[οό]νο\s+)?(των\s+|τα\s+)?(απαρα[ιί]τητ\S*|υποχρεωτικ\S*|αναγκα[ιί]\S*|λειτουργικ\S*|τεχνικ\S*)(\s+(cookies?|μπισκ[οό]τα))?$/is,
+    // continue without accepting / consent
+    /^συν[εέ]χεια\s+χωρ[ιί][σς]\s+(αποδοχ|συγκατ[αά]θεση)/is,
+    // refusals: "δεν αποδέχομαι", "δε συμφωνώ", "όχι, ευχαριστώ"
+    /^δεν?\s+(αποδ[εέ]χομαι|συμφων[ωώ]|συναιν[ωώ])/is,
+    /^[οό]χι(,?\s+ευχαριστ[ωώ])?$/is
   ];
   var REJECT_PATTERNS_CATALAN = [
     /(^|\s)rebutj/is,
@@ -899,7 +1072,12 @@
     // refusals: "не принимаю", "не согласен", "не соглашаюсь", "нет, спасибо"
     /^\s*(не\s+(принима[а-яё]+|соглас[а-яё]+|разреша[а-яё]+|хочу)|нет(,?\s+спасибо)?)\s*$/is
   ];
-  var REJECT_PATTERNS_TURKISH = ["reddet", "\xE7erezleri reddet"];
+  var REJECT_PATTERNS_TURKISH = [
+    // e.g. "tümünü reddet", "isteğe bağlı çerezleri reddet"; [ıi] because text in capitals lowercases I to i
+    /^((tümünü|hepsini|tüm çerezleri|çerezleri|isteğe bağl[ıi] çerezleri|zorunlu olmayan çerezleri) )?reddet( ve kapat)?$/,
+    "reddediyorum",
+    "kabul etmiyorum"
+  ];
   var REJECT_PATTERNS_INDONESIAN = ["tolak cookie"];
   var REJECT_PATTERNS_JAPANESE = [
     // e.g. "拒否", "すべて拒否", "全て拒否する", "cookieを拒否"
@@ -918,6 +1096,7 @@
     ...REJECT_PATTERNS_SWEDISH,
     ...REJECT_PATTERNS_DANISH,
     ...REJECT_PATTERNS_NORWEGIAN,
+    ...REJECT_PATTERNS_GREEK,
     ...REJECT_PATTERNS_CATALAN,
     ...REJECT_PATTERNS_GALICIAN,
     ...REJECT_PATTERNS_BASQUE,
@@ -951,7 +1130,7 @@
     /suscríbete/,
     /sin cookies .{0,10}euro/s,
     // Polish (PL)
-    /subskrybuj/,
+    /subskrybuj|subskrypcj/,
     // Russian (RU): paywall/subscription wording, e.g. "отказаться от подписки", "оплатить"
     /подписатьс|подписк|оплатит|оплачива/is
   ];
@@ -967,7 +1146,7 @@
     "preferences",
     /customi(s|z)e/is,
     "more options",
-    /(manage|configure) (my|your) (preferences|choices|cookies)/is,
+    /^(?!.*\b(polic(y|ies)|notice|statement|privacy page)\b).*(manage|configure) (my|your) (preferences|choices|cookies)/is,
     /(cookie )?preference center/is,
     "configure",
     "cookie manager",
@@ -977,7 +1156,7 @@
     /privacy choices/is,
     /^(privacy|cookie|custom) settings$/is,
     /^cookies? (settings|preferences|setting)(?!.*\bdo not\b)/is,
-    /^(?!.*\bpolic(y|ies)\b).*(manage|customize|customise|opt-out|edit).*(cookies|preferences|settings|options)/is,
+    /^(?!.*\b(polic(y|ies)|notice|statement|privacy page)\b).*(manage|customize|customise|opt-out|edit).*(cookies|preferences|settings|options)/is,
     "cookie consent options",
     "privacy controls",
     // German
@@ -1115,8 +1294,15 @@
     // "подробн" is deliberately excluded: it would also match the "подробнее о cookie" policy link
     /^\s*(управл[а-яё]+|измен[а-яё]+|выбрать|персонализ[а-яё]+|расширенн[а-яё]+|индивидуальн[а-яё]+)[\s-]+.{0,20}(настройк[а-яё]*|парамет[а-яё]*|предпочтени[а-яё]*|категори[а-яё]*|файл[а-яё]*|cookie|куки[а-яё]*|согласи[а-яё]*|конфиденциальност[а-яё]*)\s*$/is,
     "\u043F\u043E\u0434\u0440\u043E\u0431\u043D\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438",
+    // Turkish (TR)
+    // e.g. "çerez ayarları", "seçenekler", "tercihleri yönet", "çerez tercihlerini yapılandır", "kişiselleştir"
+    /^((çerez|tan[ıi]mlama bilgisi) )?(ayarlar[ıi]?|tercihler[ıi]?|seçenekler)$/,
+    /^(çerezleri|çerez ayarlar[ıi]n[ıi]|çerez tercihlerini|ayarlar[ıi]|tercihleri) (yönet|düzenle|özelleştir|yap[ıi]land[ıi]r)([ıi]n)?$/,
+    /^kişiselleştir(in)?$/,
     // Italian (IT)
     "personalizza cookie",
+    // Greek (EL), e.g. "ρυθμίσεις", "πληροφορίες και ρυθμίσεις", "διαχείριση cookies", "περισσότερες επιλογές"
+    /^(πληροφορ[ιί]ε[σς]\s+και\s+)?(ρυθμ[ιί]σει[σς]|προτιμ[ηή]σει[σς]|προσαρμογ[ηή]|διαχε[ιί]ριση|επιλογ[εέ][σς]|περισσ[οό]τερε[σς]\s+επιλογ[εέ][σς])(\s+(των\s+|για\s+)?(cookies?|μπισκ[οό]των|επιλογ[ωώ]ν|προτιμ[ηή]σεων|συγκατ[αά]θεσης))?$/is,
     // English (EN)
     "advanced settings",
     "consent settings",
@@ -1254,6 +1440,8 @@
     "\u043F\u0440\u0438\u043D\u044F\u0442\u044C",
     // Turkish (TR)
     "kabul et",
+    // Greek (EL), e.g. "αποδοχή", "αποδοχή όλων", "αποδέχομαι όλα τα cookies", "να επιτρέπονται όλα", "επιτρέπεται η επιλογή"
+    /^(ναι,?\s+)?(αποδοχ[ηή]|αποδ[εέ]χομαι|αποδεχτε[ιί]τε|συμφων[ωώ]|συναιν[ωώ]|επιτρ[εέ]ψτε|(να\s+)?επιτρ[εέ]π(ονται|εται))(\s+(τα\s+|η\s+)?([οό]λ(α|ων)|επιλεγμ[εέ]ν(α|ων)|επιλογ[ηή]))?(\s+(τα\s+|των\s+)?(cookies?|μπισκ[οό]τ(α|ων)))?(\s+(και|&)\s+(κλε[ιί]σιμο|συν[εέ]χεια))?$/is,
     // Italian (IT)
     "accetta",
     "accetta tutti i cookie",
@@ -1262,19 +1450,25 @@
   var ACKNOWLEDGE_PATTERNS = [
     // close / dismiss the banner/dialog/message (multilingual). The negative lookahead avoids
     // accept/save phrases (e.g. "agree and close", "akkoord en sluiten", "speichern schließen").
-    /^(?!.*\b(accept\w*|accepter|accepteer|accepteren|agree|allow|akkoord|aanvaard\w*|zustimm\w*|annehm\w*|akzeptier\w*|aceptar|acepta|permit\w*|consent\w*|einverstanden|zezw\w*|zgadzam|zgoda|guardar|opslaan|enregistrer|speicher\w*|zapisz)\b)(x\s+|nee,?\s+)?(close|dismiss|schlie(ß|ss)en|sluiten|afsluiten|fermer|cerrar|tanca|beenden|masquer|zamknij)( (this|the|ce|le|el|de|des|het|la|een)?\s*(banner|bandeau|banier|bar|dialog|dialogue|window|okno|melding|message|notification|informa\w*|notificaci\w*|cookie\w*|bannière|rgpd|gdpr|hier|des cookies|de cookies|x))*\.?\s*$/is,
+    /^(?!.*\b(accept\w*|accepter|accepteer|accepteren|agree|allow|akkoord|aanvaard\w*|zustimm\w*|annehm\w*|akzeptier\w*|aceptar|acepta|permit\w*|consent\w*|einverstanden|zezw\w*|zgadzam|zgoda|guardar|opslaan|enregistrer|speicher\w*|zapisz)\b)(x\s+|nee,?\s+)?(close|dismiss|schlie(ß|ss)en|sluiten|afsluiten|fermer|cerrar|tanca|beenden|masquer|zamknij|ukryj)( (this|the|ce|le|el|de|des|het|la|een)?\s*(banner|bandeau|banier|bar|dialog|dialogue|disclaimer|window|okno|melding|message|notification|informa\w*|notificaci\w*|cookie\w*|bannière|rgpd|gdpr|hier|des cookies|de cookies|x))*\.?\s*$/is,
     // "ok" / "okay" / "oké" (optionally followed by a short acknowledgement)
     /^(ok|okay|oké|okey|k)([ .!,]*)(got it|verstanden|compris|rozumiem|thanks|gracias|ik begrijp( dat| het)?|continue to website|pour moi|fermer)?[ .!]*$/is,
     // "understood" / "got it" / "that's ok" (multilingual)
-    /^(i understand|understood|got it|thats (ok|fine|okay)|alright|alles klar|in ordnung|verstanden|begrepen|jai compris|je comprends|compris|ik begrijp het|ik snap het|entendido|c(e)?st ok pour moi)[ !.,]*(merci|bedankt|dismiss this banner)?[ !.]*$/is,
+    /^(i understand|understood|got it|thats (ok|fine|okay)|alright|alles klar|in ordnung|verstanden|ich verstehe|ho capito|jag förstår|begrepen|jai compris|je comprends|compris|ik begrijp het|ik snap het|entendido|c(e)?st ok pour moi)[ !.,]*(merci|bedankt|dismiss this banner)?[ !.]*$/is,
     // confirm
     /^(confirm|bestätigen|bevestigen|confirmar|potwierdź)[ !.]*$/is,
     // neutral "continue" without accept/reject wording
-    /^(continuer|doorgaan|ga verder)$/is,
+    /^(continuer|poursuivre|doorgaan|ga verder)$/is,
+    // e.g. "continue browsing", "continue to browse the site"
+    /^continue (to )?brows(e|ing)( (the|our) (site|website))?$/is,
+    // German "hide", e.g. "ausblenden", "hinweis ausblenden", "ok. ausblenden."
+    /^(ok[ .!,]*)?(hinweis )?ausblenden[ .!]*$/is,
     "continue",
     "x",
     /^got it!?$/,
     "acknowledge",
+    // notice-only banner with no choice
+    "i agree, dismiss this banner",
     /^close (banner|cookie notification)$/is,
     /understood$/is,
     "confirm my choices",
@@ -1291,8 +1485,14 @@
     "seguir",
     "vale",
     "\xA1vamos!",
+    // Portuguese (PT)
+    "prosseguir",
     // Catalan (CA)
     /^(ho )?(entenc|entès|entesos)[ !.]*$/s,
+    // Portuguese (PT)
+    // e.g. "ciente" / "estou ciente" (I'm aware), "entendi" (got it)
+    /^(estou )?ciente[ !.]*$/s,
+    /^entendi[ !.]*$/s,
     // Polish (PL)
     "kontynuuj",
     "ok, zrozumia\u0142em",
@@ -1304,16 +1504,23 @@
     "w porz\u0105dku",
     /^zamknij informację o( plikach)? cookies$/,
     "zapisz i zamknij",
+    // Greek (EL), e.g. "εντάξει", "το κατάλαβα", "κλείσιμο", "συνέχεια", "αποθήκευση επιλογών"
+    /^(εντ[αά]ξει|(το\s+)?κατ[αά]λαβα|κλε[ιί]σιμο|συν[εέ]χεια|επιβεβα[ιί]ωση)[ !.]*$/is,
+    /^αποθ[ηή]κευση\s+(των\s+)?(επιλογ[ωώ]ν|ρυθμ[ιί]σεων|προτιμ[ηή]σεων)$/is,
     // Russian (RU)
     // e.g. "понятно", "всё понятно", "хорошо", "ясно"; \w does not match Cyrillic
-    /^\s*(хорошо|ясно|(вс[её]\s+)?(понятно|понял[аи]?))[!.]*\s*$/is,
+    /^\s*(ок|окей|хорошо|ясно|(вс[её]\s+)?(понятно|понял[аи]?))[!.]*\s*$/is,
     // e.g. "закрыть", "закрыть уведомление о cookie"
     /^\s*закрыть([\s-]+(это|эту|баннер|уведомлени[а-яё]*|окно|сообщени[а-яё]*|плашк[а-яё]*|информаци[а-яё]*)){0,2}([\s-]+(о|об)[\s-]+(cookie|куки[а-яё]*|файл[а-яё]*[\s-]+cookie))?\s*$/is,
     // e.g. "больше не показывать", "не показывать снова"
     /^\s*(больше\s+не\s+показывать|не\s+показывать(\s+(снова|больше|это\s+сообщение))?)\s*$/is,
     // e.g. "подтвердить", "подтверждаю выбор", "сохранить настройки", "сохранить и закрыть"
     /^\s*(подтвер(дить|ждаю|ждени[а-яё]*)|сохран(ить|яю|ение))([\s-]+(мой|мои|моё|свой|свои|своё)?[\s-]*(выбор[а-яё]*|настройк[а-яё]*|парамет[а-яё]*|предпочтени[а-яё]*|согласи[а-яё]*))?([\s-]+и[\s-]+(закрыть|продолжить))?\s*$/is,
-    "\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C"
+    "\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C",
+    // Japanese (JA)
+    // e.g. "閉じる" (close), "確認" / "確認しました" (confirmed), "了解" (understood), "確認して閉じる";
+    // not "同意して閉じる" (agree and close) or the verb "確認する" (confirm)
+    /^(確認|了解)(しました)?$|^((確認|了解)して)?閉じる$/
   ];
   var COOKIE_CHOICE = [
     "\\b(?:accept|reject|decline|refuse|deny|allow|manage|customi[sz]e)\\b[^\\n]{0,25}\\bcookies?\\b",
@@ -1383,12 +1590,15 @@
   var ageGateUnless = (control) => (text) => !LEAVE_LINE.test(text) && (control.test(text) || NOTICE_OWN_CONTROL.test(text));
   var CONSENT_WORDS = /cookie|consent|track|partner|personali[sz]|advertis|analytic|privacy (?:options|choices|settings|rights)|do not sell|opt[- ]out/i;
   var LEGAL_AGREEMENT = /\b(?:end[- ]user licen[cs]e agreement|licen[cs]e agreement|limitation of liability|governing law|indemnif\w*|hereunder|disclaimers? of warrant\w*|warrant(?:y|ies) of merchantability)\b/i;
+  var INVESTOR_GATE = /\beligible\s+counterpart(?:y|ies)\b|\bnot\s+(?:suitable|intended)\s+for\s+retail\s+(?:clients|investors)\b|\bconfirm\w*\s+(?:that\s+)?(?:you\s+are|i\s+am)\s+an?\s+(?:(?:professional|institutional|qualified|accredited|sophisticated)\s+(?:investor|client)|financial\s+(?:intermediary|advis[eo]r))\b/i;
   var DETECT_CONTEXT_NEGATIVES = [
     // popups with their own age confirmation are age gates, even when they mention cookies; a bare accept doesn't count
     // as a cookie choice here, since it may confirm the age
     { name: "age-gate-popup", pattern: AGE_WORDING, unless: ageGateUnless(COOKIE_CHOICE_RE), whole: true, input: "popup" },
     // a license or terms agreement may mention cookies, and its decline button must not be clicked as a cookie reject
     { name: "legal-agreement", pattern: LEGAL_AGREEMENT, whole: true, input: "popup" },
+    // an investor eligibility gate may mention cookies, and its decline button must not be clicked as a cookie reject
+    { name: "investor-gate", pattern: INVESTOR_GATE, whole: true, input: "popup" },
     // page text next to an age gate, unless a consent control is there too
     { name: "age-gate", pattern: AGE_WORDING, unless: ageGateUnless(NOTICE_CONTROL), lines: [4, 5], input: "page" },
     // terms of use need cookie or consent wording; a privacy-policy-only notice needs that or a button
@@ -1412,14 +1622,6 @@
       input: "page",
       appliesTo: [USE_OF_COOKIES, VERWENDUNG_VON_COOKIES, UTILISATION_DES_COOKIES, GEBRUIK_VAN_COOKIES]
     },
-    // "accept all" in prose; case-sensitive since button labels run together in innerText
-    {
-      name: "accept-all-prose",
-      pattern: /\baccept all [a-z]|\baccept All[a-z]/,
-      unless: /accept all (?:cookies|and|&)/i,
-      window: 15,
-      appliesTo: [ACCEPT_ALL]
-    },
     {
       name: "acceptez-terms",
       pattern: /conditions (?:générales )?d.utilisation|\bcgu\b/i,
@@ -1427,16 +1629,33 @@
       appliesTo: [ACCEPTEZ_UTILISATION]
     },
     // the same sentence is also a footer line with only a "learn more" link
-    { name: "de-cookie-verb-needs-control", unless: NOTICE_CONTROL, lines: [1, 6], input: "page", appliesTo: [DE_COOKIE_VERB] }
+    {
+      name: "de-cookie-verb-needs-control",
+      unless: NOTICE_CONTROL,
+      lines: [1, 6],
+      input: "page",
+      appliesTo: [DE_COOKIE_VERB, DE_THIS_SITE_COOKIES, DE_SITE_USES_COOKIES]
+    }
   ];
   var DETECT_PATTERN_LITERALS = [
     ["accept cookies"],
-    ["accept all"],
-    ["reject all"],
     ["only necessary cookies"],
     [],
+    ["by using "],
+    ["by clicking"],
+    ["accept all cookies"],
+    ["reject non-"],
+    ["cookies "],
+    [" cookies on your "],
+    ["your consent to "],
+    ["you agree to "],
+    ["blocking some types of cookies"],
+    ["powered by usercentrics", "realisiert mit", "realized with"],
     [],
-    [" cookies"],
+    [" cookie"],
+    ["cookie files"],
+    ["cookies"],
+    ["cookies?"],
     ["we are using cookies"],
     ["use of cookies"],
     ["website uses cookies to enhance your browsing experience"],
@@ -1445,7 +1664,7 @@
     ["such as cookies"],
     ["read more about"],
     ["consent to"],
-    ["we and our partners"],
+    ["we and our "],
     ["information"],
     ["store and/or access information"],
     ["personalised ads and content, ad and content measurement"],
@@ -1467,9 +1686,17 @@
     ["information"],
     ["rights with regard to the sale"],
     ["we use technologies "],
+    ["party tools to collect information"],
     ["continue reading with advertising", " tracking"],
     ["consent and continue"],
     ["store or retrieve information on your browser", "stock\xE9es dans votre navigateur ou r\xE9cup\xE9r\xE9es"],
+    ["we have cookies"],
+    [" your consent at any time", "einwilligung jederzeit widerrufen"],
+    ["analytics ", "we use google analytics"],
+    [" consenso"],
+    ["accept or "],
+    ["continue without accepting"],
+    ["cookies "],
     ["utilisons"],
     ["cookies"],
     ["consentement"],
@@ -1480,16 +1707,18 @@
     ["stocker"],
     ["consentement"],
     ["consentement"],
-    ["accepter"],
     ["utilisation"],
     ["technologies"],
     ["utilisation"],
     ["continuer sans accepter"],
-    ["tout refuser"],
     [" tous les cookies"],
     ["je refuse"],
     ["refuser et continuer"],
-    ["refuser les cookies"],
+    ["en cliquant sur"],
+    ["vous consentez"],
+    ["accepter ou refuser "],
+    ["les cookies nous "],
+    ["optionnels", "publicitaires", "non essentiels"],
     ["seulement n\xE9cessaires"],
     ["je d\xE9sactive les finalit\xE9s non essentielles"],
     ["cookies essentiels uniquement"],
@@ -1499,6 +1728,10 @@
     ["consentez \xE0 l", " cookies"],
     ["les cookies nous permettent", "nos partenaires et nous"],
     ["accepter "],
+    ["on utilise", "nous utilisons"],
+    ["naviguant", "poursuivant"],
+    [],
+    ["confidentialit\xE9"],
     ["verwenden"],
     ["partner"],
     ["zugriff auf informationen auf"],
@@ -1507,10 +1740,10 @@
     ["verwendung"],
     ["cookies"],
     ["verwendet"],
+    ["cookies"],
     ["auswahl"],
     ["technologien"],
     ["verwenden"],
-    ["ablehnen"],
     ["zus\xE4tzliche", "essenzielle", "funktionale", "notwendige", "erforderliche"],
     ["einwilligung", "zustimmung", "cookies"],
     ["ablehnen"],
@@ -1527,24 +1760,52 @@
     ["zustimmen und weiter", " ohne zu "],
     ["einwilligung", "zustimmung", "zustimmung", "einwilligung"],
     ["tracking-technologien"],
+    ["cookies"],
+    ["cookies"],
+    ["cookies"],
+    ["cookies"],
+    ["datenschutz"],
     ["verwendung "],
     ["mit werbetracking weiterlesen", "weiter mit werbung", "con tracking e annunci"],
+    ["cookies"],
+    [],
+    ["analyse", "statistik"],
+    ["marketing", "tracking"],
+    ["cookies oder "],
+    ["stimmen sie", "gestatten sie", "willigen sie", "erkl\xE4ren sie sich"],
+    ["ben\xF6tigen wir "],
+    ["einwilligung", "zustimmung", "einwilligung", "zustimmung"],
+    ["welche cookies sie "],
+    ["cookie"],
+    ["in form von cookies", "blockierung bestimmter arten von cookies"],
+    ["notwendige", "essenzielle", "funktionale"],
+    ["cookies"],
+    ["zwecken und anbietern"],
+    ["weiter ohne akzeptanz"],
     ["gebruik"],
     ["gebruiken"],
     ["vergelijkbare"],
     ["afwijzen", "weigeren", "verwerpen"],
     ["noodzakelijk"],
     ["cookies weigeren"],
-    ["weiger"],
+    ["cookies"],
     ["doorgaan zonder "],
-    ["optionele", "functionele", "functioneel", "noodzakelijke", "essenti\xEBle"],
-    ["wijs alles af"],
+    ["optionele", "functionele", "functioneel", "noodzakelijke", "essenti\xEBle", "standaard"],
     [],
     ["onze partners vragen om "],
     ["wij en onze "],
     [" cookies"],
-    ["accepteer "],
+    ["accepteer alle cookies"],
     ["analytische", "functionele", "essenti\xEBle", "noodzakelijke"],
+    [],
+    ["ervaring", "gebruikerservaring"],
+    ["gebruiken", "plaatsen"],
+    ["gebruiken "],
+    ["plaatsen van"],
+    ["te blijven gebruiken"],
+    ["te klikken"],
+    ["alle cookies accepteren"],
+    ["toestemming voor "],
     [" contin"],
     ["cookie"],
     [" uso de cookies"],
@@ -1563,13 +1824,18 @@
     ["almacenar", "almacenamos"],
     ["nuestros socios solicitan su consentimiento"],
     ["tanto nosotros como", "nosotros y"],
-    ["aceptar", "rechazar", "continuar sin aceptar", "solo las necesarias"],
+    ["continuar sin aceptar", "solo las necesarias"],
     ["uso de "],
     ["cookies "],
     ["las cookies nos "],
     ["instalamos", "empleamos"],
     ["cookies", "necesitamos usar cookies"],
-    [" cookie"],
+    ["al hacer clic en"],
+    [" todas las cookies"],
+    ["estrictamente necesarias"],
+    ["almacenar o acceder a "],
+    ["as de seguimiento"],
+    ["cookie"],
     ["u\u017Cywa\u0107", "u\u017Cywamy"],
     ["cele przetwarzania twoich danych przez zaufanych partner\xF3w iab"],
     ["dzi\u0119ki "],
@@ -1585,7 +1851,7 @@
     [" u\u017Cywa "],
     ["ta strona korzysta z ciasteczek"],
     ["uzyskujemy dost\u0119p i przechowujemy informacje na urz\u0105dzeniu"],
-    ["u\u017Cywa plik"],
+    [" cookie"],
     ["u\u017Cywamy plik\xF3w"],
     ["wykorzystuj\u0105 "],
     ["za pomoc\u0105 plik\xF3w cookies"],
@@ -1614,6 +1880,9 @@
     ["\u0442\u0435\u0445\u043D\u043E\u043B\u043E\u0433\u0438"],
     ["cookie", "\u043A\u0443\u043A\u0438"],
     [],
+    ["\u0431\u0440\u0430\u0443\u0437\u0435\u0440"],
+    ["\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u044F"],
+    ["\u043F\u0440\u0438\u043D\u0438\u043C\u0430"],
     ["usiamo", "utilizziamo"],
     ["cookie"],
     ["noi e i nostri"],
@@ -1622,17 +1891,43 @@
     ["tecnici", "di profilazione", "di terze parti", "analitici", "statistici", "di marketing"],
     ["acconsent", "accett"],
     [" navigazione"],
-    ["accetta", "accetto", "accettare", "rifiuta", "rifiuto", "rifiutare"],
     [" senza accettare"],
     ["rifiuta e abbonati"],
     ["consenso "],
     [" nostri "],
     ["terze parti selezionate"],
     ["archiviare", "archiviamo", "memorizzare", "memorizziamo"],
+    [" dei cookie"],
+    ["utilizz"],
+    ["questo", "il nostro"],
+    ["tecnologie "],
+    ["cliccando su"],
+    [" tutti i cookie"],
+    ["noi e i nostri "],
+    ["essenziali", "necessari"],
     ["anv\xE4nder"],
+    ["cookies", "kakor"],
+    ["anv\xE4nds ", "anv\xE4nds"],
+    ["anv\xE4ndning", "anv\xE4ndningen", "anv\xE4ndandet"],
+    ["godk\xE4nn", "accepter", "till\xE5t", "du till\xE5ter"],
+    [" n\xF6dv\xE4ndiga"],
+    ["lagra och/eller "],
+    [" partner"],
+    ["tekniker "],
     ["cookie", "\u30AF\u30C3\u30AD\u30FC"],
-    ["bruger cookies"],
-    ["informasjonskapsler", "cookies"]
+    ["\u95B2\u89A7\u5C65\u6B74", "\u7AEF\u672B\u60C5\u5831", "\u5229\u7528\u8005\u60C5\u5831"],
+    [" cookies"],
+    ["informasjonskapsler", "cookies"],
+    ["vi benytter"],
+    ["bruk av "],
+    ["kullan", "yararlan", "faydalan"],
+    ["kulland"],
+    ["\xE7erez "],
+    ["\u03C7\u03C1\u03B7\u03C3\u03B9\u03BC\u03BF\u03C0\u03BF\u03B9"],
+    ["\u03C4\u03B5\u03C7\u03BD\u03BF\u03BB\u03BF\u03B3"],
+    ["\u03C3\u03C5\u03B3\u03BA\u03B1\u03C4"],
+    ["\u03B1\u03C0\u03BF\u03B4\u03BF\u03C7"],
+    ["\u03C1\u03C1\u03B9\u03C8\u03B7"]
   ];
   function literalIndex(all) {
     const distinct = [...new Set(all)].sort((a, b) => b.length - a.length);
@@ -1851,6 +2146,7 @@
   }
   function cleanButtonText(buttonText) {
     let result = buttonText.toLowerCase();
+    result = result.replace(/\u0307/g, "");
     result = result.replace(/[“”"'/#&[\]→✕×⟩❯><✗×‘’›«»]+/g, "");
     result = result.replace(
       /[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u2600-\u26FF\u2700-\u27BF\u{1F900}-\u{1F9FF}\u{1FA70}-\u{1FAFF}]/gu,
@@ -2657,7 +2953,10 @@
   var popupContent = "#truste-consent-content";
   var bannerOverlay = "#trustarc-banner-overlay";
   var bannerContainer = "#truste-consent-track";
-  var prefCenterDeclineAll = [".truste_popframe.trustarc_newcm_container", 'button[data-button-key="decline_all"]'];
+  var prefCenterDeclineAll = [
+    ".truste_popframe.trustarc_newcm_container",
+    'button[data-button-key="decline_all"], .trustarc-declineall-btn'
+  ];
   var TrustArcTop = class extends AutoConsentCMPBase {
     constructor(autoconsentInstance) {
       super(autoconsentInstance);
@@ -2695,8 +2994,12 @@
     }
     async optOut() {
       if (this.elementExists(shortcutOptOut)) {
-        this.click(shortcutOptOut);
-        return true;
+        const shortcutVisible = this.elementVisible(shortcutOptOut, "any");
+        await this.click(shortcutOptOut);
+        if (shortcutVisible || !this.elementExists(`${bannerContainer}.ta-show`)) {
+          return true;
+        }
+        this._shortcutButton = null;
       }
       hideElements(getStyleElement(), `.truste_popframe, .truste_overlay, .truste_box_overlay, ${bannerContainer}`);
       await this.click(cookieSettingsButton);
@@ -2986,13 +3289,13 @@
       return false;
     }
     async detectCmp() {
-      return this.elementExists("#_evidon_banner");
+      return this.elementExists("#_evidon_banner, #_evidon-barrier-wrapper");
     }
     async detectPopup() {
-      return this.elementVisible("#_evidon_banner", "any");
+      return this.elementVisible("#_evidon_banner, #_evidon-barrier-wrapper #_evidon-banner", "any");
     }
     async optOut() {
-      if (await this.click("#_evidon-decline-button")) {
+      if (await this.click("#_evidon-decline-button, #_evidon-barrier-declinebutton, #_evidon_banner #RejectLink")) {
         return true;
       }
       hideElements(getStyleElement(), "#evidon-prefdiag-overlay,#evidon-prefdiag-background,#_evidon-background");
@@ -3003,7 +3306,7 @@
       return true;
     }
     async optIn() {
-      return await this.click("#_evidon-accept-button");
+      return await this.click("#_evidon-accept-button, #_evidon-banner-acceptbutton");
     }
   };
   var Onetrust = class extends AutoConsentCMPBase {
@@ -3146,13 +3449,15 @@
       return await this.mainWorldEval("EVAL_KLARO_1");
     }
   };
+  var POPUP_SELECTOR = ".unic .unic-box,.unic .unic-bar,.unic .unic-modal";
+  var SHADOW_HOST = "#uniccmp";
   var Uniconsent = class extends AutoConsentCMPBase {
     constructor() {
       super(...arguments);
       this.name = "Uniconsent";
     }
     get prehideSelectors() {
-      return [".unic", ".modal:has(.unic)"];
+      return [".unic", ".modal:has(.unic)", SHADOW_HOST];
     }
     get hasSelfTest() {
       return true;
@@ -3163,106 +3468,88 @@
     get isCosmetic() {
       return false;
     }
+    // Newer versions render the popup inside an open shadow root on #uniccmp
+    sel(selector) {
+      return document.querySelector(SHADOW_HOST)?.shadowRoot ? [SHADOW_HOST, selector] : selector;
+    }
+    get root() {
+      return document.querySelector(SHADOW_HOST)?.shadowRoot || document;
+    }
     async detectCmp() {
-      return this.elementExists(".unic .unic-box,.unic .unic-bar,.unic .unic-modal");
+      return this.elementExists(this.sel(POPUP_SELECTOR));
     }
     async detectPopup() {
-      return this.elementVisible(".unic .unic-box,.unic .unic-bar,.unic .unic-modal", "any");
+      return this.elementVisible(this.sel(POPUP_SELECTOR), "any");
     }
     async optOut() {
-      await this.waitForElement(".unic button", 1e3);
-      document.querySelectorAll(".unic button").forEach((button) => {
-        const text = button.textContent || "";
-        if (text.includes("Manage Options") || text.includes("Optionen verwalten")) {
-          button.click();
-        }
-      });
-      if (await this.waitForElement(".unic input[type=checkbox]", 1e3)) {
-        await this.waitForElement(".unic button", 1e3);
-        document.querySelectorAll(".unic input[type=checkbox]").forEach((c) => {
+      await this.waitForElement(this.sel(".unic button"), 1e3);
+      if (this.elementVisible(this.sel(".unic .unic-reject-all-button"), "any")) {
+        return this.rejectAll();
+      }
+      if (this.elementExists(this.sel(".unic .unic-manage-options-button"))) {
+        await this.click(this.sel(".unic .unic-manage-options-button"));
+      } else {
+        this.root.querySelectorAll(".unic button").forEach((button) => {
+          const text = button.textContent || "";
+          if (text.includes("Manage Options") || text.includes("Optionen verwalten")) {
+            button.click();
+          }
+        });
+      }
+      if (await this.waitForElement(this.sel(".unic .unic-reject-all-button"), 1e3)) {
+        return this.rejectAll();
+      }
+      if (await this.waitForElement(this.sel(".unic input[type=checkbox]"), 1e3)) {
+        await this.waitForElement(this.sel(".unic button"), 1e3);
+        this.root.querySelectorAll(".unic input[type=checkbox]").forEach((c) => {
           if (c.checked) {
             c.click();
           }
         });
-        for (const b of document.querySelectorAll(".unic button")) {
-          const text = b.textContent || "";
-          for (const pattern of ["Confirm Choices", "Save Choices", "Auswahl speichern"]) {
-            if (text.includes(pattern)) {
-              b.click();
-              await this.wait(500);
-              return true;
-            }
+        if (this.elementExists(this.sel(".unic .unic-confirm-button"))) {
+          await this.click(this.sel(".unic .unic-confirm-button"));
+          await this.wait(500);
+          return true;
+        }
+        const buttons = [...this.root.querySelectorAll(".unic button")];
+        for (const pattern of [
+          "Reject All",
+          "Alle ablehnen",
+          "Confirm Choices",
+          "Save Choices",
+          "Auswahl speichern",
+          "Auswahl best\xE4tigen"
+        ]) {
+          const b = buttons.find((button) => (button.textContent || "").includes(pattern));
+          if (b) {
+            b.click();
+            await this.wait(500);
+            return true;
           }
         }
       }
       return false;
     }
+    async rejectAll() {
+      await this.click(this.sel(".unic .unic-reject-all-button"));
+      await this.wait(500);
+      return true;
+    }
     async optIn() {
-      return this.waitForThenClick(".unic #unic-agree");
+      if (this.elementExists(this.sel(".unic .unic-agree-all-button"))) {
+        return this.click(this.sel(".unic .unic-agree-all-button"));
+      }
+      return this.waitForThenClick(this.sel(".unic #unic-agree"));
     }
     async test() {
       await this.wait(1e3);
-      const res = this.elementExists(".unic .unic-box,.unic .unic-bar");
-      return !res;
-    }
-  };
-  var Conversant = class extends AutoConsentCMPBase {
-    constructor() {
-      super(...arguments);
-      this.prehideSelectors = [".cmp-root"];
-      this.name = "Conversant";
-    }
-    get hasSelfTest() {
-      return true;
-    }
-    get isIntermediate() {
-      return false;
-    }
-    get isCosmetic() {
-      return false;
-    }
-    async detectCmp() {
-      return this.elementExists(".cmp-root .cmp-receptacle");
-    }
-    async detectPopup() {
-      return this.elementVisible(".cmp-root .cmp-receptacle", "any");
-    }
-    async optOut() {
-      if (!await this.waitForThenClick(".cmp-main-button:not(.cmp-main-button--primary)")) {
-        return false;
-      }
-      if (!await this.waitForElement(".cmp-view-tab-tabs")) {
-        return false;
-      }
-      await this.waitForThenClick(".cmp-view-tab-tabs > :first-child");
-      await this.waitForThenClick(".cmp-view-tab-tabs > .cmp-view-tab--active:first-child");
-      for (const item of Array.from(document.querySelectorAll(".cmp-accordion-item"))) {
-        item.querySelector(".cmp-accordion-item-title").click();
-        await waitFor(() => !!item.querySelector(".cmp-accordion-item-content.cmp-active"), 10, 50);
-        const content = item.querySelector(".cmp-accordion-item-content.cmp-active");
-        if (!content) {
-          return false;
-        }
-        content.querySelectorAll(".cmp-toggle-actions .cmp-toggle-deny:not(.cmp-toggle-deny--active)").forEach((e) => e.click());
-        content.querySelectorAll(".cmp-toggle-actions .cmp-toggle-checkbox:not(.cmp-toggle-checkbox--active)").forEach((e) => e.click());
-      }
-      await this.click(".cmp-main-button:not(.cmp-main-button--primary)");
-      return true;
-    }
-    async optIn() {
-      return this.waitForThenClick(".cmp-main-button.cmp-main-button--primary");
-    }
-    async test() {
-      return document.cookie.includes("cmp-data=0");
+      return this.elementVisible(this.sel(POPUP_SELECTOR), "none");
     }
   };
   var Tiktok = class extends AutoConsentCMPBase {
     constructor() {
       super(...arguments);
       this.name = "tiktok.com";
-      this.runContext = {
-        urlPattern: "tiktok"
-      };
     }
     get hasSelfTest() {
       return true;
@@ -3392,19 +3679,7 @@
       );
     }
   };
-  var dynamicCMPs = [
-    TrustArcTop,
-    Cookiebot,
-    SourcePoint,
-    ConsentManager,
-    Evidon,
-    Onetrust,
-    Klaro,
-    Uniconsent,
-    Conversant,
-    Tiktok,
-    Admiral
-  ];
+  var dynamicCMPs = [TrustArcTop, Cookiebot, SourcePoint, ConsentManager, Evidon, Onetrust, Klaro, Uniconsent, Tiktok, Admiral];
   var DEFAULT_CLICK_RETRY_INTERVAL = 300;
   var CLICK_RETRY_POLL_INTERVAL = 50;
   var DomActions = class {
