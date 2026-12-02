@@ -46,7 +46,6 @@ const PROTECTIONS_CONFIG_SETTING = 'ntpProtectionsConfig';
  * Which of the page's widgets are shown: its Sections, as duck://settings shows them.
  * @typedef {{ search: boolean, favorites: boolean, protections: boolean }} Sections
  * @typedef {'light' | 'dark' | 'system'} Theme
- * @typedef {{ theme: Theme, sections: Sections, duckAiInSearch: boolean }} NewTabPageSettings
  */
 
 // The browser's prefs for the page's choices, which duck://settings shares, read and set
@@ -251,11 +250,11 @@ export default class NTPMessaging {
     async handleRequest(method, params, port) {
         switch (method) {
             case 'initialSetup': {
-                const [settings, autoOpen] = await Promise.all([getSettings(), customizerRequested(port)]);
+                const [widgetConfigs, theme, autoOpen] = await Promise.all([getWidgetConfigs(), getTheme(), customizerRequested(port)]);
                 return {
                     widgets: WIDGETS,
-                    widgetConfigs: toWidgetConfigs(settings.sections),
-                    customizer: { ...DEFAULT_CUSTOMIZER, theme: settings.theme },
+                    widgetConfigs,
+                    customizer: { ...DEFAULT_CUSTOMIZER, theme },
                     settings: { customizerDrawer: { state: 'enabled', autoOpen } },
                     platform: { name: 'windows' },
                     env: 'production',
@@ -266,7 +265,7 @@ export default class NTPMessaging {
 
             // Omnibar
             case 'omnibar_getConfig':
-                return toOmnibarConfig(await getSettings());
+                return getOmnibarConfig();
             case 'omnibar_getSuggestions':
                 return { suggestions: { topHits: [], duckduckgoSuggestions: [], localSuggestions: [] } };
 
@@ -317,7 +316,7 @@ export default class NTPMessaging {
                 if (tabId === undefined || !Array.isArray(items)) {
                     throw new Error('the context menu has no tab to open over or no items');
                 }
-                const configs = toWidgetConfigs((await getSettings()).sections);
+                const configs = await getWidgetConfigs();
                 const chosen = await ddgApi().showContextMenu(
                     tabId,
                     items.map(({ id, title }) => ({
@@ -329,7 +328,7 @@ export default class NTPMessaging {
                 if (chosen) {
                     // Toggles the widget in the config as it is once the menu closes.
                     await this.setWidgetConfigs(
-                        toWidgetConfigs((await getSettings()).sections).map((config) =>
+                        (await getWidgetConfigs()).map((config) =>
                             config.id === chosen
                                 ? { ...config, visibility: config.visibility === 'visible' ? 'hidden' : 'visible' }
                                 : config,
@@ -655,18 +654,28 @@ async function setPref(name, value) {
 }
 
 /**
- * @returns {Promise<NewTabPageSettings>} the browser's New Tab Page choices
+ * @returns {Promise<Theme>} the page's theme for the browser color scheme
  */
-async function getSettings() {
-    const [search, favorites, protections, duckAiInSearch, scheme] = await Promise.all(
-        [SECTION_PREFS.search, SECTION_PREFS.favorites, SECTION_PREFS.protections, DUCK_AI_IN_SEARCH_PREF, THEME_PREF].map(getPref),
+async function getTheme() {
+    // Only a damaged pref holds anything else.
+    return THEMES[/** @type {number} */ (await getPref(THEME_PREF))] ?? 'system';
+}
+
+/**
+ * @returns {Promise<WidgetConfig[]>} the page's widget configs for the browser's Sections
+ */
+async function getWidgetConfigs() {
+    const [search, favorites, protections] = await Promise.all(
+        [SECTION_PREFS.search, SECTION_PREFS.favorites, SECTION_PREFS.protections].map(getPref),
     );
-    return {
-        // Only a damaged pref holds anything else.
-        theme: THEMES[/** @type {number} */ (scheme)] ?? 'system',
-        sections: { search: search === true, favorites: favorites === true, protections: protections === true },
-        duckAiInSearch: duckAiInSearch === true,
-    };
+    return toWidgetConfigs({ search: search === true, favorites: favorites === true, protections: protections === true });
+}
+
+/**
+ * @returns the page's omnibar config for the browser's Duck.ai-in-search pref
+ */
+async function getOmnibarConfig() {
+    return { ...OMNIBAR_CONFIG, enableAi: (await getPref(DUCK_AI_IN_SEARCH_PREF)) === true };
 }
 
 /**
@@ -715,14 +724,6 @@ function toSectionsChange(configs) {
         change[section] = config.visibility === 'visible';
     }
     return change;
-}
-
-/**
- * @param {NewTabPageSettings} settings
- * @returns the page's omnibar config
- */
-function toOmnibarConfig(settings) {
-    return { ...OMNIBAR_CONFIG, enableAi: settings.duckAiInSearch };
 }
 
 /**
