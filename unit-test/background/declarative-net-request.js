@@ -9,6 +9,7 @@ import * as testConfig from '../data/extension-config.json';
 // eslint-disable-next-line no-restricted-syntax
 import * as tdsStorageStub from '../helpers/tds';
 import settings from '../../shared/js/background/settings';
+import { forgetExtensionVersion } from '../../shared/js/background/wrapper';
 import tabManager from '../../shared/js/background/tab-manager';
 import tdsStorage from '../../shared/js/background/storage/tds';
 import trackers from '../../shared/js/background/trackers';
@@ -212,6 +213,11 @@ describe('declarativeNetRequest', () => {
             version: extensionVersion,
             manifest_version: 3,
         }));
+        forgetExtensionVersion();
+    });
+
+    afterAll(() => {
+        forgetExtensionVersion();
     });
 
     beforeEach(() => {
@@ -402,6 +408,7 @@ describe('declarativeNetRequest', () => {
 
         // Extension has been updated, refresh rules again
         extensionVersion = TEST_EXTENION_VERSIONS[1];
+        forgetExtensionVersion();
         await updateConfiguration('tds', TEST_ETAGS[1]);
         expectState(
             {
