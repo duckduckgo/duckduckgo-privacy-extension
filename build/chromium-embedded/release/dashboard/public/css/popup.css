@@ -3181,7 +3181,13 @@ body.environment--macos, body.environment--windows {
   padding-top: 16px;
 }
 .environment--browser .primary-hero {
-  padding-top: 12px;
+  padding-top: 4px;
+}
+.environment--browser .primary-hero .key-insight--main {
+  padding-bottom: 8px;
+}
+.environment--browser .primary-hero .key-insight__domain {
+  margin-bottom: 4px;
 }
 
 body {
@@ -3379,6 +3385,9 @@ body.environment--macos, body.environment--browser, body.environment--windows, b
   aspect-ratio: 393/237;
   margin-left: auto;
   margin-right: auto;
+}
+.environment--browser .hero-blocked {
+  max-width: 220px;
 }
 @supports not (aspect-ratio: 1) {
   .hero-blocked::before {
@@ -5699,6 +5708,9 @@ body.environment--macos, body.environment--browser, body.environment--windows, b
 .email-alias {
   margin-bottom: var(--size-unit);
 }
+.environment--browser .email-alias {
+  margin-bottom: var(--size-unit-half);
+}
 
 .email-alias__button {
   display: block;
@@ -6074,7 +6086,7 @@ body.environment--macos, body.environment--browser, body.environment--windows, b
   margin-top: 16px;
 }
 .environment--browser .primary-protections {
-  margin-top: 12px;
+  margin-top: 8px;
 }
 .primary-protections .card-list--bordered {
   border: 0;
@@ -6103,6 +6115,13 @@ body.environment--macos, body.environment--browser, body.environment--windows, b
 }
 .environment--ios .primary-protections .text--center, .environment--android .primary-protections .text--center {
   padding: 12px 4px;
+}
+.environment--browser .primary-protections .text--center {
+  padding: 0 4px;
+}
+.environment--browser .primary-protections .text--center .link-action--rounded {
+  padding-top: 10px;
+  padding-bottom: 10px;
 }
 
 .textarea {
