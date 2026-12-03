@@ -2,6 +2,7 @@ import { test, expect } from './helpers/playwrightHarness';
 import backgroundWait from './helpers/backgroundWait';
 import { routeFromLocalhost } from './helpers/testPages';
 import { overridePrivacyConfig } from './helpers/testConfig';
+import { getPlatform, isChromiumEmbedded } from './helpers/platform';
 
 const testSite = 'https://privacy-test-pages.site/privacy-protections/request-blocking/';
 
@@ -16,10 +17,14 @@ test.describe('Test privacy dashboard', () => {
         await page.bringToFront();
         await page.click('#start');
 
-        const panelUrl = await backgroundPage.evaluate(async () => {
-            const currentTab = await globalThis.dbg.utils.getCurrentTab();
-            return chrome.runtime.getURL(`dashboard/html/browser.html?tabId=${currentTab.id}`);
-        });
+        const panelUrl = await backgroundPage.evaluate(
+            async (defaultPopupKey) => {
+                const currentTab = await globalThis.dbg.utils.getCurrentTab();
+                const popup = chrome.runtime.getManifest()[defaultPopupKey].default_popup;
+                return chrome.runtime.getURL(`${popup}?tabId=${currentTab.id}`);
+            },
+            getPlatform() === 'firefox' ? 'browser_action' : 'action',
+        );
 
         const panel = await context.newPage();
         await panel.goto(panelUrl);
@@ -27,6 +32,26 @@ test.describe('Test privacy dashboard', () => {
 
         const links = await linksText(panel);
         expect(links).toEqual(['Connection Is Encrypted', 'Requests Blocked from Loading', 'No Third-Party Requests Found']);
+
+        if (isChromiumEmbedded()) {
+            await expect(panel.locator('body')).toHaveClass(/appearance--windows/);
+            await expect(panel.locator('.primary-hero')).toHaveCSS('padding-top', '16px');
+            await expect(panel.locator('.search')).toBeHidden();
+
+            const body = panel.locator('body');
+            const popupHeight = () => body.evaluate((element) => element.offsetHeight);
+            const primaryHeight = await popupHeight();
+            expect(primaryHeight).toBeGreaterThan(0);
+            expect(primaryHeight).toBeLessThanOrEqual(600);
+
+            await panel.locator('[aria-label="View Connection Information"]').click();
+            await expect(panel.locator('[data-current="true"] [data-page="connection"]')).toBeVisible();
+            await expect.poll(popupHeight).toBeGreaterThan(0);
+            await expect.poll(popupHeight).toBeLessThan(primaryHeight);
+
+            await panel.locator('[data-current="true"] .top-nav__back').click();
+            await expect.poll(popupHeight).toBe(primaryHeight);
+        }
     });
 });
 

@@ -69,7 +69,7 @@ const CONTENT_SCOPE_SCRIPTS_BUILDS = { chrome: 'chrome-mv3', firefox: 'firefox' 
  * @property {{in: string, out: string}[]} jsBundles
  * @property {{in: string, out: string}[]} scssBundles
  * @property {string[]} [htmlExcludes] Pages under shared/html not to ship.
- * @property {string} [dashboardCss] Extra CSS appended to the dashboard popup stylesheet.
+ * @property {boolean} [windowsDashboard] Includes a popup with Windows styling and extension messaging.
  * @property {boolean} [filesGni] Release builds list their files in files.gni.
  */
 
@@ -108,8 +108,7 @@ const BROWSER_PROFILES = {
         jsBundles: [...only(JS_BUNDLES, ['background', 'devtools-panel', 'list-editor', 'rollouts', 'content-scripts/cpm'])],
         scssBundles: only(SCSS_BUNDLES, ['base.css']),
         htmlExcludes: ['background.html', 'feedback.html', 'fire.html', 'options.html', 'tracker-stats.html'],
-        // No options page, so hide the dashboard's settings cog (matches Windows).
-        dashboardCss: '.cog-button { display: none; }\n',
+        windowsDashboard: true,
         filesGni: true,
     },
 };

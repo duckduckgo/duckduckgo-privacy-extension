@@ -14,7 +14,7 @@
     },
     "action": {
         "default_icon": "img/icon_browser_action.png",
-        "default_popup": "dashboard/html/browser.html"
+        "default_popup": "dashboard/html/chromium-embedded.html"
     },
     "chrome_url_overrides": {
         "newtab": "ntp/index.html"
