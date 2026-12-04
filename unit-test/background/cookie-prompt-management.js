@@ -26,10 +26,6 @@ function createMockMessaging({ autoconsentEnabledForSite = true, autoconsentSett
         checkSubfeatureEnabled: jasmine.createSpy('checkSubfeatureEnabled').and.returnValue(Promise.resolve(subfeatureEnabled)),
         sendPixel: jasmine.createSpy('sendPixel').and.returnValue(Promise.resolve()),
         reportCoverage: jasmine.createSpy('reportCoverage').and.returnValue(Promise.resolve()),
-        setDiagnosticsErrorHandler: jasmine.createSpy('setDiagnosticsErrorHandler').and.callFake((handler) => {
-            mockMessaging.diagnosticsErrorHandler = handler;
-        }),
-        diagnosticsErrorHandler: null,
         refreshRemoteConfig: jasmine.createSpy('refreshRemoteConfig').and.returnValue(
             Promise.resolve({
                 version: 1,
@@ -98,7 +94,6 @@ describe('CookiePromptManagement', () => {
                     consentRule: null,
                     consentHeuristicEnabled: null,
                     cpmStage: 'config_unavailable',
-                    cpmErrors: [],
                     cpmConfigVersion: 'unknown',
                 }),
             );
@@ -130,7 +125,6 @@ describe('CookiePromptManagement', () => {
                     consentManaged: false,
                     consentHeuristicEnabled: null,
                     cpmStage: 'settings_missing',
-                    cpmErrors: [],
                     cpmConfigVersion: '7',
                 }),
             );
@@ -149,7 +143,6 @@ describe('CookiePromptManagement', () => {
                     consentManaged: false,
                     consentHeuristicEnabled: true,
                     cpmStage: 'setting_disabled',
-                    cpmErrors: [],
                     cpmConfigVersion: '1',
                 }),
             );
@@ -168,7 +161,6 @@ describe('CookiePromptManagement', () => {
                     consentManaged: false,
                     consentHeuristicEnabled: true,
                     cpmStage: 'site_disabled',
-                    cpmErrors: [],
                     cpmConfigVersion: '1',
                 }),
             );
@@ -191,7 +183,6 @@ describe('CookiePromptManagement', () => {
                     consentManaged: false,
                     consentHeuristicEnabled: true,
                     cpmStage: 'init_received',
-                    cpmErrors: [],
                     cpmConfigVersion: '1',
                 }),
             );
@@ -215,19 +206,20 @@ describe('CookiePromptManagement', () => {
                 jasmine.objectContaining({
                     consentManaged: false,
                     cpmStage: 'popup_found',
-                    cpmErrors: [],
                     cpmConfigVersion: '1',
                 }),
             );
         });
 
-        it('reports multiple_cmps when multiple CMPs are detected', async () => {
+        it('does not refresh the dashboard state when multiple CMPs are detected', async () => {
             const mockMessaging = createMockMessaging();
             const cpm = new CookiePromptManagement({ cpmMessaging: mockMessaging });
             await cpm.remoteConfigJson;
 
             const handler = messageHandlers.autoconsent;
             await handler({}, makeSender({ frameId: 0 }), { autoconsentPayload: makeInitMessage() });
+            await cpm.modifyCpmState(() => {});
+            const refreshCount = mockMessaging.refreshDashboardState.calls.count();
             await handler({}, makeSender({ frameId: 0 }), {
                 autoconsentPayload: {
                     type: 'autoconsentError',
@@ -237,110 +229,7 @@ describe('CookiePromptManagement', () => {
                 },
             });
 
-            expect(latestDashboardState(mockMessaging)).toEqual(
-                jasmine.objectContaining({
-                    consentManaged: false,
-                    cpmStage: 'init_received',
-                    cpmErrors: ['multiple_cmps'],
-                    cpmConfigVersion: '1',
-                }),
-            );
-        });
-
-        it('includes native message errors from the diagnostics error handler', async () => {
-            const mockMessaging = createMockMessaging();
-            const cpm = new CookiePromptManagement({ cpmMessaging: mockMessaging });
-            await cpm.remoteConfigJson;
-
-            const handler = messageHandlers.autoconsent;
-            await handler({}, makeSender({ frameId: 0 }), { autoconsentPayload: makeInitMessage() });
-            mockMessaging.diagnosticsErrorHandler(1, 'tab_isFeatureEnabled');
-            await handler({}, makeSender({ frameId: 0 }), {
-                autoconsentPayload: {
-                    type: 'popupFound',
-                    cmp: 'test-cmp',
-                },
-            });
-
-            expect(latestDashboardState(mockMessaging)).toEqual(
-                jasmine.objectContaining({
-                    cpmStage: 'popup_found',
-                    cpmErrors: ['tab_isFeatureEnabled'],
-                    cpmConfigVersion: '1',
-                }),
-            );
-        });
-
-        it('deduplicates cpmErrors in dashboard state', async () => {
-            const mockMessaging = createMockMessaging();
-            const cpm = new CookiePromptManagement({ cpmMessaging: mockMessaging });
-            await cpm.remoteConfigJson;
-            mockMessaging.diagnosticsErrorHandler(1, 'tab_isFeatureEnabled');
-            mockMessaging.diagnosticsErrorHandler(1, 'tab_isFeatureEnabled');
-            await cpm.modifyCpmState(() => {});
-
-            const handler = messageHandlers.autoconsent;
-            const multipleCmpsMessage = {
-                autoconsentPayload: {
-                    type: 'autoconsentError',
-                    details: {
-                        msg: 'Found multiple CMPs',
-                    },
-                },
-            };
-            await handler({}, makeSender({ frameId: 0 }), multipleCmpsMessage);
-            await handler({}, makeSender({ frameId: 0 }), multipleCmpsMessage);
-
-            expect(latestDashboardState(mockMessaging)).toEqual(
-                jasmine.objectContaining({
-                    cpmErrors: ['tab_isFeatureEnabled', 'multiple_cmps'],
-                }),
-            );
-        });
-
-        it('restores persisted dashboard errors as arrays', async () => {
-            const mockMessaging = createMockMessaging();
-            const cpm = new CookiePromptManagement({ cpmMessaging: mockMessaging });
-            await cpm.remoteConfigJson;
-
-            await cpm.recordCpmDiagnosticError(1, 'tab_isFeatureEnabled');
-            await cpm.recordCpmDiagnosticError(null, 'glob_getResourceIfNew');
-            await cpm.updateCpmDashboardState(1, { cpmStage: 'popup_found', cpmConfigVersion: '1' });
-
-            expect(sessionStorageFallback.get('cpmState').dashboardStates['1'].cpmErrors).toEqual([
-                'glob_getResourceIfNew',
-                'tab_isFeatureEnabled',
-            ]);
-            expect(sessionStorageFallback.get('cpmState').globalErrors).toEqual(['glob_getResourceIfNew']);
-
-            Object.keys(messageHandlers).forEach((k) => delete messageHandlers[k]);
-            const restoredCpm = new CookiePromptManagement({ cpmMessaging: createMockMessaging() });
-            const restoredState = await restoredCpm.getCpmState();
-
-            expect(restoredState.dashboardStates['1'].cpmErrors).toEqual(['glob_getResourceIfNew', 'tab_isFeatureEnabled']);
-            expect(restoredState.globalErrors).toEqual(new Set(['glob_getResourceIfNew']));
-        });
-
-        it('merges global errors into the next tab dashboard update', async () => {
-            const mockMessaging = createMockMessaging();
-            const cpm = new CookiePromptManagement({ cpmMessaging: mockMessaging });
-            await cpm.remoteConfigJson;
-
-            mockMessaging.diagnosticsErrorHandler(null, 'glob_getResourceIfNew');
-            await cpm.modifyCpmState(() => {});
-
-            const handler = messageHandlers.autoconsent;
-            await handler({}, makeSender({ frameId: 0 }), { autoconsentPayload: makeInitMessage() });
-            await cpm.modifyCpmState(() => {});
-            await Promise.resolve();
-
-            expect(latestDashboardState(mockMessaging)).toEqual(
-                jasmine.objectContaining({
-                    cpmStage: 'init_received',
-                    cpmErrors: ['glob_getResourceIfNew'],
-                    cpmConfigVersion: '1',
-                }),
-            );
+            expect(mockMessaging.refreshDashboardState.calls.count()).toBe(refreshCount);
         });
 
         it('reports optout_failed when opt out fails', async () => {
@@ -942,7 +831,6 @@ describe('CookiePromptManagement', () => {
                 detectionCache: { patterns: [], both: [], onlyRules: [] },
                 summaryEvents: { init: 3, done: 1 },
                 dashboardStates: {},
-                globalErrors: [],
             });
             const mockMessaging = createMockMessaging();
             const cpm = new CookiePromptManagement({ cpmMessaging: mockMessaging, siteRankLookup: createSiteRankLookup() });
@@ -1038,7 +926,6 @@ describe('CookiePromptManagement', () => {
                 summaryEvents: {},
                 summaryEventsByRank: { other: { init: 1, 'detected-by-patterns': 1, 'detected-by-both': 3 } },
                 dashboardStates: {},
-                globalErrors: [],
             });
             const mockMessaging = createMockMessaging();
             const cpm = new CookiePromptManagement({ cpmMessaging: mockMessaging, siteRankLookup: createSiteRankLookup() });
