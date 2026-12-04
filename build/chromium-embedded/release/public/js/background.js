@@ -34749,14 +34749,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       window.OneTrust.RejectAll();
       return true;
     },
-    EVAL_NHNIEUWS_TEST: () => !!localStorage.getItem("psh:cookies-seen"),
     EVAL_OSANO_DETECT: () => !!window.Osano?.cm?.dialogOpen,
     EVAL_PANDECTES_TEST: () => document.cookie.includes("_pandectes_gdpr=") && JSON.parse(
       atob(
         document.cookie.split(";").find((s) => s.trim().startsWith("_pandectes_gdpr")).split("=")[1]
       )
     ).status === "deny",
-    EVAL_POSTHOG_TEST: () => localStorage.getItem("cookie_consent") === "acknowledged",
+    EVAL_PORSCHE_USERCENTRICS_TEST: () => JSON.parse(localStorage.getItem("uc_settings")).services.some((s) => !s.status),
     EVAL_POVR_GOBACK: () => window.history.back() || true,
     EVAL_PUBTECH_0: () => document.cookie.includes("euconsent-v2") && (document.cookie.match(/.YAAAAAAAAAAA/) || document.cookie.match(/.aAAAAAAAAAAA/) || document.cookie.match(/.YAAACFgAAAAA/)),
     EVAL_SHOPIFY_TEST: () => document.cookie.includes("gdpr_cookie_consent=0") || document.cookie.includes("_tracking_consent=") && JSON.parse(
@@ -34764,6 +34763,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         document.cookie.split(";").find((s) => s.trim().startsWith("_tracking_consent")).split("=")[1]
       )
     ).purposes.a === false,
+    EVAL_SKYSCANNER_TEST: () => {
+      const value = document.cookie.match(/_ketch_consent_v1_=([^;]+)/)?.[1];
+      try {
+        return JSON.parse(atob(decodeURIComponent(value))).advertising_and_related_technologies.status === "denied";
+      } catch (e) {
+        return false;
+      }
+    },
     EVAL_SIRDATA_UNBLOCK_SCROLL: () => {
       document.documentElement.classList.forEach((cls) => {
         if (cls.startsWith("sd-cmp-")) document.documentElement.classList.remove(cls);
@@ -34809,6 +34816,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     EVAL_TESTCMP_STEP: () => !!document.querySelector("#reject-all"),
     EVAL_TESTCMP_0: () => window.results.results[0] === "button_clicked",
     EVAL_TESTCMP_COSMETIC_0: () => window.results.results[0] === "banner_hidden",
+    EVAL_TRANSCEND_POPUP_OPEN: () => {
+      if (typeof window.transcend?.getViewState !== "function") return true;
+      return !["Hidden", "Closed", "Collapsed"].includes(window.transcend.getViewState());
+    },
+    // hide through the Transcend API, so the site can still reopen its consent settings
+    EVAL_TRANSCEND_HIDE: () => {
+      if (typeof window.transcend?.hideConsentManager !== "function") return false;
+      window.transcend.hideConsentManager();
+      return true;
+    },
     // Same handler the banner buttons call; which button refuses differs per template.
     EVAL_TRUSTCOMMANDER_BANNER_SHOWN: () => {
       const wrapper = document.getElementById("tc-privacy-wrapper");
@@ -35060,6 +35077,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "\u540C\u610F\u3057\u306A\u3044",
     "\u540C\u610F\u3057\u307E\u305B\u3093"
   ];
+  var REJECT_PATTERNS_CHINESE = [
+    // e.g. "拒绝", "拒绝所有", "全部拒绝", "拒絕所有 cookie"
+    /^(全部|所有)?拒[绝絕](全部|所有)?\s?(cookies?)?$/
+  ];
   var REJECT_PATTERNS = [
     ...REJECT_PATTERNS_ENGLISH,
     ...REJECT_PATTERNS_DUTCH,
@@ -35081,7 +35102,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     ...REJECT_PATTERNS_RUSSIAN,
     ...REJECT_PATTERNS_TURKISH,
     ...REJECT_PATTERNS_INDONESIAN,
-    ...REJECT_PATTERNS_JAPANESE
+    ...REJECT_PATTERNS_JAPANESE,
+    ...REJECT_PATTERNS_CHINESE
   ];
   var COOKIE_CHOICE = [
     "\\b(?:accept|reject|decline|refuse|deny|allow|manage|customi[sz]e)\\b[^\\n]{0,25}\\bcookies?\\b",
@@ -36233,6 +36255,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     showAiSetting: false,
     enableRecentAiChats: false
   };
+  var BROWSER_SETTINGS = {
+    widgets_setConfig: "widgets_onConfigUpdated",
+    customizer_setTheme: "customizer_onThemeUpdate",
+    omnibar_setConfig: "omnibar_onConfigUpdate"
+  };
+  var PREF_UPDATES = {
+    ...Object.fromEntries(Object.values(SECTION_PREFS).map((pref) => [pref, BROWSER_SETTINGS.widgets_setConfig])),
+    [THEME_PREF]: BROWSER_SETTINGS.customizer_setTheme,
+    [DUCK_AI_IN_SEARCH_PREF]: BROWSER_SETTINGS.omnibar_setConfig
+  };
   var DEFAULT_CUSTOMIZER = { userColor: null, background: { kind: "default" }, userImages: [] };
   var DEFAULT_FAVORITES_CONFIG = { expansion: "expanded" };
   var DEFAULT_PROTECTIONS_CONFIG = { expansion: "expanded", feed: "privacy-stats" };
@@ -36265,6 +36297,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     changedDomains = /* @__PURE__ */ new Set();
     /**
+     * The updates for the browser's settings waiting to be sent to the pages.
+     * @type {Set<string>}
+     */
+    queuedSettingsUpdates = /* @__PURE__ */ new Set();
+    /**
      * @param {{
      *  settings: Settings,
      *  newTabTrackerStats: NewTabTrackerStats,
@@ -36285,6 +36322,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           }
         });
       });
+      if (chrome.settingsPrivate?.onPrefsChanged) {
+        chrome.settingsPrivate.onPrefsChanged.addListener((prefs) => this.queueBrowserSettingsPush(prefs.map(({ key }) => key)));
+      } else {
+        console.error("chrome.settingsPrivate.onPrefsChanged is unavailable: open New Tab Pages will not see their settings change");
+      }
       if (chrome.ddg?.onFavoritesChanged) {
         chrome.ddg.onFavoritesChanged.addListener(async () => {
           try {
@@ -36411,12 +36453,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     async handleNotification(method2, params, port) {
       switch (method2) {
+        // The browser stores these, and tells the worker each change, which every open
+        // page is then sent.
         case "widgets_setConfig":
-          await this.setWidgetConfigs(params);
-          break;
         case "customizer_setTheme":
-          await setTheme(params?.theme);
-          this.pushSubscriptionEvent("customizer_onThemeUpdate", params);
+        case "omnibar_setConfig":
+          try {
+            await setBrowserSetting(method2, params);
+          } catch (e) {
+            if (port) {
+              await this.pushBrowserSettings([BROWSER_SETTINGS[method2]], port);
+            }
+            throw e;
+          }
           break;
         case "contextMenu": {
           const tabId = port?.sender?.tab?.id;
@@ -36433,24 +36482,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
               checked: configs.some((config2) => config2.id === id && config2.visibility === "visible")
             }))
           );
-          if (chosen) {
-            await this.setWidgetConfigs(
-              (await getWidgetConfigs()).map(
-                (config2) => config2.id === chosen ? { ...config2, visibility: config2.visibility === "visible" ? "hidden" : "visible" } : config2
-              )
-            );
+          const section = chosen && WIDGET_SECTIONS[chosen];
+          if (section) {
+            await setPref(SECTION_PREFS[section], await getPref(SECTION_PREFS[section]) !== true);
           }
           break;
         }
         // Omnibar
-        case "omnibar_setConfig":
-          if (params?.enableAi !== void 0) {
-            if (typeof params.enableAi !== "boolean") {
-              throw new Error("enableAi must be a boolean");
-            }
-            await setPref(DUCK_AI_IN_SEARCH_PREF, params.enableAi);
-          }
-          break;
         case "omnibar_submitSearch":
           if (typeof params?.term === "string") {
             this.openUrl(`${SEARCH_URL}?q=${encodeURIComponent(params.term)}`, params?.target, port);
@@ -36563,21 +36601,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
     }
     /**
-     * As on Windows, every open page is sent the new config, the sender included,
-     * once the browser has stored it. The browser stores each Section as its own
-     * pref, so the pages are sent one config once all of them are set, never one
-     * with only some of them changed.
-     * @param {WidgetConfig[]} configs
+     * Sends the pages the browser's settings, as the browser's changes to them would be.
+     * @param {string[]} [subscriptionNames] - the updates to send, by default all of them
+     * @param {Port} [port] - the one page to send them to, instead of every open page
      */
-    async setWidgetConfigs(configs) {
-      const change = toSectionsChange(configs);
-      await Promise.all(
-        Object.entries(change).map(([section, visible]) => setPref(SECTION_PREFS[
-          /** @type {keyof Sections} */
-          section
-        ], visible))
-      );
-      this.pushSubscriptionEvent("widgets_onConfigUpdated", configs);
+    async pushBrowserSettings(subscriptionNames = Object.values(BROWSER_SETTINGS), port) {
+      try {
+        const getters = {
+          widgets_onConfigUpdated: getWidgetConfigs,
+          customizer_onThemeUpdate: async () => ({ theme: await getTheme() }),
+          omnibar_onConfigUpdate: getOmnibarConfig
+        };
+        const updates = await Promise.all(subscriptionNames.map((name) => getters[name]()));
+        subscriptionNames.forEach((name, i) => this.pushSubscriptionEvent(name, updates[i], port));
+      } catch (e) {
+        console.error("NTP: the browser's settings were not sent to the pages:", e);
+      }
+    }
+    /**
+     * Sends every open page the updates for the prefs `keys`, which the browser reports
+     * changed. The browser reports each pref on its own, so a change to several Sections
+     * arrives as several reports, but the pages are sent the prefs as they are now, read
+     * once the reports that arrive together are in, never a change half made: the
+     * worker sets the Sections of one change all at once, so by the time the first
+     * report arrives, the browser has the rest of the change to apply ahead of the read.
+     * @param {string[]} keys
+     */
+    queueBrowserSettingsPush(keys) {
+      const names = keys.map((key) => PREF_UPDATES[key]).filter(Boolean);
+      if (!names.length) return;
+      const queued = this.queuedSettingsUpdates.size > 0;
+      names.forEach((name) => this.queuedSettingsUpdates.add(name));
+      if (queued) return;
+      setTimeout(() => {
+        const updates = [...this.queuedSettingsUpdates];
+        this.queuedSettingsUpdates.clear();
+        this.pushBrowserSettings(updates);
+      });
     }
     /**
      * @returns {ProtectionsData}
@@ -36682,12 +36742,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
     }
     /**
-     * Broadcast a subscription event to every open New Tab Page. Rejects when none is open.
+     * Broadcast a subscription event to every open New Tab Page, or send it to the one on `port`.
      * @param {string} subscriptionName
      * @param {unknown} params
+     * @param {Port} [port]
      */
-    pushSubscriptionEvent(subscriptionName, params) {
-      import_webextension_polyfill25.default.runtime.sendMessage({ context: SPECIAL_PAGES_MESSAGING_CONTEXT, featureName: NTP_FEATURE_NAME, subscriptionName, params }).catch(() => {
+    pushSubscriptionEvent(subscriptionName, params, port) {
+      const msg = { context: SPECIAL_PAGES_MESSAGING_CONTEXT, featureName: NTP_FEATURE_NAME, subscriptionName, params };
+      if (port) {
+        port.postMessage(msg);
+        return;
+      }
+      import_webextension_polyfill25.default.runtime.sendMessage(msg).catch(() => {
       });
     }
   };
@@ -36761,6 +36827,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       change[section] = config2.visibility === "visible";
     }
     return change;
+  }
+  async function setBrowserSetting(method2, params) {
+    switch (method2) {
+      case "widgets_setConfig": {
+        const change = toSectionsChange(params);
+        await Promise.all(
+          Object.entries(change).map(
+            ([section, visible]) => setPref(SECTION_PREFS[
+              /** @type {keyof Sections} */
+              section
+            ], visible)
+          )
+        );
+        return;
+      }
+      case "customizer_setTheme":
+        return setTheme(params?.theme);
+      case "omnibar_setConfig":
+        if (params?.enableAi !== void 0) {
+          if (typeof params.enableAi !== "boolean") {
+            throw new Error("enableAi must be a boolean");
+          }
+          return setPref(DUCK_AI_IN_SEARCH_PREF, params.enableAi);
+        }
+    }
   }
   function siteUrl(domain, site) {
     return `${site.pages.some((page) => page.url.startsWith("https:")) ? "https" : "http"}://${domain}/`;

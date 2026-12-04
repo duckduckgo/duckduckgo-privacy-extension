@@ -404,14 +404,13 @@
       window.OneTrust.RejectAll();
       return true;
     },
-    EVAL_NHNIEUWS_TEST: () => !!localStorage.getItem("psh:cookies-seen"),
     EVAL_OSANO_DETECT: () => !!window.Osano?.cm?.dialogOpen,
     EVAL_PANDECTES_TEST: () => document.cookie.includes("_pandectes_gdpr=") && JSON.parse(
       atob(
         document.cookie.split(";").find((s) => s.trim().startsWith("_pandectes_gdpr")).split("=")[1]
       )
     ).status === "deny",
-    EVAL_POSTHOG_TEST: () => localStorage.getItem("cookie_consent") === "acknowledged",
+    EVAL_PORSCHE_USERCENTRICS_TEST: () => JSON.parse(localStorage.getItem("uc_settings")).services.some((s) => !s.status),
     EVAL_POVR_GOBACK: () => window.history.back() || true,
     EVAL_PUBTECH_0: () => document.cookie.includes("euconsent-v2") && (document.cookie.match(/.YAAAAAAAAAAA/) || document.cookie.match(/.aAAAAAAAAAAA/) || document.cookie.match(/.YAAACFgAAAAA/)),
     EVAL_SHOPIFY_TEST: () => document.cookie.includes("gdpr_cookie_consent=0") || document.cookie.includes("_tracking_consent=") && JSON.parse(
@@ -419,6 +418,14 @@
         document.cookie.split(";").find((s) => s.trim().startsWith("_tracking_consent")).split("=")[1]
       )
     ).purposes.a === false,
+    EVAL_SKYSCANNER_TEST: () => {
+      const value = document.cookie.match(/_ketch_consent_v1_=([^;]+)/)?.[1];
+      try {
+        return JSON.parse(atob(decodeURIComponent(value))).advertising_and_related_technologies.status === "denied";
+      } catch (e) {
+        return false;
+      }
+    },
     EVAL_SIRDATA_UNBLOCK_SCROLL: () => {
       document.documentElement.classList.forEach((cls) => {
         if (cls.startsWith("sd-cmp-")) document.documentElement.classList.remove(cls);
@@ -464,6 +471,16 @@
     EVAL_TESTCMP_STEP: () => !!document.querySelector("#reject-all"),
     EVAL_TESTCMP_0: () => window.results.results[0] === "button_clicked",
     EVAL_TESTCMP_COSMETIC_0: () => window.results.results[0] === "banner_hidden",
+    EVAL_TRANSCEND_POPUP_OPEN: () => {
+      if (typeof window.transcend?.getViewState !== "function") return true;
+      return !["Hidden", "Closed", "Collapsed"].includes(window.transcend.getViewState());
+    },
+    // hide through the Transcend API, so the site can still reopen its consent settings
+    EVAL_TRANSCEND_HIDE: () => {
+      if (typeof window.transcend?.hideConsentManager !== "function") return false;
+      window.transcend.hideConsentManager();
+      return true;
+    },
     // Same handler the banner buttons call; which button refuses differs per template.
     EVAL_TRUSTCOMMANDER_BANNER_SHOWN: () => {
       const wrapper = document.getElementById("tc-privacy-wrapper");
@@ -518,7 +535,7 @@
     /accept all cookies/gi,
     /\breject non-(?:essential|necessary)\b/gi,
     /\bwhich (?:types? of )?cookies (?:that )?you (?:accept|allow|want)\b/gi,
-    /\bstores? cookies on your (?:device|computer|browser)\b/gi,
+    /\b(?:stores?|places?) cookies on your (?:device|computer|browser)\b/gi,
     /\byour consent to (?:collect|use|store|process|set)\b/gi,
     /\byou agree to (?:our |the )?cookie use\b/gi,
     /\bblocking some types of cookies\b/gi,
@@ -535,6 +552,8 @@
     /we are using cookies/gi,
     USE_OF_COOKIES,
     /website uses cookies to enhance your browsing experience/gi,
+    // Google's standard notice: "<site> uses cookies from Google to deliver and enhance the quality of its services"
+    /uses cookies from google to deliver/gi,
     /(?:this|our) (?:web)?site.{0,100}cookies/gi,
     /cookies (?:and|or) .{0,100} technologies/gi,
     /such as cookies/gi,
@@ -554,6 +573,8 @@
     // "technologies like cookies", in each language
     /\btechnolog(?:ies|ien|ieën|ías|ie) (?:like|such as|wie|zoals|como(?: las)?|telles que(?: les)?|come(?: i)?) cookies?\b/gi,
     /\buses (?:\S+ ){0,2}cookies\b/gi,
+    // any subject: "X and the page you're visiting use cookies to keep things working"; articles explain cookies this way too
+    { pattern: /\buse cookies to (?:keep|measure|show|remember|improve|personali[sz]e|analy[sz]e|understand)\b/gi, input: "popup" },
     /\b(?:like|want) to (?:use|set) (?:\S+ ){0,2}cookies\b/gi,
     /\b(?:optional|additional|non-essential) cookies\b/gi,
     /\bstoring of cookies\b|\bplaced cookies\b/gi,
@@ -575,6 +596,8 @@
     /\bwe have cookies\b/gi,
     /\b(?:revoke|withdraw) your consent at any time\b|\beinwilligung jederzeit widerrufen\b/gi,
     /\bwe use (?:[\w-]+ )?analytics (?:to|for)\b|\bwe use google analytics\b.{0,100}\bcookie/gi,
+    // short mobile notices: "Cookies for visit statistics."
+    { pattern: /\bcookies? for (?:\S+ ){0,2}(?:statistics|statistical|analytics)\b/gi, input: "popup" },
     /\b(?:con|senza) il (?:tuo|vostro) consenso\b/gi,
     /\baccept or (?:reject|decline) (?:all |optional |non-essential )?cookies\b/gi,
     // the consent choice itself, as in FR/IT/ES: "continuer sans accepter"
@@ -740,6 +763,7 @@
     // examples:
     //  wykorzystuje pliki cookie (uses cookies)
     //  Wykorzystujemy informacje w plikach cookie (We use information in cookies)
+    //  akceptujesz użycie ciasteczek (you accept the use of cookies)
     /(używamy|stosujemy|stosuje|wykorzystujemy|wykorzyst(uje|ywane))( są)?.{0,20} plik(i|ów|ach) [„"]?cookie/gi,
     /(używać|używamy).{0,80} (ciasteczek|cookie)/gi,
     /cele przetwarzania twoich danych przez zaufanych partnerów iab/gi,
@@ -758,6 +782,7 @@
     /uzyskujemy dostęp i przechowujemy informacje na urządzeniu/gi,
     /używa(?:ją)? plik[ió]w? cookie/gi,
     /używamy plików.{0,20}cookie/gi,
+    /(użyci[ea]|używani[ea]|wykorzystywani[ea]|stosowani[ea]) (ciasteczek|plików cookie)/gi,
     /wykorzystują .{0,100}cookie/gi,
     /za pomocą plików cookies.{0,100} my lub nasi partnerzy/gi,
     /zgodą my i nasi partnerzy możemy wykorzystywać precyzyjne dane geolokalizacyjne i identyfikację/gi,
@@ -844,9 +869,12 @@
     /(?:cookie|クッキー).{0,20}を(?:使用|利用)/gi,
     // e.g. "閲覧履歴を外部サービスに送信"
     /(?:閲覧履歴|端末情報|利用者情報).{0,30}を外部(?:サービス|事業者|に|へ)/gi,
+    // Chinese (ZH), traditional and simplified
+    // e.g. "我們使用Cookies為您提供更好的體驗", "本网站使用 cookie", "我们利用cookies和类似的技术"
+    /(?:我們|我们|網站|网站|本站)(?:會|会)?(?:使用|利用)\s?cookies?/gi,
     // Danish (DA)
-    // e.g. "vi bruger cookies", "hjemmesiden bruger cookies til at ..."
-    /\b(?:bruger|anvender|benytter) cookies\b/gi,
+    // e.g. "vi bruger cookies", "hjemmesiden bruger cookies til at ...", "vi bruger nødvendige sessionscookies"
+    /\b(?:bruger|anvender|benytter) (?:\S+ ){0,2}?\S*cookies\b/gi,
     // Norwegian (NO)
     // e.g. "vi bruker informasjonskapsler", "kan vi bruke valgfrie informasjonskapsler", "nettstedet bruker cookies"
     /\b(?:vi|nettstedet|nettsiden|siden)\s+bruker?\s.{0,60}?(?:informasjonskapsler|cookies)/gi,
@@ -1085,6 +1113,10 @@
     "\u540C\u610F\u3057\u306A\u3044",
     "\u540C\u610F\u3057\u307E\u305B\u3093"
   ];
+  var REJECT_PATTERNS_CHINESE = [
+    // e.g. "拒绝", "拒绝所有", "全部拒绝", "拒絕所有 cookie"
+    /^(全部|所有)?拒[绝絕](全部|所有)?\s?(cookies?)?$/
+  ];
   var REJECT_PATTERNS = [
     ...REJECT_PATTERNS_ENGLISH,
     ...REJECT_PATTERNS_DUTCH,
@@ -1106,7 +1138,8 @@
     ...REJECT_PATTERNS_RUSSIAN,
     ...REJECT_PATTERNS_TURKISH,
     ...REJECT_PATTERNS_INDONESIAN,
-    ...REJECT_PATTERNS_JAPANESE
+    ...REJECT_PATTERNS_JAPANESE,
+    ...REJECT_PATTERNS_CHINESE
   ];
   var BUTTON_NEVER_MATCH_PATTERNS = [
     // text of several concatenated buttons, or popup body text rather than a button
@@ -1520,7 +1553,9 @@
     // Japanese (JA)
     // e.g. "閉じる" (close), "確認" / "確認しました" (confirmed), "了解" (understood), "確認して閉じる";
     // not "同意して閉じる" (agree and close) or the verb "確認する" (confirm)
-    /^(確認|了解)(しました)?$|^((確認|了解)して)?閉じる$/
+    /^(確認|了解)(しました)?$|^((確認|了解)して)?閉じる$/,
+    // Chinese (ZH), e.g. "我知道了" / "知道了" (got it), "我了解了" (understood)
+    /^(我)?(知道了|了解了?|明白了?)[!！.。]*$/
   ];
   var COOKIE_CHOICE = [
     "\\b(?:accept|reject|decline|refuse|deny|allow|manage|customi[sz]e)\\b[^\\n]{0,25}\\bcookies?\\b",
@@ -1659,6 +1694,7 @@
     ["we are using cookies"],
     ["use of cookies"],
     ["website uses cookies to enhance your browsing experience"],
+    ["uses cookies from google to deliver"],
     ["cookies"],
     [" technologies"],
     ["such as cookies"],
@@ -1675,6 +1711,7 @@
     ["partner"],
     ["technolog"],
     ["cookies"],
+    ["use cookies to "],
     ["cookies"],
     ["optional", "additional", "non-essential"],
     ["storing of cookies", "placed cookies"],
@@ -1693,6 +1730,7 @@
     ["we have cookies"],
     [" your consent at any time", "einwilligung jederzeit widerrufen"],
     ["analytics ", "we use google analytics"],
+    ["statistics", "statistical", "analytics"],
     [" consenso"],
     ["accept or "],
     ["continue without accepting"],
@@ -1853,6 +1891,7 @@
     ["uzyskujemy dost\u0119p i przechowujemy informacje na urz\u0105dzeniu"],
     [" cookie"],
     ["u\u017Cywamy plik\xF3w"],
+    ["ciasteczek", "plik\xF3w cookie"],
     ["wykorzystuj\u0105 "],
     ["za pomoc\u0105 plik\xF3w cookies"],
     ["zgod\u0105 my i nasi partnerzy mo\u017Cemy wykorzystywa\u0107 precyzyjne dane geolokalizacyjne i identyfikacj\u0119"],
@@ -1916,7 +1955,8 @@
     ["tekniker "],
     ["cookie", "\u30AF\u30C3\u30AD\u30FC"],
     ["\u95B2\u89A7\u5C65\u6B74", "\u7AEF\u672B\u60C5\u5831", "\u5229\u7528\u8005\u60C5\u5831"],
-    [" cookies"],
+    ["cookie"],
+    ["cookies"],
     ["informasjonskapsler", "cookies"],
     ["vi benytter"],
     ["bruk av "],
@@ -3235,7 +3275,11 @@
     async detectPopup() {
       if (this.elementVisible("#cmpbox .cmpmore", "any")) {
         return true;
-      } else if (this.apiAvailable) {
+      }
+      if (!this.apiAvailable && this.elementVisible("#cmpbox", "any")) {
+        this.apiAvailable = await this.mainWorldEval("EVAL_CONSENTMANAGER_1");
+      }
+      if (this.apiAvailable) {
         await this.wait(500);
         return await this.mainWorldEval("EVAL_CONSENTMANAGER_2");
       }
