@@ -97,7 +97,8 @@ Then tell the user which step you're starting from:
 - no release PR, chrome manifest version == latest tag → S1
 - open `release/<version>` PR → S2
 - chrome manifest newer than latest tag → `release.yml` is running or failed → S3
-- release task exists → S4 (or S5 if testing is done)
+- release task exists → S4 (or S5 if testing is done). If some `Send to store` subtasks
+  are already complete, run **Store status** (S5) first and report it.
 
 ## S1 - Prepare the release PR
 
@@ -227,8 +228,11 @@ a new version (back to S1). Close the old task with a comment naming the replace
 
 ## S5 - Store uploads
 
-1. List the `Extension Testing` subtasks and their state. ⏸ Ask the user to confirm
-   they're happy to ship, even if some are still open.
+1. List the `Extension Testing` subtasks and their state. ⏸ Ask (single select) whether
+   to ship now, wait for testers, or ship Firefox only, even if some are still open.
+   Firefox only is not a holding step: AMO publishes a listed add-on as soon as its
+   automatic checks pass (minutes), and the human review comes later. Say so when
+   offering it.
 2. `get_task` on the `Send to stores` subtask with
    `opt_fields: subtasks.name,subtasks.completed,subtasks.notes`. Each
    `Send to store: <Store>` subtask has the current upload steps and console links for
@@ -246,10 +250,34 @@ a new version (back to S1). Close the old task with a comment naming the replace
    - If a manifest gained permissions, remind them that Chrome asks for a justification.
 4. One store at a time. ⏸ For each: give the file and steps, wait until the user says
    it's submitted, then mark that subtask complete (`update_tasks`, `completed: true`)
-   with a short dated comment ("Submitted 2026-12-05, pending review"). If they skip a
-   store, leave it open and note why.
+   with a short dated comment ("Submitted 2026-12-05, pending review"), including any
+   validation warnings the user mentions. If they skip a store, leave it open and note why.
    For Chrome, warn: never click "Unpublish". To limit a bad release, lower the rollout percentage.
 5. When all four are done, mark `Send to stores` complete.
+
+### Store status
+
+Check which version each store is actually serving. These are public endpoints, no
+login needed. They need the hosts `addons.mozilla.org`, `clients2.google.com`,
+`edge.microsoft.com` and `addons.opera.com`; if the network policy refuses one, name the
+host and carry on with the others.
+
+```bash
+# Firefox: the live listed version
+curl -sS 'https://addons.mozilla.org/api/v5/addons/addon/duckduckgo-for-firefox/' | jq -r '.current_version.version, .last_updated'
+# Chrome: the update check Chrome itself makes
+curl -sS 'https://clients2.google.com/service/update2/crx?response=updatecheck&acceptformat=crx3&prodversion=140.0&x=id%3Dbkdgflcldnnnapblkhphbgpggdiikppg%26uc' | grep -o 'version="[^"]*"'
+# Edge: needs prodversion and a starting version, or it returns HTTP 500
+curl -sS 'https://edge.microsoft.com/extensionwebstorebase/v1/crx?response=updatecheck&prodversion=140.0.0.0&x=id%3Dcaoacbimdbbljakfhgikoodekdnlcgpk%26v%3D0.0.0.0%26uc' | grep -o 'version="[^"]*"'
+# Opera: version on the public listing page
+curl -sS 'https://addons.opera.com/en/extensions/details/duckduckgo-for-opera-2/' | grep -o 'Version</dt>[^<]*<dd[^>]*>[^<]*'
+```
+
+Edge reports `<version>.0` (e.g. `2026.12.4.0`); compare numerically. Report a table of
+store, live version and whether it matches the release. What these can't tell apart:
+"still in review" and "rejected" both just show the old version; for that the user
+checks the store dashboard or email. Chrome can also show the old version for a while
+under a staged rollout.
 
 ## S6 - Wrap-up
 
@@ -264,8 +292,9 @@ Offer each; do only what the user confirms:
 - `Monitoring for breakage and uninstalls` stays open for the monitoring period. Remind the user.
 - Included PR tasks still in the Release section are picked up again by the next
   release. List the incomplete ones and ask whether to complete them or move them out.
-- Complete the release task once store reviews are through (Chrome can take days, Edge
-  up to 7 business days, Firefox 3-4 days), or leave it open and say so.
+- Run **Store status**. Offer to complete the release task only when every store
+  serves the release version; otherwise list which stores are still behind (Chrome can
+  take days, Edge up to 7 business days) and leave it open.
 
 Finish with: version, GitHub release link, Asana task link, stores submitted, what's still open.
 
