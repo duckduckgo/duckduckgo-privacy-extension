@@ -27,14 +27,10 @@ If the skill was invoked with an argument, map it: `stores` / `extension` / `chr
 with AskUserQuestion (single select, the three channels, `stores` first), describing each
 with its "Goes to" column above.
 
-Cross-channel effects to mention when relevant:
+Cross-channel effects:
 
-- A **stores** release also bumps the embedded manifest (`scripts/bumpVersion.js`
-  writes chrome, firefox and embedded), so it triggers an **apple-embedded** release
-  too. If the embedded manifest is already *ahead* of the new version (it gets bumped on
-  its own between store releases), the stores bump would move it backwards: check
-  first and, if so, restore the embedded manifest in the release PR (or bump only
-  chrome + firefox) and tell the user.
+- A **stores** release bumps the embedded manifest too, so it can start an
+  **apple-embedded** release (S1 step 3 says when).
 - **chromium-embedded** is never bumped by the other flows. Shared code changes reach
   the Chromium fork only when someone bumps (or otherwise edits) that manifest.
 
@@ -52,28 +48,40 @@ Cross-channel effects to mention when relevant:
 
 **Versions** are dates with no zero padding, `YYYY.M.D` (`2026.12.4`), on every
 channel; the Chrome Web Store rejects leading zeros. Older chromium-embedded bumps used
-padded dates (`2026.12.03`). In every channel the new version must compare greater than
-the manifest's current one; if a version was already used today, ask the user what to use.
+padded dates (`2026.12.03`). The new version must compare greater than the manifest's
+current one; if a version was already used today, ask the user what to use.
 
 `scripts/bumpVersion.js [version] [browser]` bumps all of chrome/firefox/embedded, or
 only the named browser (`embedded`, `chromium-embedded`, ...). It strips leading zeros
-(warning on stderr), rejects malformed versions, defaults to today's date when called
-with no arguments, and prints the version it wrote. Always set manifest versions with
-it rather than by hand.
+(warning on stderr), rejects malformed versions, uses today's date when the version is
+missing or `""`, and prints the version it wrote. Always set manifest versions with it
+rather than by hand.
 
-`gh` may be limited to `gh api` (REST). The REST forms are given below;
-`gh pr ...` / `gh workflow ...` work too where the full CLI is available. Workflow run
-status for any workflow:
-`gh api 'repos/duckduckgo/duckduckgo-privacy-extension/actions/workflows/<file>/runs?per_page=3' --jq '.workflow_runs[] | [.id,.event,.head_sha[0:7],.status,.conclusion,.html_url] | @tsv'`.
-On failure, list jobs with `.../actions/runs/<id>/jobs` and fetch the failed job's
-`.../actions/jobs/<job_id>/logs`.
+**GitHub.** `gh` may be limited to `gh api` (REST); `gh pr` / `gh workflow` also work
+where the full CLI is available. Commands below use
+`R=repos/duckduckgo/duckduckgo-privacy-extension`.
+- Start a workflow: `gh api -X POST $R/actions/workflows/<file>/dispatches -f ref=<ref> [-f 'inputs[<name>]=<value>']`
+- Recent runs: `gh api "$R/actions/workflows/<file>/runs?per_page=3" --jq '.workflow_runs[] | [.id,.event,.head_sha[0:7],.status,.conclusion,.html_url] | @tsv'`
+- Wait for a run with a background loop on `$R/actions/runs/<id>` until `status` is
+  `completed`; don't poll in the foreground.
+- On failure, list jobs with `$R/actions/runs/<id>/jobs` and fetch the failed job's
+  `$R/actions/jobs/<job_id>/logs`.
+
+**Writing Asana task descriptions.** Edits replace the whole field. Re-read the task's
+`html_notes` and `projects.name` immediately before writing, change only the part you
+mean to, and send everything else back as it was. Links and mentions can go back as
+`<a data-asana-gid="..."/>`; Asana expands them again. Batch every change to one
+description into a single write. Afterwards read `notes` back and check nothing else
+moved.
 
 **Comments the skill posts start with 🤖** followed by a space, so readers can tell
 they came from automation rather than from the person whose account posted them. This
-covers every Asana comment on any channel (release tasks, store subtasks, Apple and
-Chromium tasks) and any GitHub comment. In HTML comments put it first inside `<body>`:
-`<body>🤖 <strong>Store status update:</strong> ...`. It applies to comments only, not
-to task descriptions, subtask notes or the store status table.
+covers every Asana comment on any channel and any GitHub comment. In HTML comments put
+it first inside `<body>`: `<body>🤖 <strong>Store status update:</strong> ...`. It
+applies to comments only, not to task descriptions, subtask notes or the store status
+table.
+
+Run independent lookups (Asana fetches, store checks, `gh api` calls) in parallel.
 
 ---
 
@@ -83,70 +91,69 @@ Chrome and Firefox via the store-review flow. The Chrome build also goes to Edge
 
 ## S0 - Orient
 
-Work out where the release is, so the skill can resume midway:
+Work out where the release is, so the skill can resume midway. These are independent:
 
 1. `git fetch origin main --tags`; read `jq -r .version browsers/{chrome,embedded}/manifest.json`
    on `origin/main` and the latest tag (`git tag --sort=-creatordate | head -1`).
 2. Open release PR:
-   `gh api 'repos/duckduckgo/duckduckgo-privacy-extension/pulls?state=open&per_page=100' --jq '.[] | select(.head.ref | startswith("release/")) | [.number, .title, .html_url] | @tsv'`
-3. Incomplete release task: Asana `search_tasks` with `text: "Extension Release"`,
-   `projects_any: 312629933896096`, `completed: false`. Ignore
-   `Apple Embedded Extension Release ...` tasks here.
-4. **Last shipped version.** The latest tag is not always in the stores: a release can be
-   tagged and then abandoned (2026.11.27 was). Starting from the latest tag, find its
-   `Extension Release <tag>` task and check its `Send to store: Chrome` / `Firefox`
-   subtasks (under `Send to stores`). If they're incomplete, that version never shipped:
-   step back one tag and repeat. Call the result `<shipped>`; use it, not the latest tag,
-   for every "what's going out" range below, and tell the user when the two differ.
+   `gh api "$R/pulls?state=open&per_page=100" --jq '.[] | select(.head.ref | startswith("release/")) | [.number, .title, .html_url] | @tsv'`
+3. Recent release tasks: one Asana `search_tasks` with `text: "Extension Release"`,
+   `projects_any: 312629933896096`, `sort_by: created_at`, `limit: 5`,
+   `opt_fields: name,completed`. Ignore `Apple Embedded Extension Release ...` tasks.
+4. **Last shipped version** (`<shipped>`): run the **Store status** checks (S5) and take
+   the oldest version the four stores serve. The latest tag isn't always in the stores:
+   a release can be tagged and then abandoned (2026.11.27 was). Use `<shipped>`, not the
+   latest tag, for every "what's going out" range, and tell the user when they differ.
+   If the store hosts are blocked, fall back to the release tasks from step 3: the newest
+   one whose `Send to store: Chrome` subtask is complete.
 
 Then tell the user which step you're starting from:
 
 - no release PR, chrome manifest version == latest tag → S1
 - open `release/<version>` PR → S2
 - chrome manifest newer than latest tag → `release.yml` is running or failed → S3
-- release task exists → S4 (or S5 if testing is done). If some `Send to store` subtasks
-  are already complete, run **Store status** (S5) first and report it.
+- incomplete release task for the current version → S4 (or S5 if testing is done). If
+  some `Send to store` subtasks are already complete, report the store status from step 4.
 
 ## S1 - Prepare the release PR
 
-1. Show what's going out: `git log --oneline <shipped>..origin/main`. If it is empty
-   or only dependabot / embedded-only commits, ask whether a release is worth cutting.
+1. Show what's going out: `git log --oneline <shipped>..origin/main -- <stores paths>`
+   (see **Testing brief**). If it is empty or only dependency bumps for dev tooling,
+   ask whether a release is worth cutting.
 2. List PR tasks in the Release section: Asana `get_tasks` with
    `section: 1138897367672278`, `opt_fields: name,assignee.name,completed`. The incomplete
    ones become the "Included In This Release" list. Flag stale ones, e.g. left over from
    a release that did ship but whose tasks were never closed.
-3. Propose the version (today, `YYYY.M.D`) and compare it with the embedded manifest
-   (see cross-channel effects). Say plainly which of these applies:
+3. Propose the version (see **Versions**) and compare it with the embedded manifest.
+   Say plainly which applies:
    - embedded is lower → it's bumped too, and merging starts an **apple-embedded** release
    - embedded is equal → it's unchanged, and **no** Apple release starts
-   - embedded is higher → it would go backwards; keep it out of the PR
+   - embedded is higher → the stage workflow would move it backwards. After the PR is
+     open, ⏸ ask, then push a commit to `release/<version>` restoring
+     `browsers/embedded/manifest.json` from `origin/main`
    ⏸ Confirm the version.
-4. Start the stage workflow:
-   ```bash
-   gh api -X POST repos/duckduckgo/duckduckgo-privacy-extension/actions/workflows/stage.yml/dispatches -f ref=main -f 'inputs[version]=<version>'
-   ```
-   It runs `bundle-config` (fresh privacy config and tracker lookup), bumps the
-   manifests, commits `Release <version> [ci release]` to `release/<version>`, and opens
+4. Start `stage.yml` with `ref=main` and `inputs[version]=<version>`. It runs
+   `bundle-config` (fresh privacy config and tracker lookup), bumps the manifests,
+   commits `Release <version> [ci release]` to `release/<version>`, and opens
    `Prepare release <version>`.
    Local fallback: `scripts/prepare-release-pr.sh [version]` (needs a GPG signing key).
-5. Watch `stage.yml` (wait with a background loop on the run's status; don't poll in
-   the foreground) and report the PR link.
+5. Wait for the run and report the PR link.
 
 ## S2 - Merge the release PR
 
-1. Files: `gh api repos/duckduckgo/duckduckgo-privacy-extension/pulls/<n>/files --jq '.[].filename'`.
-   Expect only the manifests, `shared/data/bundled/extension-config.json`,
-   `shared/data/etags.json` and possibly `tracker-lookup.json`. Flag anything else.
+1. Files: `gh api $R/pulls/<n>/files --jq '.[].filename'`. Expect only the manifests,
+   `shared/data/bundled/extension-config.json`, `shared/data/etags.json` and possibly
+   `tracker-lookup.json`. Flag anything else.
 2. CI: the PR is opened with the workflow's `GITHUB_TOKEN`, so the test workflows don't
    run on it; expect only the Asana sync check. Don't report the PR as green. Since the
    PR only adds config and versions, report CI on `main`'s head commit instead:
-   `gh api "repos/.../commits/$(git rev-parse origin/main)/check-runs?per_page=100" --jq '[.check_runs[] | .conclusion] | group_by(.) | map("\(.[0]): \(length)") | join(", ")'`
+   `gh api "$R/commits/$(git rev-parse origin/main)/check-runs?per_page=100" --jq '[.check_runs[] | .conclusion] | group_by(.) | map("\(.[0]): \(length)") | join(", ")'`
    and list any check that isn't `success` or `skipped`.
 3. ⏸ The user (or a reviewer) approves and merges. Remind them:
    - **Squash merge and keep `[ci release]` in the commit title** (e.g.
      `Release <version> [ci release] (#<n>)`). Without `ci release` in the head commit
-     message, `release.yml` is skipped. If that happens it can be started by hand:
-     `gh api -X POST .../actions/workflows/release.yml/dispatches -f ref=main`.
+     message, `release.yml` is skipped. If that happens, start `release.yml` by hand
+     with `ref=main`.
    - Merge only if the user explicitly asks you to; otherwise wait for them to say it's merged.
 
 ## S3 - Release workflow and Asana task
@@ -165,9 +172,10 @@ Then tell the user which step you're starting from:
    made by hand from the template, and builds come from GitHub.
 2. Find the task: `search_tasks` with `text: "Extension Release <version>"`,
    `projects_any: 312629933896096`, then `get_task` with
-   `opt_fields: name,html_notes,permalink_url,assignee.name,attachments.name,subtasks.name`.
-   `get_task` doesn't return subtask assignees, so get the `Extension Testing` subtasks'
-   owners with `get_task` per subtask (`opt_fields: assignee.name,completed`).
+   `opt_fields: name,html_notes,permalink_url,assignee.name,followers.name,attachments.name,subtasks.name`.
+   `get_task` doesn't return subtask assignees, so fetch the `Extension Testing`
+   subtasks in parallel (`get_task`, `opt_fields: assignee.name,completed`,
+   `include_subtasks: false`). Reuse these results for the rest of the session.
 3. Report: the task link, attachments, follower count, who owns each `Extension Testing`
    subtask (flag owners shown as away or on leave), and whether the description still
    has the DRI placeholders.
@@ -179,7 +187,7 @@ Then tell the user which step you're starting from:
 Builds are on the Asana release task (attachments) and the GitHub release:
 
 ```bash
-gh api repos/duckduckgo/duckduckgo-privacy-extension/releases/tags/<version> --jq '.html_url, (.assets[] | .name + "  " + .browser_download_url)'
+gh api $R/releases/tags/<version> --jq '.html_url, (.assets[] | .name + "  " + .browser_download_url)'
 ```
 
 - Chrome / Edge / Opera: `chrome-release-<timestamp>.zip`. Unzip and load unpacked
@@ -188,11 +196,10 @@ gh api repos/duckduckgo/duckduckgo-privacy-extension/releases/tags/<version> --j
   add-on from `about:debugging`, or `npx web-ext run -s <unzipped dir>`.
 
 To download locally, use a fresh directory:
-`gh api -H 'Accept: application/octet-stream' repos/.../releases/assets/<asset_id> > file.zip`.
+`gh api -H 'Accept: application/octet-stream' $R/releases/assets/<asset_id> > file.zip`.
 
-Write the testing brief (see **Testing brief** below) for the range
-`<shipped>..<version>`, keeping only what reaches Chrome/Firefox. Also point the
-user at the standing `Extension Testing` subtasks (smoke, happy path, regression,
+Write the **Testing brief** for `<shipped>..<version>` on the stores channel. Also point
+the user at the standing `Extension Testing` subtasks (smoke, happy path, regression,
 acceptance).
 
 ### Release task setup
@@ -202,7 +209,7 @@ List these updates as the plan, **all on by default**, leaving out any that don'
 
 1. **Add the testing brief** to the `Release Specific Testing` subtask, appended after
    its existing notes.
-2. **Comment on the release task** (🤖-prefixed) that the release-specific testing notes are in,
+2. **Comment on the release task** that the release-specific testing notes are in,
    linking the subtask and naming the main areas to test.
 3. **Assign the release task** to the user.
 4. **Set the user as Release DRI** in the description (only that line changes; the
@@ -210,9 +217,7 @@ List these updates as the plan, **all on by default**, leaving out any that don'
 5. **Unassign `Extension Testing` subtasks** whose owners are away, naming them.
 6. **Delete the unassigned template copy** of `Extension Testing` (only if it has no
    comments and only the four standard checklist subtasks).
-7. **Add the store status table** to the description, under `Release URL` (see
-   **Store status table** in S5), with every store `⏸️ Not submitted` and the version
-   each store serves now.
+7. **Add the store status table** to the description (see **Store status**).
 
 ⏸ Then ask with AskUserQuestion, single select (multi-select options can't be
 pre-checked, so "all" is the default answer instead):
@@ -220,13 +225,9 @@ pre-checked, so "all" is the default answer instead):
 - **Apply some**: the user says which numbers to skip (via "Other" or a follow-up)
 - **None for now**
 
-Carry out what was chosen:
-- Before writing any task description, re-read its `html_notes` and `projects.name`
-  and keep everything else as it is. Sending mentions and task links back as
-  `<a data-asana-gid="..."/>` is fine: Asana expands them again. Afterwards read
-  `notes` back and check nothing was lost.
-- Delete only after the user chose it in this step, and re-check the task first.
-- Report each change with a link.
+Carry out what was chosen. Items 4 and 7 both change the description: make them one
+write. Delete only after the user chose it in this step, and re-check the task first.
+Report each change with a link.
 
 **Waiting on testers.** This usually takes a day or two of everyday browsing. Show who
 owns each `Extension Testing` subtask and whether it's done. If the user stops here,
@@ -253,44 +254,42 @@ a new version (back to S1). Close the old task with a comment naming the replace
    - Firefox: `duckduckgo_search_tracker_protection-<version>.zip` (the subtask may still
      name the older `duckduckgo_privacy_essentials-*` file); the source zip
      `https://github.com/duckduckgo/duckduckgo-privacy-extension/archive/refs/tags/<version>.zip`;
-     and the reviewer note with build steps (`npm run release-firefox`, output in
-     `build/firefox/release/`) and Node/npm versions from the `Built with node ...` line
-     at the end of the release notes
+     and the reviewer note with build steps (`npm run install-ci`, `npm run release-firefox`,
+     output in `build/firefox/release/`) and Node/npm versions from the
+     `Built with node ...` line at the end of the release notes
    - Opera: the tag URL and the Node/npm versions
    - If a manifest gained permissions, remind them that Chrome asks for a justification.
 4. One store at a time. ⏸ For each: give the file and steps, wait until the user says
    it's submitted, then mark that subtask complete (`update_tasks`, `completed: true`)
    with a short dated comment ("🤖 Submitted 2026-12-05, pending review"), including any
-   validation warnings the user mentions. Then run **Store status**: that store moves to
-   `🕓 In review` (or straight to `✅ Live`; AMO often publishes within minutes), which
-   updates the table and posts the thread update. If they skip a store, leave it open
-   and note why.
+   validation warnings the user mentions. Then run **Store status**. If they skip a
+   store, leave it open and note why.
    For Chrome, warn: never click "Unpublish". To limit a bad release, lower the rollout percentage.
 5. When all four are done, mark `Send to stores` complete.
 
 ### Store status
 
-Check which version each store is actually serving. These are public endpoints, no
-login needed. They need the hosts `addons.mozilla.org`, `clients2.google.com`,
-`edge.microsoft.com` and `addons.opera.com`; if the network policy refuses one, name the
-host and carry on with the others.
+Ask each store which version it serves. These are public endpoints, no login needed.
+They need the hosts `addons.mozilla.org`, `clients2.google.com`, `edge.microsoft.com` and
+`addons.opera.com`; if the network policy refuses one, name the host and carry on with
+the others. Run them in one Bash call:
 
 ```bash
-# Firefox: the live listed version
-curl -sS 'https://addons.mozilla.org/api/v5/addons/addon/duckduckgo-for-firefox/' | jq -r '.current_version.version, .last_updated'
-# Chrome: the update check Chrome itself makes
-curl -sS 'https://clients2.google.com/service/update2/crx?response=updatecheck&acceptformat=crx3&prodversion=140.0&x=id%3Dbkdgflcldnnnapblkhphbgpggdiikppg%26uc' | grep -o 'version="[^"]*"'
-# Edge: needs prodversion and a starting version, or it returns HTTP 500
-curl -sS 'https://edge.microsoft.com/extensionwebstorebase/v1/crx?response=updatecheck&prodversion=140.0.0.0&x=id%3Dcaoacbimdbbljakfhgikoodekdnlcgpk%26v%3D0.0.0.0%26uc' | grep -o 'version="[^"]*"'
-# Opera: version on the public listing page
-curl -sS 'https://addons.opera.com/en/extensions/details/duckduckgo-for-opera-2/' | grep -o 'Version</dt>[^<]*<dd[^>]*>[^<]*'
+{
+  echo "firefox $(curl -sS 'https://addons.mozilla.org/api/v5/addons/addon/duckduckgo-for-firefox/' | jq -r '.current_version.version + " " + .last_updated')" &
+  echo "chrome $(curl -sS 'https://clients2.google.com/service/update2/crx?response=updatecheck&acceptformat=crx3&prodversion=140.0&x=id%3Dbkdgflcldnnnapblkhphbgpggdiikppg%26uc' | grep -o ' version="[^"]*"' | tail -1)" &
+  # Edge needs prodversion and a starting version, or it returns HTTP 500
+  echo "edge $(curl -sS 'https://edge.microsoft.com/extensionwebstorebase/v1/crx?response=updatecheck&prodversion=140.0.0.0&x=id%3Dcaoacbimdbbljakfhgikoodekdnlcgpk%26v%3D0.0.0.0%26uc' | grep -o ' version="[^"]*"' | tail -1)" &
+  echo "opera $(curl -sS 'https://addons.opera.com/en/extensions/details/duckduckgo-for-opera-2/' | grep -o 'Version</dt><dd>[^<]*' | sed 's/.*>//')" &
+  wait
+}
 ```
 
-Edge reports `<version>.0` (e.g. `2026.12.4.0`); compare numerically. Report a table of
-store, live version and whether it matches the release. What these can't tell apart:
-"still in review" and "rejected" both just show the old version; for that the user
-checks the store dashboard or email. Chrome can also show the old version for a while
-under a staged rollout.
+(The Chrome and Edge responses also carry the protocol `version="1.0"` first; the last
+match is the extension.) Edge reports `<version>.0`; compare numerically. These checks
+can't tell "still in review" from "rejected": both just show the old version, so for
+that the user checks the store dashboard or email. Chrome can also show the old version
+for a while under a staged rollout.
 
 Each store's state comes from its `Send to store: <Store>` subtask and the live version:
 
@@ -303,31 +302,24 @@ Each store's state comes from its `Send to store: <Store>` subtask and the live 
 AMO's `last_updated` gives Firefox's live time. For the other stores the live time is
 when a check first saw the new version; write it as "seen live by" that check.
 
-### Store status table
+Report a table of store, state and live version. Then, on the release task:
 
-The release task description carries this table straight after the `Release URL` line:
-
-```html
-<strong>Store status</strong> (last checked 2026-12-04 16:13 UTC)
-<table><tr><td><strong>Store</strong></td><td><strong>Status</strong></td><td><strong>Submitted</strong></td><td><strong>Live</strong></td><td><strong>Store serves</strong></td></tr>
-<tr><td>Firefox</td><td>✅ Live</td><td>2026-12-04</td><td>2026-12-04 11:26 UTC</td><td>2026.12.4</td></tr>
-<tr><td>Chrome</td><td>⏸️ Not submitted</td><td>—</td><td>—</td><td>2026.11.12</td></tr>
-...Edge, Opera...
-</table>
-```
-
-(Asana tables take only `<table>`, `<tr>` and `<td>`; bold the header cells.)
-
-Every time **Store status** runs:
-1. Work out each store's state as above.
-2. Re-read the description (`html_notes`) and rewrite only the table and its
-   "last checked" time. Send everything else back unchanged (`<a data-asana-gid="..."/>`
-   for links and mentions), then read `notes` back and check nothing else moved. If the
-   table is missing (a task made before this step existed), insert it after `Release URL`.
-3. If any store's state changed since the table was last written, post one comment
-   to the release task: `🤖 <strong>Store status update:</strong>` and a sentence per
-   changed store (e.g. "Chrome is live with 2026.12.4, seen live by 2026-12-06 09:10 UTC"),
-   plus a short line on the rest. No comment when nothing changed.
+1. **Table.** The description carries this table straight after the `Release URL` line
+   (Asana tables take only `<table>`, `<tr>` and `<td>`; bold the header cells):
+   ```html
+   <strong>Store status</strong> (updated 2026-12-04 16:13 UTC)
+   <table><tr><td><strong>Store</strong></td><td><strong>Status</strong></td><td><strong>Submitted</strong></td><td><strong>Live</strong></td><td><strong>Store serves</strong></td></tr>
+   <tr><td>Firefox</td><td>✅ Live</td><td>2026-12-04</td><td>2026-12-04 11:26 UTC</td><td>2026.12.4</td></tr>
+   <tr><td>Chrome</td><td>⏸️ Not submitted</td><td>—</td><td>—</td><td>2026.11.12</td></tr>
+   ...Edge, Opera...
+   </table>
+   ```
+   Rewrite it (see **Writing Asana task descriptions**) only when a store's state
+   changed, or insert it when it's missing. Leave it alone when nothing changed.
+2. **Thread update.** When a store's state changed, post one comment:
+   `🤖 <strong>Store status update:</strong>` and a sentence per changed store (e.g.
+   "Chrome is live with 2026.12.4, seen live by 2026-12-06 09:10 UTC"), plus a short
+   line on the rest.
 
 ## S6 - Wrap-up
 
@@ -374,14 +366,15 @@ Pick up at A1, A2 or A3 accordingly.
 
 ## A1 - Prepare the bump PR
 
-1. Show the changes since the last embedded bump that reach the embedded build:
-   `git log --oneline <last-bump-sha>..origin/main -- shared browsers/embedded scripts/build-tools package.json package-lock.json`.
-2. Propose the version (`YYYY.M.D`, above the current one). ⏸ Confirm.
-3. On a new branch from `origin/main`: `node scripts/bumpVersion.js <version> embedded`. Only the embedded manifest
-   changes; standalone bumps like `Bump embedded extension to <version> for ...` haven't
-   refreshed the bundled config. Commit, push, and ⏸ ask before opening the PR. Title
-   e.g. `Release embedded extension <version>`, using the repo PR template and saying
-   why (e.g. which fix or dependency the Apple apps need).
+1. Show what reaches the embedded build since the last bump:
+   `git log --oneline <last-bump-sha>..origin/main -- <apple-embedded paths>`.
+2. Propose the version (see **Versions**). ⏸ Confirm.
+3. On a new branch from `origin/main`: `node scripts/bumpVersion.js <version> embedded`.
+   Only the embedded manifest changes; standalone bumps like
+   `Bump embedded extension to <version> for ...` haven't refreshed the bundled config.
+   Commit, push, and ⏸ ask before opening the PR. Title e.g.
+   `Release embedded extension <version>`, using the repo PR template and saying why
+   (e.g. which fix or dependency the Apple apps need).
 
 ## A2 - Merge
 
@@ -399,20 +392,19 @@ any change to `browsers/embedded/manifest.json` on `main` runs `release-embedded
    comment on the autoconsent Apple task. Read the Apple PR URL from the run log.
 2. Find the Asana task (`search_tasks`, `text: "Apple Embedded Extension Release <version>"`)
    and report its link and the Apple PR link.
-3. If the workflow failed, report the failing step. It can be re-run with
-   `gh api -X POST .../actions/workflows/release-embedded.yml/dispatches -f ref=main`
-   (standalone flow; pass `inputs[apple_task_gid]` / `inputs[apple_projects]` only to
-   redo an autoconsent release, using the values in that PR's body).
+3. If the workflow failed, report the failing step. Re-run it by starting
+   `release-embedded.yml` with `ref=main` (standalone flow; pass `inputs[apple_task_gid]`
+   / `inputs[apple_projects]` only to redo an autoconsent release, using the values in
+   that PR's body).
 
 ## A4 - Testing context and hand-off
 
 - Builds: the zip committed on the Apple PR, or locally `npm run release-embedded`
   (output in `build/embedded/release/`). Testing happens in macOS/iOS builds made from
   the Apple PR branch.
-- Write the testing brief (see **Testing brief**) for the range since the previous
-  embedded bump, keeping what reaches the embedded build. Embedded NTP, autoconsent / CPM,
-  native messaging and site-buckets changes matter most here. ⏸ Offer to post it as a
-  comment on the Apple Asana task.
+- Write the **Testing brief** for the range since the previous embedded bump. Embedded
+  NTP, autoconsent / CPM, native messaging and site-buckets changes matter most here.
+  ⏸ Offer to post it as a comment on the Apple Asana task.
 - The Apple PR is reviewed and merged by the Apple apps team. ⏸ Ask whether to complete
   the Apple release task now, or leave it open until the Apple PR merges.
 
@@ -431,7 +423,7 @@ if they want it updated.
 ## C0 - Orient
 
 1. What's live:
-   `gh api 'repos/duckduckgo/duckduckgo-privacy-extension/commits?sha=build/chromium-embedded/release&per_page=3' --jq '.[] | .sha[0:7] + "  " + (.commit.message | gsub("\n+"; " | "))'`.
+   `gh api "$R/commits?sha=build/chromium-embedded/release&per_page=3" --jq '.[] | .sha[0:7] + "  " + (.commit.message | gsub("\n+"; " | "))'`.
    Take the newest `Source commit` as the last published source.
 2. Manifest version on `origin/main` and recent edits:
    `git log -5 --format='%h %ad %s' --date=short origin/main -- browsers/chromium-embedded/manifest.json`.
@@ -444,22 +436,19 @@ if they want it updated.
 ## C1 - Test build (optional, before bumping)
 
 `release-chromium-embedded.yml` has a **test** channel that builds any ref and appends
-to `build/chromium-embedded/test`, which the fork can point at for a trial roll:
-
-```bash
-gh api -X POST repos/duckduckgo/duckduckgo-privacy-extension/actions/workflows/release-chromium-embedded.yml/dispatches -f ref=<branch-or-main> -f 'inputs[channel]=test'
-```
-
-⏸ Ask before starting it, since it pushes to a shared branch. The release channel only
-accepts `main`. Locally: `npm run release-chromium-embedded` → `build/chromium-embedded/release`.
+to `build/chromium-embedded/test`, which the fork can point at for a trial roll: start
+it with `ref=<branch-or-main>` and `inputs[channel]=test`. ⏸ Ask first, since it pushes
+to a shared branch. The release channel only accepts `main`. Locally:
+`npm run release-chromium-embedded` → `build/chromium-embedded/release`.
 
 ## C2 - Prepare the bump PR
 
-1. Show what the fork would get: `git log --oneline <last-source-commit>..origin/main -- shared browsers/chromium-embedded scripts/build-tools package.json package-lock.json`.
+1. Show what the fork would get:
+   `git log --oneline <last-source-commit>..origin/main -- <chromium-embedded paths>`.
    If empty, there's nothing to release.
-2. Propose the version (today, `YYYY.M.D`). ⏸ Confirm.
-3. On a branch from `origin/main`: `node scripts/bumpVersion.js <version> chromium-embedded`.
-   Commit, push, and ⏸ ask before opening the PR
+2. Propose the version (see **Versions**). ⏸ Confirm.
+3. On a branch from `origin/main`: `node scripts/bumpVersion.js <version> chromium-embedded`
+   (`""` for today). Commit, push, and ⏸ ask before opening the PR
    `(Chromium-embedded) Version bump to <version>`, with a line on what the roll contains.
 
 ## C3 - Merge and publish
@@ -469,14 +458,13 @@ accepts `main`. Locally: `npm run release-chromium-embedded` → `build/chromium
 2. Watch the run, then confirm a new `chromium-embedded <version>` commit on
    `build/chromium-embedded/release` with `Source commit` equal to the merge commit. If
    the run says the build output is unchanged, nothing was published; tell the user.
-3. To republish a version without bumping (e.g. after a failed run):
-   `gh api -X POST .../actions/workflows/release-chromium-embedded.yml/dispatches -f ref=main -f 'inputs[channel]=release'`.
+3. To republish a version without bumping (e.g. after a failed run), start
+   `release-chromium-embedded.yml` with `ref=main` and `inputs[channel]=release`.
 
 ## C4 - Testing context and hand-off
 
-- Write the testing brief (see **Testing brief**) for `<last-source-commit>..<merge commit>`,
-  keeping what reaches chromium-embedded: NTP, settings, `(Chromium-embedded)` commits
-  and shared code. Drop store-only and Apple-only changes.
+- Write the **Testing brief** for `<last-source-commit>..<merge commit>`. NTP, settings
+  and `(Chromium-embedded)` commits matter most here.
 - Give the user the release-branch commit SHA to roll in the fork. ⏸ Offer to post the
   brief and SHA to their Asana task (merge with existing notes or add as a comment).
 
@@ -484,11 +472,19 @@ accepts `main`. Locally: `npm run release-chromium-embedded` → `build/chromium
 
 # Testing brief
 
-Used by every channel. Build it from:
+Used by every channel. What reaches each build:
+
+| Channel | Paths |
+| --- | --- |
+| stores | `shared browsers/chrome browsers/firefox scripts/build-tools package.json package-lock.json` |
+| apple-embedded | `shared browsers/embedded scripts/build-tools package.json package-lock.json` |
+| chromium-embedded | `shared browsers/chromium-embedded scripts/build-tools package.json package-lock.json` |
+
+Build the brief from:
 
 1. **Commits** in the channel's range (`git log --format='%h %s' <from>..<to>`, plus the
    GitHub release body on the stores channel). Classify each:
-   - reaches this channel's build (shared code, this channel's `browsers/<dir>`, build scripts)
+   - reaches this build: touches the channel's paths
    - other channels only: `(Chromium-embedded)` / `Embedded` titles, or diffs only under
      another channel's `browsers/<dir>`. List these as "not in this build"
    - dependency bumps: for DDG packages (`@duckduckgo/privacy-dashboard`,
@@ -498,8 +494,8 @@ Used by every channel. Build it from:
    - manifest changes: `git diff <from>..<to> -- browsers/<dir>/manifest.json` for new
      permissions or host permissions.
 2. **Linked tasks**: the "Included In This Release" list (stores) or the Asana / PR links
-   in commit bodies. Fetch each task's notes and recent comments for testing steps the
-   PR author wrote.
+   in commit bodies. Fetch them in parallel (`get_task`, `include_subtasks: false`) for
+   the testing steps the PR author wrote, and read the PR bodies' "Steps to test".
 3. **Config**: `extension-config.json` changes come from the remote privacy config,
    which ships independently. Call them out only if a feature changes state for the first time.
 

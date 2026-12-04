@@ -25,7 +25,7 @@ function todayVersion() {
  */
 function normalizeVersion(version) {
     const parts = version.split('.');
-    if (parts.length < 1 || parts.length > 4 || !parts.every((p) => /^\d+$/.test(p))) {
+    if (parts.length > 4 || !parts.every((p) => /^\d+$/.test(p))) {
         throw new Error(`Invalid version "${version}": expected 1-4 dot-separated integers`);
     }
     const numbers = parts.map(Number);
