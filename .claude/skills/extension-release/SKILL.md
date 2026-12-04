@@ -68,6 +68,13 @@ status for any workflow:
 On failure, list jobs with `.../actions/runs/<id>/jobs` and fetch the failed job's
 `.../actions/jobs/<job_id>/logs`.
 
+**Comments the skill posts start with 🤖** followed by a space, so readers can tell
+they came from automation rather than from the person whose account posted them. This
+covers every Asana comment on any channel (release tasks, store subtasks, Apple and
+Chromium tasks) and any GitHub comment. In HTML comments put it first inside `<body>`:
+`<body>🤖 <strong>Store status update:</strong> ...`. It applies to comments only, not
+to task descriptions, subtask notes or the store status table.
+
 ---
 
 # Channel: stores
@@ -195,7 +202,7 @@ List these updates as the plan, **all on by default**, leaving out any that don'
 
 1. **Add the testing brief** to the `Release Specific Testing` subtask, appended after
    its existing notes.
-2. **Comment on the release task** that the release-specific testing notes are in,
+2. **Comment on the release task** (🤖-prefixed) that the release-specific testing notes are in,
    linking the subtask and naming the main areas to test.
 3. **Assign the release task** to the user.
 4. **Set the user as Release DRI** in the description (only that line changes; the
@@ -253,7 +260,7 @@ a new version (back to S1). Close the old task with a comment naming the replace
    - If a manifest gained permissions, remind them that Chrome asks for a justification.
 4. One store at a time. ⏸ For each: give the file and steps, wait until the user says
    it's submitted, then mark that subtask complete (`update_tasks`, `completed: true`)
-   with a short dated comment ("Submitted 2026-12-05, pending review"), including any
+   with a short dated comment ("🤖 Submitted 2026-12-05, pending review"), including any
    validation warnings the user mentions. Then run **Store status**: that store moves to
    `🕓 In review` (or straight to `✅ Live`; AMO often publishes within minutes), which
    updates the table and posts the thread update. If they skip a store, leave it open
@@ -280,7 +287,10 @@ curl -sS 'https://addons.opera.com/en/extensions/details/duckduckgo-for-opera-2/
 ```
 
 Edge reports `<version>.0` (e.g. `2026.12.4.0`); compare numerically. Report a table of
-store, live version and whether it matches the release.
+store, live version and whether it matches the release. What these can't tell apart:
+"still in review" and "rejected" both just show the old version; for that the user
+checks the store dashboard or email. Chrome can also show the old version for a while
+under a staged rollout.
 
 Each store's state comes from its `Send to store: <Store>` subtask and the live version:
 
@@ -315,12 +325,9 @@ Every time **Store status** runs:
    for links and mentions), then read `notes` back and check nothing else moved. If the
    table is missing (a task made before this step existed), insert it after `Release URL`.
 3. If any store's state changed since the table was last written, post one comment
-   to the release task: `<strong>Store status update:</strong>` and a sentence per
+   to the release task: `🤖 <strong>Store status update:</strong>` and a sentence per
    changed store (e.g. "Chrome is live with 2026.12.4, seen live by 2026-12-06 09:10 UTC"),
-   plus a short line on the rest. No comment when nothing changed. What these can't tell apart:
-"still in review" and "rejected" both just show the old version; for that the user
-checks the store dashboard or email. Chrome can also show the old version for a while
-under a staged rollout.
+   plus a short line on the rest. No comment when nothing changed.
 
 ## S6 - Wrap-up
 
