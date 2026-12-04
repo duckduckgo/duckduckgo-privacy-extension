@@ -203,6 +203,9 @@ List these updates as the plan, **all on by default**, leaving out any that don'
 5. **Unassign `Extension Testing` subtasks** whose owners are away, naming them.
 6. **Delete the unassigned template copy** of `Extension Testing` (only if it has no
    comments and only the four standard checklist subtasks).
+7. **Add the store status table** to the description, under `Release URL` (see
+   **Store status table** in S5), with every store `⏸️ Not submitted` and the version
+   each store serves now.
 
 ⏸ Then ask with AskUserQuestion, single select (multi-select options can't be
 pre-checked, so "all" is the default answer instead):
@@ -251,7 +254,10 @@ a new version (back to S1). Close the old task with a comment naming the replace
 4. One store at a time. ⏸ For each: give the file and steps, wait until the user says
    it's submitted, then mark that subtask complete (`update_tasks`, `completed: true`)
    with a short dated comment ("Submitted 2026-12-05, pending review"), including any
-   validation warnings the user mentions. If they skip a store, leave it open and note why.
+   validation warnings the user mentions. Then run **Store status**: that store moves to
+   `🕓 In review` (or straight to `✅ Live`; AMO often publishes within minutes), which
+   updates the table and posts the thread update. If they skip a store, leave it open
+   and note why.
    For Chrome, warn: never click "Unpublish". To limit a bad release, lower the rollout percentage.
 5. When all four are done, mark `Send to stores` complete.
 
@@ -274,7 +280,44 @@ curl -sS 'https://addons.opera.com/en/extensions/details/duckduckgo-for-opera-2/
 ```
 
 Edge reports `<version>.0` (e.g. `2026.12.4.0`); compare numerically. Report a table of
-store, live version and whether it matches the release. What these can't tell apart:
+store, live version and whether it matches the release.
+
+Each store's state comes from its `Send to store: <Store>` subtask and the live version:
+
+| State | When |
+| --- | --- |
+| `⏸️ Not submitted` | store subtask open |
+| `🕓 In review` | store subtask complete, store still serves an older version |
+| `✅ Live` | store serves the release version |
+
+AMO's `last_updated` gives Firefox's live time. For the other stores the live time is
+when a check first saw the new version; write it as "seen live by" that check.
+
+### Store status table
+
+The release task description carries this table straight after the `Release URL` line:
+
+```html
+<strong>Store status</strong> (last checked 2026-12-04 16:13 UTC)
+<table><tr><td><strong>Store</strong></td><td><strong>Status</strong></td><td><strong>Submitted</strong></td><td><strong>Live</strong></td><td><strong>Store serves</strong></td></tr>
+<tr><td>Firefox</td><td>✅ Live</td><td>2026-12-04</td><td>2026-12-04 11:26 UTC</td><td>2026.12.4</td></tr>
+<tr><td>Chrome</td><td>⏸️ Not submitted</td><td>—</td><td>—</td><td>2026.11.12</td></tr>
+...Edge, Opera...
+</table>
+```
+
+(Asana tables take only `<table>`, `<tr>` and `<td>`; bold the header cells.)
+
+Every time **Store status** runs:
+1. Work out each store's state as above.
+2. Re-read the description (`html_notes`) and rewrite only the table and its
+   "last checked" time. Send everything else back unchanged (`<a data-asana-gid="..."/>`
+   for links and mentions), then read `notes` back and check nothing else moved. If the
+   table is missing (a task made before this step existed), insert it after `Release URL`.
+3. If any store's state changed since the table was last written, post one comment
+   to the release task: `<strong>Store status update:</strong>` and a sentence per
+   changed store (e.g. "Chrome is live with 2026.12.4, seen live by 2026-12-06 09:10 UTC"),
+   plus a short line on the rest. No comment when nothing changed. What these can't tell apart:
 "still in review" and "rejected" both just show the old version; for that the user
 checks the store dashboard or email. Chrome can also show the old version for a while
 under a staged rollout.
