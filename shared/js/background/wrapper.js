@@ -4,9 +4,21 @@ export function getExtensionURL(path) {
     return browser.runtime.getURL(path);
 }
 
+let extensionVersion;
+
 export function getExtensionVersion() {
-    const manifest = browser.runtime.getManifest();
-    return manifest.version;
+    // getManifest() copies the whole manifest on every call, and feature checks
+    // ask for the version once per versioned feature on every request.
+    extensionVersion ??= browser.runtime.getManifest().version;
+    return extensionVersion;
+}
+
+/**
+ * Makes the next getExtensionVersion() read the manifest again. The version
+ * can't change while the extension runs; this is for tests that stub it.
+ */
+export function forgetExtensionVersion() {
+    extensionVersion = undefined;
 }
 
 export function openExtensionPage(path) {

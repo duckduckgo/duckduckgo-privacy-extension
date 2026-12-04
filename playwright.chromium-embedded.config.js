@@ -24,6 +24,7 @@ const includedTests = [
     'navigator-interface.spec.js',
     'message-bridge.spec.js',
     'ntp.spec.js',
+    'service-worker-wake.spec.js',
 ];
 
 export default defineConfig({
