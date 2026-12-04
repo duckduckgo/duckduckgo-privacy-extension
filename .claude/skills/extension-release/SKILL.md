@@ -85,6 +85,12 @@ Work out where the release is, so the skill can resume midway:
 3. Incomplete release task: Asana `search_tasks` with `text: "Extension Release"`,
    `projects_any: 312629933896096`, `completed: false`. Ignore
    `Apple Embedded Extension Release ...` tasks here.
+4. **Last shipped version.** The latest tag is not always in the stores: a release can be
+   tagged and then abandoned (2026.11.27 was). Starting from the latest tag, find its
+   `Extension Release <tag>` task and check its `Send to store: Chrome` / `Firefox`
+   subtasks (under `Send to stores`). If they're incomplete, that version never shipped:
+   step back one tag and repeat. Call the result `<shipped>`; use it, not the latest tag,
+   for every "what's going out" range below, and tell the user when the two differ.
 
 Then tell the user which step you're starting from:
 
@@ -95,33 +101,39 @@ Then tell the user which step you're starting from:
 
 ## S1 - Prepare the release PR
 
-1. Show what's going out: `git log --oneline <latest-tag>..origin/main`. If it is empty
+1. Show what's going out: `git log --oneline <shipped>..origin/main`. If it is empty
    or only dependabot / embedded-only commits, ask whether a release is worth cutting.
 2. List PR tasks in the Release section: Asana `get_tasks` with
    `section: 1138897367672278`, `opt_fields: name,assignee.name,completed`. The incomplete
    ones become the "Included In This Release" list. Flag stale ones, e.g. left over from
-   an abandoned release.
-3. Propose the version (today, `YYYY.M.D`) and check it against the embedded manifest
-   (see cross-channel effects). ⏸ Confirm the version.
+   a release that did ship but whose tasks were never closed.
+3. Propose the version (today, `YYYY.M.D`) and compare it with the embedded manifest
+   (see cross-channel effects). Say plainly which of these applies:
+   - embedded is lower → it's bumped too, and merging starts an **apple-embedded** release
+   - embedded is equal → it's unchanged, and **no** Apple release starts
+   - embedded is higher → it would go backwards; keep it out of the PR
+   ⏸ Confirm the version.
 4. Start the stage workflow:
    ```bash
    gh api -X POST repos/duckduckgo/duckduckgo-privacy-extension/actions/workflows/stage.yml/dispatches -f ref=main -f 'inputs[version]=<version>'
    ```
-   It runs `bundle-config` (fresh privacy config and tracker lookup), bumps the three
+   It runs `bundle-config` (fresh privacy config and tracker lookup), bumps the
    manifests, commits `Release <version> [ci release]` to `release/<version>`, and opens
    `Prepare release <version>`.
    Local fallback: `scripts/prepare-release-pr.sh [version]` (needs a GPG signing key).
-5. Watch `stage.yml` and report the PR link. Remind the user that merging also triggers
-   the apple-embedded flow if the embedded manifest changes.
+5. Watch `stage.yml` (wait with a background loop on the run's status; don't poll in
+   the foreground) and report the PR link.
 
 ## S2 - Merge the release PR
 
 1. Files: `gh api repos/duckduckgo/duckduckgo-privacy-extension/pulls/<n>/files --jq '.[].filename'`.
    Expect only the manifests, `shared/data/bundled/extension-config.json`,
    `shared/data/etags.json` and possibly `tracker-lookup.json`. Flag anything else.
-2. CI: `gh api repos/.../commits/<head_sha>/check-runs --jq '.check_runs[] | [.name,.status,.conclusion] | @tsv'`.
-   PRs opened with the workflow's `GITHUB_TOKEN` may not trigger other workflows. If no
-   checks ran, say so rather than reporting green.
+2. CI: the PR is opened with the workflow's `GITHUB_TOKEN`, so the test workflows don't
+   run on it; expect only the Asana sync check. Don't report the PR as green. Since the
+   PR only adds config and versions, report CI on `main`'s head commit instead:
+   `gh api "repos/.../commits/$(git rev-parse origin/main)/check-runs?per_page=100" --jq '[.check_runs[] | .conclusion] | group_by(.) | map("\(.[0]): \(length)") | join(", ")'`
+   and list any check that isn't `success` or `skipped`.
 3. ⏸ The user (or a reviewer) approves and merges. Remind them:
    - **Squash merge and keep `[ci release]` in the commit title** (e.g.
      `Release <version> [ci release] (#<n>)`). Without `ci release` in the head commit
@@ -131,27 +143,30 @@ Then tell the user which step you're starting from:
 
 ## S3 - Release workflow and Asana task
 
-1. Watch `release.yml` for the merge commit. It builds Chrome and Firefox, creates
-   GitHub release `<version>` with both zips and a changelog, then runs
-   `scripts/asana-release.js`, which:
+1. Watch `release.yml` for the merge commit (it may already be done when the user says
+   it's merged). It builds Chrome and Firefox, creates GitHub release `<version>` with
+   both zips and a changelog, then runs `scripts/asana-release.js`, which:
    - duplicates the template into `Extension Release <version>` in the Extension
      releases section, filling in the release URL and the "Included In This Release" list
    - attaches both zips
    - adds each included task's assignee as a follower and creates one
-     `Extension Testing` subtask per assignee
+     `Extension Testing` subtask per assignee, leaving the template's own unassigned
+     `Extension Testing` copy in place as well
    - sets the version field on each included task
    If the Asana step failed but the GitHub release exists, say so: the task has to be
    made by hand from the template, and builds come from GitHub.
 2. Find the task: `search_tasks` with `text: "Extension Release <version>"`,
    `projects_any: 312629933896096`, then `get_task` with
-   `opt_fields: name,html_notes,permalink_url,subtasks.name,subtasks.completed,subtasks.assignee.name`.
-3. Report the link. If the description still has `<Who's running this release?>`, offer
-   to fill in the Release DRI / Secondary DRI (the "Assign DRIs" subtask). Asana edits
-   replace the whole field: re-read `html_notes` and change only those lines.
+   `opt_fields: name,html_notes,permalink_url,assignee.name,attachments.name,subtasks.name`.
+   `get_task` doesn't return subtask assignees, so get the `Extension Testing` subtasks'
+   owners with `get_task` per subtask (`opt_fields: assignee.name,completed`).
+3. Report: the task link, attachments, follower count, who owns each `Extension Testing`
+   subtask (flag owners shown as away or on leave), and whether the description still
+   has the DRI placeholders.
 4. If the embedded manifest changed, also point at the `Apple Embedded Extension
    Release <version>` task and the Apple PR (see A3).
 
-## S4 - Builds and testing context
+## S4 - Builds, testing brief and release task setup
 
 Builds are on the Asana release task (attachments) and the GitHub release:
 
@@ -168,10 +183,39 @@ To download locally, use a fresh directory:
 `gh api -H 'Accept: application/octet-stream' repos/.../releases/assets/<asset_id> > file.zip`.
 
 Write the testing brief (see **Testing brief** below) for the range
-`<previous-tag>..<version>`, keeping only what reaches Chrome/Firefox. Also point the
+`<shipped>..<version>`, keeping only what reaches Chrome/Firefox. Also point the
 user at the standing `Extension Testing` subtasks (smoke, happy path, regression,
-acceptance). ⏸ Offer to add the brief to the `Release Specific Testing` subtask:
-re-read its `html_notes` and append rather than overwrite.
+acceptance).
+
+### Release task setup
+
+List these updates as the plan, **all on by default**, leaving out any that don't apply
+(e.g. no away testers):
+
+1. **Add the testing brief** to the `Release Specific Testing` subtask, appended after
+   its existing notes.
+2. **Comment on the release task** that the release-specific testing notes are in,
+   linking the subtask and naming the main areas to test.
+3. **Assign the release task** to the user.
+4. **Set the user as Release DRI** in the description (only that line changes; the
+   Secondary DRI stays a placeholder unless the user names someone).
+5. **Unassign `Extension Testing` subtasks** whose owners are away, naming them.
+6. **Delete the unassigned template copy** of `Extension Testing` (only if it has no
+   comments and only the four standard checklist subtasks).
+
+⏸ Then ask with AskUserQuestion, single select (multi-select options can't be
+pre-checked, so "all" is the default answer instead):
+- **Apply all (Recommended)**
+- **Apply some**: the user says which numbers to skip (via "Other" or a follow-up)
+- **None for now**
+
+Carry out what was chosen:
+- Before writing any task description, re-read its `html_notes` and `projects.name`
+  and keep everything else as it is. Sending mentions and task links back as
+  `<a data-asana-gid="..."/>` is fine: Asana expands them again. Afterwards read
+  `notes` back and check nothing was lost.
+- Delete only after the user chose it in this step, and re-check the task first.
+- Report each change with a link.
 
 **Waiting on testers.** This usually takes a day or two of everyday browsing. Show who
 owns each `Extension Testing` subtask and whether it's done. If the user stops here,
