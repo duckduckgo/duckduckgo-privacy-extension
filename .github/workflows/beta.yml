@@ -21,7 +21,7 @@ jobs:
             - name: Fetch config and update version
               run: |
                   npm run bundle-config
-                  node scripts/bumpVersion.js $(date "+%Y.%m.%d")
+                  node scripts/bumpVersion.js
                   echo "VERSION=$(jq -r .version ./browsers/chrome/manifest.json)" >> $GITHUB_ENV
 
             - name: Create and checkout release branch

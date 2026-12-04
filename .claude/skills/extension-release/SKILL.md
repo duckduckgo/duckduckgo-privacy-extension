@@ -50,16 +50,16 @@ Cross-channel effects to mention when relevant:
 | Apple embedded release task template | `1213491725945432` |
 | Version custom field | `1204270899747122` |
 
-**Versions** are dates. The stores and apple-embedded channels use no zero padding:
-`YYYY.M.D` (`2026.12.4`), which matches every tag; the Chrome Web Store rejects leading
-zeros. `date "+%Y.%m.%d"` (the default in `scripts/prepare-release-pr.sh` and
-`beta.yml`) pads, so always build the version yourself. chromium-embedded bumps have
-used padded dates (`2026.12.03`), which Chromium accepts; ask which form the user wants
-there. In every channel the new version must compare greater than the manifest's
-current one; if a version was already used today, ask the user what to use.
+**Versions** are dates with no zero padding, `YYYY.M.D` (`2026.12.4`), on every
+channel; the Chrome Web Store rejects leading zeros. Older chromium-embedded bumps used
+padded dates (`2026.12.03`). In every channel the new version must compare greater than
+the manifest's current one; if a version was already used today, ask the user what to use.
 
-`scripts/bumpVersion.js <version> [browser]` bumps all of chrome/firefox/embedded, or
-only the named browser (`embedded`, `chromium-embedded`, ...).
+`scripts/bumpVersion.js [version] [browser]` bumps all of chrome/firefox/embedded, or
+only the named browser (`embedded`, `chromium-embedded`, ...). It strips leading zeros
+(warning on stderr), rejects malformed versions, defaults to today's date when called
+with no arguments, and prints the version it wrote. Always set manifest versions with
+it rather than by hand.
 
 `gh` may be limited to `gh api` (REST). The REST forms are given below;
 `gh pr ...` / `gh workflow ...` work too where the full CLI is available. Workflow run
@@ -110,8 +110,7 @@ Then tell the user which step you're starting from:
    It runs `bundle-config` (fresh privacy config and tracker lookup), bumps the three
    manifests, commits `Release <version> [ci release]` to `release/<version>`, and opens
    `Prepare release <version>`.
-   Local fallback: `scripts/prepare-release-pr.sh <version>` (needs a GPG signing key;
-   always pass the version, since its default is zero-padded).
+   Local fallback: `scripts/prepare-release-pr.sh [version]` (needs a GPG signing key).
 5. Watch `stage.yml` and report the PR link. Remind the user that merging also triggers
    the apple-embedded flow if the embedded manifest changes.
 
@@ -335,7 +334,7 @@ accepts `main`. Locally: `npm run release-chromium-embedded` → `build/chromium
 
 1. Show what the fork would get: `git log --oneline <last-source-commit>..origin/main -- shared browsers/chromium-embedded scripts/build-tools package.json package-lock.json`.
    If empty, there's nothing to release.
-2. Propose the version (today; ask padded vs unpadded, see Versions). ⏸ Confirm.
+2. Propose the version (today, `YYYY.M.D`). ⏸ Confirm.
 3. On a branch from `origin/main`: `node scripts/bumpVersion.js <version> chromium-embedded`.
    Commit, push, and ⏸ ask before opening the PR
    `(Chromium-embedded) Version bump to <version>`, with a line on what the roll contains.
