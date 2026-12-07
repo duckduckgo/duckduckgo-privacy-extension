@@ -116,5 +116,29 @@ function listenForTabDebugRequests() {
     });
 }
 
+const PAGE_CONFIG_ACTIONS = ['get', 'set', 'clear'];
+
+// Test pages ask through this event to load the privacy config from a URL on their own origin. The
+// background acts on it in developer builds only.
+function listenForConfigRequests() {
+    window.addEventListener('ddgExtensionConfigRequest', (event) => {
+        if (!(event instanceof CustomEvent) || typeof event.detail !== 'string') return;
+        let request;
+        try {
+            request = JSON.parse(event.detail);
+        } catch {
+            return;
+        }
+        if (!PAGE_CONFIG_ACTIONS.includes(request?.action)) return;
+        const options = { action: request.action, url: typeof request.url === 'string' ? request.url : undefined };
+        chrome.runtime.sendMessage({ messageType: 'pageConfigOverride', options }, (response) => {
+            window.dispatchEvent(
+                new CustomEvent('ddgExtensionConfigResponse', { detail: JSON.stringify(response ?? { available: false }) }),
+            );
+        });
+    });
+}
+
 listenForTabDebugRequests();
+listenForConfigRequests();
 init();

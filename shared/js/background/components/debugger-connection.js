@@ -6,7 +6,10 @@ import { getExtensionVersion, getFromSessionStorage, removeFromSessionStorage, s
 /**
  * @typedef {import('./devtools').default} Devtools
  * @typedef {import('./tds').default} TDSStorage
+ * @typedef {{ available: false } | { available: true, configURL: string | null, error?: string }} PageConfigState
  */
+
+const PAGE_CONFIG_ACTIONS = new Set(['get', 'set', 'clear']);
 
 export async function getDebuggerSettings() {
     const [configURLOverride, debuggerConnection] = await Promise.all([
@@ -24,12 +27,14 @@ export default class DebuggerConnection {
      * @param {{
      *   tds: TDSStorage
      *   devtools: Devtools
+     *   debugBuild?: boolean
      * }} options
      */
-    constructor({ tds, devtools }) {
+    constructor({ tds, devtools, debugBuild = false }) {
         this.init();
         this.tds = tds;
         this.devtools = devtools;
+        this.debugBuild = debugBuild;
         this.socket = null;
         this.subscribedTabs = new Set();
         registerMessageHandler('getDebuggingSettings', getDebuggerSettings);
@@ -38,6 +43,7 @@ export default class DebuggerConnection {
         });
         registerMessageHandler('disableDebugging', this.disableDebugging.bind(this));
         registerMessageHandler('forceReloadConfig', this.forceReloadConfig.bind(this));
+        registerMessageHandler('pageConfigOverride', (options, sender) => this.onPageRequest(options, sender));
     }
 
     async init() {
@@ -50,8 +56,12 @@ export default class DebuggerConnection {
             url.searchParams.append('browserName', getBrowserName());
             url.searchParams.append('version', getExtensionVersion());
             let lastUpdate = 0;
-            this.socket = new WebSocket(url.href);
-            this.socket.addEventListener('message', (event) => {
+            const socket = new WebSocket(url.href);
+            // Replace the socket for an earlier URL, so changing the URL doesn't leave two open
+            const previous = this.socket;
+            this.socket = socket;
+            previous?.close();
+            socket.addEventListener('message', (event) => {
                 const { messageType, payload } = JSON.parse(event.data);
                 if (messageType === 'status') {
                     if (payload.lastBuild > lastUpdate) {
@@ -69,7 +79,9 @@ export default class DebuggerConnection {
                     browser.tabs.reload(tabId);
                 }
             });
-            this.socket.addEventListener('close', () => {
+            socket.addEventListener('close', () => {
+                // A replaced socket doesn't reconnect
+                if (this.socket !== socket) return;
                 this.socket = null;
                 setTimeout(() => this.init(), 5000);
             });
@@ -98,7 +110,7 @@ export default class DebuggerConnection {
                 );
             };
 
-            this.socket.addEventListener('open', async () => {
+            socket.addEventListener('open', async () => {
                 sendTabs();
 
                 browser.tabs.onUpdated.addListener(() => {
@@ -124,6 +136,55 @@ export default class DebuggerConnection {
 
     async forceReloadConfig() {
         this.tds.remoteConfig.checkForUpdates(true);
+    }
+
+    /**
+     * Lets a test page point the extension at a privacy config served from its own origin, as the
+     * custom config URL in Internal settings does, through the `pageConfigOverride` message (see
+     * content-scope-messaging.js). The config decides what runs on every page, so only developer
+     * builds act on it, and only for a top frame. Release builds answer `{ available: false }`.
+     *
+     * `set` takes a URL on the page's origin and reloads the config from it. `clear` goes back to the
+     * default config, if the override is on the page's origin. The answer gives the override only when
+     * it's on the page's origin.
+     *
+     * @param {{ action?: unknown, url?: unknown } | undefined} options
+     * @param {{ url?: string, frameId?: number } | undefined} sender
+     * @returns {Promise<PageConfigState>}
+     */
+    async onPageRequest(options, sender) {
+        const action = options?.action;
+        const url = options?.url;
+        if (!this.debugBuild || typeof action !== 'string' || !PAGE_CONFIG_ACTIONS.has(action) || sender?.frameId !== 0 || !sender.url) {
+            return { available: false };
+        }
+        const origin = new URL(sender.url).origin;
+        /** @param {unknown} value */
+        const onPageOrigin = (value) => {
+            if (typeof value !== 'string') return false;
+            try {
+                const parsed = new URL(value);
+                return (parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.origin === origin;
+            } catch {
+                return false;
+            }
+        };
+        const { configURLOverride } = await getDebuggerSettings();
+        let error;
+        if (action === 'set') {
+            if (typeof url !== 'string' || !onPageOrigin(url)) {
+                error = "The config URL must be http or https, on the page's origin";
+            } else if (url === configURLOverride) {
+                await this.forceReloadConfig();
+            } else {
+                await this.enableDebugging(url, true);
+            }
+        } else if (action === 'clear' && onPageOrigin(configURLOverride)) {
+            await this.disableDebugging();
+            await this.forceReloadConfig();
+        }
+        const current = (await getDebuggerSettings()).configURLOverride;
+        return { available: true, configURL: onPageOrigin(current) ? current : null, ...(error ? { error } : {}) };
     }
 
     async disableDebugging() {

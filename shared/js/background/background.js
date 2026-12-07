@@ -104,7 +104,7 @@ const components = {
     tds,
     toggleReports: new ToggleReports({ dashboardMessaging }),
     trackers: new TrackersGlobal({ tds }),
-    debugger: new DebuggerConnection({ tds, devtools }),
+    debugger: new DebuggerConnection({ tds, devtools, debugBuild: DEBUG }),
     devtools,
     remoteConfig,
     abnMetrics,
