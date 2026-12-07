@@ -34,6 +34,13 @@ import ResourceLoader from './resource-loader';
 import constants from '../../../data/constants';
 import { registerMessageHandler } from '../message-registry';
 
+/* global BUILD_TARGET */
+// The chromium-embedded build falls back to the config the browser itself uses.
+const bundledConfig =
+    BUILD_TARGET === 'chromium-embedded'
+        ? { localUrl: '/data/bundled/windows-config.json', localEtagKey: 'windows-config-etag' }
+        : { localUrl: '/data/bundled/extension-config.json', localEtagKey: 'config-etag' };
+
 /**
  * @returns {Promise<string>}
  */
@@ -56,7 +63,7 @@ export default class RemoteConfig extends ResourceLoader {
             {
                 name: 'config',
                 remoteUrl: getConfigUrl,
-                localUrl: '/data/bundled/extension-config.json',
+                ...bundledConfig,
                 updateIntervalMinutes: 15,
             },
             { settings },

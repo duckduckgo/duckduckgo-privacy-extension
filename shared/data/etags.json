@@ -1,5 +1,6 @@
 {
   "config-etag": "W/\"a4bd4bd73bdfff3591b8a4c3844139cb\"",
   "current-mv3-tds-etag": "3c222272c0e8376cded30b095e62ea51",
-  "fallback-mv3-tds-etag": "da18c835eadd0a76dbe9b09b7c4e8608"
+  "fallback-mv3-tds-etag": "da18c835eadd0a76dbe9b09b7c4e8608",
+  "windows-config-etag": "W/\"86054de04ba419adadfdb5cc6cebfbb0\""
 }

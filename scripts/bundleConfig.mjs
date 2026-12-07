@@ -23,7 +23,14 @@ async function getConfig(name, url) {
 }
 
 async function fetchConfigs() {
-    const etags = await getConfig('config', configProps.url);
+    // constants.js picks the config by BUILD_TARGET, which is undefined in node,
+    // so this is the browser extension config. The chromium-embedded build
+    // bundles the Windows config from the same directory instead.
+    const windowsConfigUrl = new URL('windows-config.json', configProps.url).href;
+    const etags = {
+        ...(await getConfig('config', configProps.url)),
+        ...(await getConfig('windows-config', windowsConfigUrl)),
+    };
     writeEtags(etags);
     console.log('Config imported successfully');
 }

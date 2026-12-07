@@ -9,8 +9,22 @@ import { copyNtp } from './ntp.mjs';
 
 const isJs = (name) => name.endsWith('.js');
 
+/** The privacy configs in shared/data/bundled. Each build ships only its own. */
+const BUNDLED_CONFIGS = ['extension-config.json', 'windows-config.json'];
+
 /** @param {import('./config.mjs').BuildConfig} config */
-export function copyStaticFiles({ browser, platform, ui, autofill, ntp, htmlExcludes = [], dashboardCss, cpmSkipBlankFrames, out }) {
+export function copyStaticFiles({
+    browser,
+    platform,
+    ui,
+    autofill,
+    ntp,
+    htmlExcludes = [],
+    dashboardCss,
+    cpmSkipBlankFrames,
+    bundledConfig = 'extension-config.json',
+    out,
+}) {
     copyEntries(`${BROWSERS_DIR}/${browser}`, out.root);
 
     // TEMPORARY: CPM experiment, don't inject content scripts into about:blank/srcdoc/data:/blob: frames at all
@@ -31,7 +45,8 @@ export function copyStaticFiles({ browser, platform, ui, autofill, ntp, htmlExcl
     copy(`${BROWSERS_DIR}/chrome/_locales`, out.locales);
     copy('shared/html', out.html, (source) => !htmlExcludes.includes(path.basename(source)));
     copy('shared/img', out.img);
-    copy('shared/data', out.data, (source) => path.basename(source) !== 'site-buckets.json');
+    const dataExcludes = ['site-buckets.json', ...BUNDLED_CONFIGS.filter((name) => name !== bundledConfig)];
+    copy('shared/data', out.data, (source) => !dataExcludes.includes(path.basename(source)));
     copyEntries(DASHBOARD_DIR, out.dashboard);
     copyEntries('shared/js/content-scripts', out.contentScripts, isJs);
     copyEntries(SURROGATES_DIR, out.surrogates);
