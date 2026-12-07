@@ -66,7 +66,7 @@ test.describe('Broken site reports', () => {
         });
         // The chromium-embedded build bundles the Windows config.
         const bundledConfigName = isChromiumEmbedded() ? 'windows-config' : 'extension-config';
-        const bundledConfigEtag = require('../shared/data/etags.json')[isChromiumEmbedded() ? 'windows-config-etag' : 'config-etag'];
+        const bundledConfigEtag = require('../shared/data/etags.json')[`${bundledConfigName}-etag`];
         const bundledConfigVersion = String(require(`../shared/data/bundled/${bundledConfigName}.json`).version);
         await backgroundWait.forExtensionLoaded(context);
         await routeFromLocalhost(page);

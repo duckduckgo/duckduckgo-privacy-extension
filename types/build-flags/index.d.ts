@@ -9,3 +9,5 @@ declare const DEBUG: boolean;
 declare const RELOADER: boolean;
 /** Platform the script is being built for */
 declare const BUILD_TARGET: 'chrome' | 'firefox' | 'embedded' | 'chromium-embedded';
+/** The privacy config file this build ships in data/bundled */
+declare const BUNDLED_CONFIG_FILE: 'extension-config.json' | 'windows-config.json';

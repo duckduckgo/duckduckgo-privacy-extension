@@ -22,7 +22,7 @@ export function copyStaticFiles({
     htmlExcludes = [],
     dashboardCss,
     cpmSkipBlankFrames,
-    bundledConfig = 'extension-config.json',
+    bundledConfig,
     out,
 }) {
     copyEntries(`${BROWSERS_DIR}/${browser}`, out.root);
