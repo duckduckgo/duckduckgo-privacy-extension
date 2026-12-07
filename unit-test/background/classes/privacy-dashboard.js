@@ -243,7 +243,6 @@ describe('Tab -> Privacy Dashboard conversion', () => {
                 consentRule: 'SomeCMP',
                 consentHeuristicEnabled: true,
                 cpmStage: 'done',
-                cpmErrors: [],
                 cpmConfigVersion: '1234',
             });
             // `selftestFailed` was null, which the schema expects to be absent.

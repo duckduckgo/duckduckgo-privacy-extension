@@ -27,29 +27,9 @@ export class CPMEmbeddedMessaging {
         this.nativeMessaging = nativeMessaging;
         /** @type {Map<string, CacheEntry>} */
         this._cache = new Map();
-        /** @type {((tabId: number | null, errorName: string) => void) | null} */
-        this._diagnosticsErrorHandler = null; // callback to record diagnostics errors in CPM state
         // in-memory cached config, will be lost on extension sleep, in which case we fetch from session storage
         /** @type {import('@duckduckgo/privacy-configuration/schema/config.ts').CurrentGenericConfig | null} */
         this._cachedConfig = null;
-    }
-
-    /**
-     * @param {(tabId: number | null, errorName: string) => void} handler
-     */
-    setDiagnosticsErrorHandler(handler) {
-        this._diagnosticsErrorHandler = handler;
-    }
-
-    /**
-     * @param {number | null} tabId
-     * @param {string} method
-     */
-    _recordDiagnosticsError(tabId, method) {
-        // generate a diagnostic error name for a native message, e.g. 'tab_getResourceIfNew'
-        const scope = typeof tabId === 'number' ? 'tab' : 'glob';
-        const errorName = `${scope}_${method}`;
-        this._diagnosticsErrorHandler?.(tabId, errorName);
     }
 
     /**
@@ -58,12 +38,10 @@ export class CPMEmbeddedMessaging {
      * @param {Record<string, any>} params
      */
     async _notify(method, params, timeout = NATIVE_MESSAGE_TIMEOUT_MS) {
-        const diagnosticsTabId = typeof params.tabId === 'number' ? params.tabId : null;
         try {
             await this._withTimeout(this.nativeMessaging.notify(method, params), timeout);
         } catch (e) {
             console.error('error sending native notification', e);
-            this._recordDiagnosticsError(diagnosticsTabId, method);
         }
     }
 
@@ -75,11 +53,10 @@ export class CPMEmbeddedMessaging {
      * @param {Record<string, any>} params
      * @param {string} [cacheKey]
      * @param {number} [ttl]
-     * @param {number=} diagnosticsTabId
      * @param {number} [timeout] - milliseconds to wait before abandoning the native request
      * @returns {Promise<any>}
      */
-    async _request(method, params, cacheKey, ttl, diagnosticsTabId, timeout = NATIVE_MESSAGE_TIMEOUT_MS) {
+    async _request(method, params, cacheKey, ttl, timeout = NATIVE_MESSAGE_TIMEOUT_MS) {
         if (cacheKey && ttl) {
             const cached = this._cache.get(cacheKey);
             if (cached && Date.now() - cached.time < ttl) {
@@ -101,7 +78,6 @@ export class CPMEmbeddedMessaging {
             return result;
         } catch (e) {
             console.error(`error sending native request for ${method}`, e);
-            this._recordDiagnosticsError(diagnosticsTabId ?? null, method);
         }
     }
 
@@ -139,20 +115,10 @@ export class CPMEmbeddedMessaging {
      * @param {Partial<CpmDashboardState>} dashboardState
      */
     async refreshDashboardState(tabId, url, dashboardState) {
-        const { cpmErrors, ...rest } = dashboardState;
         await this._notify('refreshCpmDashboardState', {
             tabId,
             url,
-            consentStatus: {
-                ...rest,
-                // convert cpmErrors from an array to a comma-separated string
-                ...(cpmErrors
-                    ? {
-                          // limit the length to avoid overflows in breakage pixel
-                          cpmErrors: cpmErrors.join(',').substring(0, 255),
-                      }
-                    : {}),
-            },
+            consentStatus: dashboardState,
         });
     }
 
@@ -173,26 +139,24 @@ export class CPMEmbeddedMessaging {
 
     /**
      * Check autoconsent enabled state and user preference.
-     * @param {number} [tabId]
      * @returns {Promise<import('./cookie-prompt-management').AutoconsentUserSettings>}
      */
-    async checkAutoconsentSetting(tabId) {
-        const result = await this._request('isAutoconsentSettingEnabled', {}, 'userSetting', SETTING_CHECK_TTL, tabId);
+    async checkAutoconsentSetting() {
+        const result = await this._request('isAutoconsentSettingEnabled', {}, 'userSetting', SETTING_CHECK_TTL);
         return result ?? { enabled: false };
     }
 
-    async checkAutoconsentEnabledForSite(url, tabId) {
-        const result = await this._request('isFeatureEnabled', { featureName: 'autoconsent', url }, `site:${url}`, SITE_CHECK_TTL, tabId);
+    async checkAutoconsentEnabledForSite(url) {
+        const result = await this._request('isFeatureEnabled', { featureName: 'autoconsent', url }, `site:${url}`, SITE_CHECK_TTL);
         return result?.enabled ?? false;
     }
 
-    async checkSubfeatureEnabled(subfeatureName, tabId) {
+    async checkSubfeatureEnabled(subfeatureName) {
         const result = await this._request(
             'isSubFeatureEnabled',
             { featureName: 'autoconsent', subfeatureName },
             `subfeature:${subfeatureName}`,
             SUBFEATURE_CHECK_TTL,
-            tabId,
         );
         return result?.enabled ?? false;
     }
@@ -235,7 +199,6 @@ export class CPMEmbeddedMessaging {
             }
             return cachedConfig;
         } catch (e) {
-            this._recordDiagnosticsError(null, 'getResourceIfNew');
             this.logMessage(`error refreshing remote config: ${e}`);
             if (cachedConfigVersion !== 'unknown') {
                 return cachedConfig;

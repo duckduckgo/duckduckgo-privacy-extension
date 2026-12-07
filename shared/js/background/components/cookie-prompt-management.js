@@ -14,7 +14,6 @@ import { registerContentScripts, unregisterContentScripts } from './mv3-content-
  * @property {Record<string, number>} summaryEvents - event counts without a site rank bucket
  * @property {Partial<Record<SiteRankBucket, Record<string, number>>>} summaryEventsByRank
  * @property {Record<string, CpmDashboardState>} dashboardStates
- * @property {Set<string>} globalErrors
  */
 
 /**
@@ -27,8 +26,6 @@ import { registerContentScripts, unregisterContentScripts } from './mv3-content-
  * @property {string?} consentRule
  * @property {boolean?} consentHeuristicEnabled
  * @property {CpmStage} cpmStage
- * @property {string[]} cpmErrors
- * @property {number=} cpmQueueSize
  * @property {string} cpmConfigVersion
  */
 
@@ -54,13 +51,12 @@ import { registerContentScripts, unregisterContentScripts } from './mv3-content-
  *  refreshDashboardState: (tabId: number, url: string, dashboardState: Partial<CpmDashboardState>) => Promise<void>;
  *  showCpmAnimation: (tabId: number, topUrl: string, isCosmetic: boolean) => Promise<void>;
  *  notifyPopupHandled: (tabId: number, msg: import('@duckduckgo/autoconsent').DoneMessage) => Promise<void>;
- *  checkAutoconsentSetting: (tabId?: number) => Promise<AutoconsentUserSettings>;
- *  checkAutoconsentEnabledForSite: (url: string, tabId?: number) => Promise<boolean>;
- *  checkSubfeatureEnabled: (subfeatureName: string, tabId?: number) => Promise<boolean>;
+ *  checkAutoconsentSetting: () => Promise<AutoconsentUserSettings>;
+ *  checkAutoconsentEnabledForSite: (url: string) => Promise<boolean>;
+ *  checkSubfeatureEnabled: (subfeatureName: string) => Promise<boolean>;
  *  sendPixel: (pixelName: string, type: 'standard' | 'daily', params: Record<string, any>) => Promise<void>;
  *  reportCoverage: (counts: CoverageCounts, siteRank?: SiteRankBucket) => Promise<void>;
  *  refreshRemoteConfig: () => Promise<import('@duckduckgo/privacy-configuration/schema/config.ts').CurrentGenericConfig?>;
- *  setDiagnosticsErrorHandler?: (handler: (tabId: number | null, errorName: string) => void) => void;
  * }} CPMMessagingBase
  * @typedef {{
  *  enabled: boolean,
@@ -120,9 +116,6 @@ export default class CookiePromptManagement {
     constructor({ cpmMessaging, siteRankLookup }) {
         this.cpmMessaging = cpmMessaging;
         this.siteRankLookup = siteRankLookup;
-        this.cpmMessaging.setDiagnosticsErrorHandler?.((tabId, errorName) => {
-            this.recordCpmDiagnosticError(tabId, errorName);
-        });
         this.scheduleConfigRefresh();
 
         // In the standalone Chrome extension, the CPM content script is not in
@@ -217,7 +210,6 @@ export default class CookiePromptManagement {
             summaryEvents: structuredClone(jsonCpmState.summaryEvents || {}),
             summaryEventsByRank: structuredClone(jsonCpmState.summaryEventsByRank || {}),
             dashboardStates: structuredClone(jsonCpmState.dashboardStates || {}),
-            globalErrors: new Set(jsonCpmState.globalErrors || []),
         };
     }
 
@@ -235,7 +227,6 @@ export default class CookiePromptManagement {
             summaryEvents: structuredClone(cpmState.summaryEvents),
             summaryEventsByRank: structuredClone(cpmState.summaryEventsByRank),
             dashboardStates: structuredClone(cpmState.dashboardStates),
-            globalErrors: Array.from(cpmState.globalErrors),
         };
     }
 
@@ -253,17 +244,13 @@ export default class CookiePromptManagement {
                 summaryEvents: {},
                 summaryEventsByRank: {},
                 dashboardStates: {},
-                globalErrors: [],
             };
         }
         return this._deserializeCpmState(this._jsonCpmState);
     }
 
-    /**
-     * @param {number=} tabId
-     */
-    async checkHeuristicActionEnabled(tabId) {
-        const settings = await this.cpmMessaging.checkAutoconsentSetting(tabId);
+    async checkHeuristicActionEnabled() {
+        const settings = await this.cpmMessaging.checkAutoconsentSetting();
         const heuristicMode = this.settingsToHeuristicModeName(settings);
         return heuristicMode !== 'off' && heuristicMode !== '';
     }
@@ -352,7 +339,6 @@ export default class CookiePromptManagement {
             consentRule: null,
             consentHeuristicEnabled: null,
             cpmStage: 'not_started',
-            cpmErrors: [],
             cpmConfigVersion: '',
         };
     }
@@ -367,33 +353,9 @@ export default class CookiePromptManagement {
     }
 
     /**
-     * Record a diagnostic error in the CPM dashboard state (no propagation to native side).
-     * @param {number | null} tabId
-     * @param {string} errorName
-     * @returns {Promise<CpmDashboardState | null>}
-     */
-    async recordCpmDiagnosticError(tabId, errorName) {
-        /** @type {CpmDashboardState | null} */
-        let updatedDashboardState = null;
-        // just modify the state. We don't trigger the dashboard update to avoid recursive calls.
-        await this.modifyCpmState((cpmState) => {
-            if (typeof tabId === 'number') {
-                const key = `${tabId}`;
-                cpmState.dashboardStates[key] ||= this.defaultCpmDashboardState();
-                const dashboardState = cpmState.dashboardStates[key];
-                dashboardState.cpmErrors = [...new Set([...cpmState.globalErrors, ...dashboardState.cpmErrors, errorName])];
-                updatedDashboardState = structuredClone(dashboardState);
-            } else {
-                cpmState.globalErrors.add(errorName);
-            }
-        });
-        return updatedDashboardState;
-    }
-
-    /**
      * Atomically read-modify-write the CPM dashboard state  (extension side only).
      * @param {number} tabId
-     * @param {Partial<Omit<CpmDashboardState, 'cpmErrors'>>} updates - cpmErrors should be updated with recordCpmDiagnosticError
+     * @param {Partial<CpmDashboardState>} updates
      * @returns {Promise<CpmDashboardState>}
      */
     async updateCpmDashboardState(tabId, updates) {
@@ -404,8 +366,6 @@ export default class CookiePromptManagement {
             cpmState.dashboardStates[key] ||= this.defaultCpmDashboardState();
             const dashboardState = cpmState.dashboardStates[key];
             Object.assign(dashboardState, updates);
-            // add global errors so they get pushed to native in the next update
-            dashboardState.cpmErrors = [...new Set([...cpmState.globalErrors, ...dashboardState.cpmErrors])];
             updatedDashboardState = structuredClone(dashboardState);
         });
         return updatedDashboardState;
@@ -534,7 +494,7 @@ export default class CookiePromptManagement {
 
         switch (msg.type) {
             case 'init': {
-                const settings = await this.cpmMessaging.checkAutoconsentSetting(tabId);
+                const settings = await this.cpmMessaging.checkAutoconsentSetting();
                 // Map preference to heuristic mode:
                 // - max: Tier2
                 // - default and new settings enabled: Tier1
@@ -566,7 +526,7 @@ export default class CookiePromptManagement {
                     this.scheduleConfigRefresh();
                 }
 
-                const isEnabled = await this.cpmMessaging.checkAutoconsentEnabledForSite(tabUrl, tabId);
+                const isEnabled = await this.cpmMessaging.checkAutoconsentEnabledForSite(tabUrl);
                 if (!isEnabled) {
                     this.cpmMessaging.logMessage(`autoconsent disabled for site: ${tabUrl}`);
                     if (isMainFrame) {
@@ -776,10 +736,6 @@ export default class CookiePromptManagement {
             }
             case 'autoconsentError': {
                 if (msg.details?.msg?.includes('Found multiple CMPs')) {
-                    const dashboardState = await this.recordCpmDiagnosticError(tabId, 'multiple_cmps');
-                    if (dashboardState) {
-                        this.cpmMessaging.refreshDashboardState(tabId, tabUrl, dashboardState);
-                    }
                     this.firePixel('error_multiple-popups', siteRank);
                 }
                 break;

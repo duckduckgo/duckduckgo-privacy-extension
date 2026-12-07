@@ -40,25 +40,13 @@ describe('CPMEmbeddedMessaging', () => {
             expect(nativeMessaging.notify).toHaveBeenCalledWith('testMethod', { key: 'value' });
         });
 
-        it('records native notification failures for diagnostics', async () => {
-            const diagnosticsHandler = jasmine.createSpy('diagnosticsHandler');
-            messaging.setDiagnosticsErrorHandler(diagnosticsHandler);
+        it('logs native notification failures without rejecting', async () => {
             nativeMessaging.notify.and.returnValue(Promise.reject(new Error('test error')));
             spyOn(console, 'error');
 
-            await messaging._notify('testMethod', { tabId: 7 });
+            await expectAsync(messaging._notify('testMethod', { tabId: 7 })).toBeResolvedTo(undefined);
 
-            expect(diagnosticsHandler).toHaveBeenCalledWith(7, 'tab_testMethod');
-        });
-
-        it('records global native notification failures for diagnostics', async () => {
-            const diagnosticsHandler = jasmine.createSpy('diagnosticsHandler');
-            messaging.setDiagnosticsErrorHandler(diagnosticsHandler);
-            nativeMessaging.notify.and.returnValue(Promise.reject(new Error('test error')));
-            spyOn(console, 'error');
-
-            await messaging._notify('testMethod', {});
-            expect(diagnosticsHandler).toHaveBeenCalledWith(null, 'glob_testMethod');
+            expect(console.error).toHaveBeenCalled();
         });
 
         it('sends notifications in parallel', async () => {
@@ -101,9 +89,7 @@ describe('CPMEmbeddedMessaging', () => {
             expect(console.error).toHaveBeenCalled();
         });
 
-        it('times out a hung notification and records diagnostics', async () => {
-            const diagnosticsHandler = jasmine.createSpy('diagnosticsHandler');
-            messaging.setDiagnosticsErrorHandler(diagnosticsHandler);
+        it('times out a hung notification', async () => {
             nativeMessaging.notify.and.returnValue(new Promise(() => {}));
             spyOn(console, 'error');
 
@@ -111,7 +97,7 @@ describe('CPMEmbeddedMessaging', () => {
             jasmine.clock().tick(NATIVE_MESSAGE_TIMEOUT_MS);
 
             await expectAsync(notification).toBeResolvedTo(undefined);
-            expect(diagnosticsHandler).toHaveBeenCalledWith(7, 'tab_testMethod');
+            expect(console.error).toHaveBeenCalled();
         });
     });
 
@@ -123,26 +109,13 @@ describe('CPMEmbeddedMessaging', () => {
             expect(result).toEqual({ data: 42 });
         });
 
-        it('records native request failures for diagnostics', async () => {
-            const diagnosticsHandler = jasmine.createSpy('diagnosticsHandler');
-            messaging.setDiagnosticsErrorHandler(diagnosticsHandler);
+        it('logs native request failures and resolves to undefined', async () => {
             nativeMessaging.request.and.returnValue(Promise.reject(new Error('test error')));
             spyOn(console, 'error');
 
-            await messaging._request('testMethod', {}, undefined, undefined, 8);
+            await expectAsync(messaging._request('testMethod', {})).toBeResolvedTo(undefined);
 
-            expect(diagnosticsHandler).toHaveBeenCalledWith(8, 'tab_testMethod');
-        });
-
-        it('records global native request failures for diagnostics', async () => {
-            const diagnosticsHandler = jasmine.createSpy('diagnosticsHandler');
-            messaging.setDiagnosticsErrorHandler(diagnosticsHandler);
-            nativeMessaging.request.and.returnValue(Promise.reject(new Error('test error')));
-            spyOn(console, 'error');
-
-            await messaging._request('testMethod', {});
-
-            expect(diagnosticsHandler).toHaveBeenCalledWith(null, 'glob_testMethod');
+            expect(console.error).toHaveBeenCalled();
         });
 
         it('sends requests in parallel', async () => {
@@ -188,9 +161,7 @@ describe('CPMEmbeddedMessaging', () => {
             await expectAsync(Promise.all([first, second])).toBeResolvedTo([{ enabled: true }, { enabled: true }]);
         });
 
-        it('times out a request, records diagnostics, and ignores its late result', async () => {
-            const diagnosticsHandler = jasmine.createSpy('diagnosticsHandler');
-            messaging.setDiagnosticsErrorHandler(diagnosticsHandler);
+        it('times out a request and ignores its late result', async () => {
             spyOn(console, 'error');
             let resolveTimedOutRequest;
             nativeMessaging.request.and.returnValue(
@@ -199,11 +170,11 @@ describe('CPMEmbeddedMessaging', () => {
                 }),
             );
 
-            const request = messaging._request('test', {}, 'sharedKey', 5000, 1);
+            const request = messaging._request('test', {}, 'sharedKey', 5000);
             jasmine.clock().tick(NATIVE_MESSAGE_TIMEOUT_MS);
 
             await expectAsync(request).toBeResolvedTo(undefined);
-            expect(diagnosticsHandler).toHaveBeenCalledWith(1, 'tab_test');
+            expect(console.error).toHaveBeenCalled();
             expect(messaging._cache.has('sharedKey')).toBeFalse();
 
             resolveTimedOutRequest({ value: 'stale' });
@@ -212,22 +183,20 @@ describe('CPMEmbeddedMessaging', () => {
         });
 
         it('honors a custom timeout', async () => {
-            const diagnosticsHandler = jasmine.createSpy('diagnosticsHandler');
-            messaging.setDiagnosticsErrorHandler(diagnosticsHandler);
             spyOn(console, 'error');
             nativeMessaging.request.and.returnValue(new Promise(() => {}));
 
             const customTimeout = 5000;
-            const request = messaging._request('test', {}, undefined, undefined, 1, customTimeout);
+            const request = messaging._request('test', {}, undefined, undefined, customTimeout);
 
             // Not timed out yet just before the custom timeout elapses.
             jasmine.clock().tick(customTimeout - 1);
             await Promise.resolve();
-            expect(diagnosticsHandler).not.toHaveBeenCalled();
+            expect(console.error).not.toHaveBeenCalled();
 
             jasmine.clock().tick(1);
             await expectAsync(request).toBeResolvedTo(undefined);
-            expect(diagnosticsHandler).toHaveBeenCalledWith(1, 'tab_test');
+            expect(console.error).toHaveBeenCalled();
         });
 
         it('caches results when cacheKey and ttl are provided', async () => {
@@ -386,20 +355,6 @@ describe('CPMEmbeddedMessaging', () => {
 
             resolveFirst();
             await first;
-        });
-
-        it('serializes cpmErrors before sending to native', async () => {
-            await messaging.refreshDashboardState(1, 'https://example.com', {
-                cpmErrors: ['tab_isFeatureEnabled', 'multiple_cmps'],
-            });
-
-            expect(nativeMessaging.notify).toHaveBeenCalledWith('refreshCpmDashboardState', {
-                tabId: 1,
-                url: 'https://example.com',
-                consentStatus: {
-                    cpmErrors: 'tab_isFeatureEnabled,multiple_cmps',
-                },
-            });
         });
     });
 
@@ -615,18 +570,6 @@ describe('CPMEmbeddedMessaging', () => {
             const result = await messaging.refreshRemoteConfig();
 
             expect(result).toEqual(cachedConfig);
-        });
-
-        it('records config request failures for diagnostics', async () => {
-            const diagnosticsHandler = jasmine.createSpy('diagnosticsHandler');
-            const cachedConfig = { version: '1', features: {} };
-            messaging.setDiagnosticsErrorHandler(diagnosticsHandler);
-            sessionStorageFallback.set('config', cachedConfig);
-            nativeMessaging.request.and.returnValue(Promise.reject(new Error('network error')));
-
-            await messaging.refreshRemoteConfig();
-
-            expect(diagnosticsHandler).toHaveBeenCalledWith(null, 'glob_getResourceIfNew');
         });
 
         it('throws on error if there is no cached config', async () => {
