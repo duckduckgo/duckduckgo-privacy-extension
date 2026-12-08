@@ -17,7 +17,7 @@ const USAGE = 'Usage: node scripts/build-tools/test.mjs <unit|node>';
 const OPTIONS = {
     bundle: true,
     target: ESBUILD_TARGET,
-    define: esbuildDefines({ browser: '', dev: false, reloader: false }),
+    define: esbuildDefines({ browser: '', dev: false, reloader: false, bundledConfig: 'extension-config.json' }),
     inject: ['./unit-test/inject-chrome-shim.js'],
     logLevel: 'warning',
 };

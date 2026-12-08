@@ -71,6 +71,8 @@ const CONTENT_SCOPE_SCRIPTS_BUILDS = { chrome: 'chrome-mv3', firefox: 'firefox' 
  * @property {string[]} [htmlExcludes] Pages under shared/html not to ship.
  * @property {string} [dashboardCss] Extra CSS appended to the dashboard popup stylesheet.
  * @property {boolean} [filesGni] Release builds list their files in files.gni.
+ * @property {'extension-config.json'|'windows-config.json'} bundledConfig The privacy config shipped in data/bundled,
+ *     which RemoteConfig falls back to (passed to the code as BUNDLED_CONFIG_FILE).
  */
 
 const CHROME = {
@@ -78,6 +80,7 @@ const CHROME = {
     ui: true,
     autofill: true,
     smarterEncryption: true,
+    bundledConfig: 'extension-config.json',
     jsBundles: JS_BUNDLES,
     scssBundles: SCSS_BUNDLES,
 };
@@ -92,6 +95,7 @@ const BROWSER_PROFILES = {
         ui: false,
         autofill: false,
         smarterEncryption: false,
+        bundledConfig: 'extension-config.json',
         jsBundles: [
             { in: 'shared/js/background/background-embedded.js', out: 'background-embedded' },
             { in: 'shared/js/cpm.js', out: 'content-scripts/cpm' },
@@ -111,6 +115,7 @@ const BROWSER_PROFILES = {
         // No options page, so hide the dashboard's settings cog (matches Windows).
         dashboardCss: '.cog-button { display: none; }\n',
         filesGni: true,
+        bundledConfig: 'windows-config.json',
     },
 };
 

@@ -33,7 +33,7 @@ export function mockTdsStorage(settings) {
     remoteConfig._loadFromURL = () =>
         Promise.resolve({
             contents: require('./../data/extension-config.json'),
-            etag: etags['config-etag'],
+            etag: etags['extension-config-etag'],
         });
     const tds = new TDSStorage({ settings, remoteConfig });
     tds.tds._loadFromURL = () =>

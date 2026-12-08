@@ -6,24 +6,30 @@ import { writeEtags } from './utils.mjs';
 const bundlePath = './shared/data/bundled/';
 const configProps = config.tdsLists.find((c) => c.name === 'config');
 
-async function getConfig(name, url) {
-    const etags = {};
+/**
+ * Saves the config at `url` in shared/data/bundled under its own file name,
+ * and returns its etag, keyed by that name: extension-config.json's etag is
+ * `extension-config-etag`.
+ * @param {string} url
+ */
+async function getConfig(url) {
+    const fileName = new URL(url).pathname.split('/').pop();
     const response = await fetch(url);
     if (!response.ok) {
-        throw new Error(`Failed to load tds list ${name}: ${url}`);
+        throw new Error(`Failed to load config ${fileName}: ${url}`);
     }
-    etags[`${name}-etag`] = response.headers.get('etag');
     const fileText = await response.text();
     // Will throw if invalid JSON
     JSON.parse(fileText);
-    const urlObject = new URL(url);
-    const fileName = urlObject.pathname.split('/').pop();
     fs.writeFileSync(`${bundlePath}/${fileName}`, fileText);
-    return etags;
+    return { [`${fileName.replace(/\.json$/, '')}-etag`]: response.headers.get('etag') };
 }
 
 async function fetchConfigs() {
-    const etags = await getConfig('config', configProps.url);
+    // Bundle both the extension config and the Windows config (for the
+    // chromium-embedded build), which share a directory.
+    const urls = [configProps.url, new URL('windows-config.json', configProps.url).href];
+    const etags = Object.assign({}, ...(await Promise.all(urls.map(getConfig))));
     writeEtags(etags);
     console.log('Config imported successfully');
 }

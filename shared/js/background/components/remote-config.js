@@ -1,3 +1,4 @@
+/* global BUNDLED_CONFIG_FILE */
 /**
  * @typedef {typeof import('../settings.js')} Settings
  * @typedef {import('./tds').default} TDSStorage
@@ -34,6 +35,13 @@ import ResourceLoader from './resource-loader';
 import constants from '../../../data/constants';
 import { registerMessageHandler } from '../message-registry';
 
+// The build profile's bundledConfig (scripts/build-tools/lib/config.mjs) picks the
+// file. bundleConfig.mjs stores each file's etag under its name.
+const bundledConfig = {
+    localUrl: `/data/bundled/${BUNDLED_CONFIG_FILE}`,
+    localEtagKey: `${BUNDLED_CONFIG_FILE.replace(/\.json$/, '')}-etag`,
+};
+
 /**
  * @returns {Promise<string>}
  */
@@ -56,7 +64,7 @@ export default class RemoteConfig extends ResourceLoader {
             {
                 name: 'config',
                 remoteUrl: getConfigUrl,
-                localUrl: '/data/bundled/extension-config.json',
+                ...bundledConfig,
                 updateIntervalMinutes: 15,
             },
             { settings },

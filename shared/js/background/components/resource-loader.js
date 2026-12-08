@@ -9,6 +9,7 @@ import { createAlarm } from '../wrapper';
  * @property {ResourceName} name
  * @property {string | (() => Promise<string>)} [remoteUrl]
  * @property {string} [localUrl]
+ * @property {string} [localEtagKey] The local file's etag in data/etags.json. Defaults to `${name}-etag`.
  * @property {number} [updateIntervalMinutes]
  * @property {'json'|'text'} [format]
  *
@@ -34,6 +35,7 @@ export default class ResourceLoader extends EventTarget {
         this.name = config.name;
         this.remoteUrl = config.remoteUrl;
         this.localUrl = config.localUrl;
+        this.localEtagKey = config.localEtagKey || `${config.name}-etag`;
         this.updateIntervalMinutes = config.updateIntervalMinutes || 0;
         this.format = config.format || 'json';
         this.data = null;
@@ -140,7 +142,7 @@ export default class ResourceLoader extends EventTarget {
         const contents = await response[this.format]();
         return {
             contents,
-            etag: local ? bundledEtags[`${this.name}-etag`] : response.headers.get('etag'),
+            etag: local ? bundledEtags[this.localEtagKey] : response.headers.get('etag'),
         };
     }
 

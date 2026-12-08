@@ -64,8 +64,10 @@ test.describe('Broken site reports', () => {
         context.route('https://staticcdn.duckduckgo.com/**/*', (route) => {
             return route.abort();
         });
-        const bundledConfigEtag = require('../shared/data/etags.json')['config-etag'];
-        const bundledConfigVersion = String(require('../shared/data/bundled/extension-config.json').version);
+        // The chromium-embedded build bundles the Windows config.
+        const bundledConfigName = isChromiumEmbedded() ? 'windows-config' : 'extension-config';
+        const bundledConfigEtag = require('../shared/data/etags.json')[`${bundledConfigName}-etag`];
+        const bundledConfigVersion = String(require(`../shared/data/bundled/${bundledConfigName}.json`).version);
         await backgroundWait.forExtensionLoaded(context);
         await routeFromLocalhost(page);
         const breakageReport = listenForBreakageReport(backgroundNetworkContext);
