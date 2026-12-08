@@ -332,11 +332,25 @@ Offer each; do only what the user confirms:
   included changes, special notes, test instructions) for the user to post where the
   subtask says.
 - `Monitoring for breakage and uninstalls` stays open for the monitoring period. Remind the user.
-- Included PR tasks still in the Release section are picked up again by the next
-  release. List the incomplete ones and ask whether to complete them or move them out.
-- Run **Store status**. Offer to complete the release task only when every store
-  serves the release version; otherwise list which stores are still behind (Chrome can
-  take days, Edge up to 7 business days) and leave it open.
+- Run **Store status**. If any store still serves an older version, list which ones
+  (Chrome can take days, Edge up to 7 business days) and leave the release task and
+  its PR tasks open.
+
+### Close-out
+
+Once every store serves the release version:
+
+1. Find the included PR tasks: `search_tasks` with `projects_any: 312629933896096`,
+   `custom_fields: {"1204270899747122.value":"<version>"}`, `completed: false`,
+   `opt_fields: name`, `limit: 100` (`asana-release.js` sets this Version field on each
+   included task). If any are still incomplete in the Release section without the
+   field, list those too; otherwise the next release picks them up again.
+2. ⏸ Show the count and names and ask: "Close these N tasks and the release task?"
+3. Complete them with `update_tasks` (at most 50 per call), then the release task,
+   leaving `Monitoring for breakage and uninstalls` open. Post one comment on the
+   release task: `🤖 All stores serve <version>; closed N included PR tasks.`
+4. Remind the user to close `Monitoring for breakage and uninstalls` after the
+   monitoring period.
 
 Finish with: version, GitHub release link, Asana task link, stores submitted, what's still open.
 
