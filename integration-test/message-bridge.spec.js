@@ -1,34 +1,36 @@
 import { test, expect } from './helpers/playwrightHarness';
 import backgroundWait from './helpers/backgroundWait';
-import { overridePrivacyConfig } from './helpers/testConfig';
 import { serviceWorkerControl } from './helpers/serviceWorker';
 
-// message-bridge.json enables aiChat on duckduckgo.com.
+// The bridge runs on the config bundled into it at build time: the Windows config, which enables aiChat on
+// duckduckgo.com and not on other sites.
 const PAGE_URL = 'https://duckduckgo.com/message-bridge-test';
+const OTHER_SITE_URL = 'https://example.com/message-bridge-test';
 
 /**
- * Opens the test page once the extension is ready.
+ * Opens a test page once the extension is ready.
  * @param {{ backgroundPage: import('@playwright/test').Worker, context: import('@playwright/test').BrowserContext, page: import('@playwright/test').Page }} fixtures
+ * @param {string} [url]
  */
-async function openPage({ backgroundPage, context, page }) {
+async function openPage({ backgroundPage, context, page }, url = PAGE_URL) {
     await backgroundWait.forExtensionLoaded(context);
     await backgroundWait.forAllConfiguration(backgroundPage);
     await backgroundPage.evaluate(() => globalThis.components.scriptInjection.ready);
-    await page.route(PAGE_URL, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>bridge</title>' }));
+    await page.route(url, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>bridge</title>' }));
     const trackedUrl = () =>
-        backgroundPage.evaluate(async (url) => {
-            const [tab] = await chrome.tabs.query({ url });
+        backgroundPage.evaluate(async (tabUrl) => {
+            const [tab] = await chrome.tabs.query({ url: tabUrl });
             return tab && globalThis.dbg.tabManager.get({ tabId: tab.id })?.site.url;
-        }, PAGE_URL);
+        }, url);
     // The background sometimes misses the first navigation of the test's fresh tab and keeps it at about:blank,
     // so the content scripts get no settings. A reload is tracked, so reload until the background has the page.
-    await page.goto(PAGE_URL);
+    await page.goto(url);
     for (let attempt = 0; attempt < 3; attempt++) {
         await page.waitForTimeout(300);
-        if ((await trackedUrl()) === PAGE_URL) return;
+        if ((await trackedUrl()) === url) return;
         await page.reload();
     }
-    throw new Error(`The background did not track ${PAGE_URL}`);
+    throw new Error(`The background did not track ${url}`);
 }
 
 /** @param {import('@playwright/test').Page} page */
@@ -73,8 +75,8 @@ function topDocument(backgroundPage, url) {
 }
 
 test.describe('Message bridge', () => {
-    test('is not installed when the config does not enable it', async ({ backgroundPage, context, page }) => {
-        await openPage({ backgroundPage, context, page });
+    test('is not installed on a site the bundled config does not enable it for', async ({ backgroundPage, context, page }) => {
+        await openPage({ backgroundPage, context, page }, OTHER_SITE_URL);
         // navigator.duckduckgo comes from the main-world script; once it is there, the isolated script has had its chance.
         await page.waitForFunction(() => typeof navigator.duckduckgo?.createMessageBridge === 'function');
         await page.waitForTimeout(500);
@@ -89,9 +91,8 @@ test.describe('Message bridge', () => {
         expect(installed).toBe(false);
     });
 
-    test.describe('when the config enables it', () => {
-        test.beforeEach(async ({ backgroundNetworkContext, backgroundPage, context, page }) => {
-            await overridePrivacyConfig(backgroundNetworkContext, 'message-bridge.json');
+    test.describe('on a site the bundled config enables it for', () => {
+        test.beforeEach(async ({ backgroundPage, context, page }) => {
             await openPage({ backgroundPage, context, page });
             await waitForBridge(page);
         });
@@ -153,6 +154,23 @@ test.describe('Message bridge', () => {
                 { tabId, documentId },
             );
             await expect.poll(() => page.evaluate(() => window.received)).toEqual({ hello: 'world' });
+        });
+
+        test("is there for the page's first script when the service worker has stopped", async ({ page, backgroundPage }) => {
+            // As when a page loads from cache: its first script runs before the service worker could answer anything.
+            const firstScript = `<!doctype html><script>
+                window.firstScript = navigator.duckduckgo.createMessageBridge('aiChat')
+                    .request('getAIChatNativeConfigValues')
+                    .then(() => 'answered', (e) => e.message);
+            </script>`;
+            await page.route(PAGE_URL, (route) => route.fulfill({ contentType: 'text/html', body: firstScript }));
+            const serviceWorker = await serviceWorkerControl(page, backgroundPage);
+            await serviceWorker.stop();
+
+            await page.reload();
+
+            // The request wakes the service worker, which answers it (no browser here, so with an error).
+            expect(await page.evaluate(() => window.firstScript)).toBe('Feature not found: aiChat');
         });
     });
 });

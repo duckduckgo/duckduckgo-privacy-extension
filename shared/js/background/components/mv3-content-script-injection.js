@@ -15,7 +15,9 @@
 // The chromium-embedded build also runs the message bridge (isolated.js) in
 // the isolated world of top-level https documents. It must run before the
 // other two scripts: it takes the main-world script's secret from the same
-// one-shot event as content-scope-messaging.js, which stops the event.
+// one-shot event as content-scope-messaging.js, which stops the event. Its
+// config is written into it at build time, so it doesn't wait for the service
+// worker and is ready before a page's first script.
 
 /* global BUILD_TARGET */
 import browser from 'webextension-polyfill';
