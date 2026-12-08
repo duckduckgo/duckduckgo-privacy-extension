@@ -15,7 +15,8 @@ import { NTP_BUILD_DIR } from './ntp.mjs';
 import { runNpm } from './run.mjs';
 
 const TRACKER_LOOKUP = 'shared/data/bundled/tracker-lookup.json';
-const EXTENSION_CONFIG = 'shared/data/bundled/extension-config.json';
+const BUNDLED_DIR = 'shared/data/bundled';
+const EXTENSION_CONFIG = `${BUNDLED_DIR}/extension-config.json`;
 
 // Layout of the content-scope-scripts package.
 const PACKAGE_JSON = `${CSS_DIR}/package.json`;
@@ -96,6 +97,31 @@ export function bundleContentScopeScripts(targetPath, sourcePath, trackerLookupP
     );
 }
 
+/**
+ * Writes the message bridge's part of the build's bundled config into the
+ * bridge bundle. The bridge starts from it, without asking the service worker,
+ * so it is ready before a page's first script. It doesn't follow remote config
+ * updates: a change to it ships with the next build.
+ * @param {string} targetPath
+ * @param {string} sourcePath
+ * @param {string} configPath
+ */
+export function bundleMessageBridge(targetPath, sourcePath, configPath) {
+    const utf8 = { encoding: 'utf-8' };
+    const source = fs.readFileSync(sourcePath, utf8);
+    const { version, unprotectedTemporary, features } = JSON.parse(fs.readFileSync(configPath, utf8));
+    if (!features.messageBridge) {
+        throw new Error(`${configPath} has no messageBridge feature`);
+    }
+    const config = { version, unprotectedTemporary, features: { messageBridge: features.messageBridge } };
+    ensureDir(path.dirname(targetPath));
+    fs.writeFileSync(
+        targetPath,
+        source.replace('$BUNDLED_CONFIG$', () => JSON.stringify(config)),
+        utf8,
+    );
+}
+
 /** @param {import('./config.mjs').BuildConfig} config */
 export function buildInjectScript(config) {
     if (isContentScopeScriptsLinked()) {
@@ -103,6 +129,6 @@ export function buildInjectScript(config) {
     }
     bundleContentScopeScripts(`${config.out.js}/inject.js`, prebuiltInject(config.cssPlatform));
     if (config.messageBridge) {
-        bundleContentScopeScripts(`${config.out.js}/isolated.js`, prebuiltIsolated(config.cssPlatform));
+        bundleMessageBridge(`${config.out.js}/isolated.js`, prebuiltIsolated(config.cssPlatform), `${BUNDLED_DIR}/${config.bundledConfig}`);
     }
 }
