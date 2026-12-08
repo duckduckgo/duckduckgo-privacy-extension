@@ -130,6 +130,14 @@ export class CPMEmbeddedMessaging {
         });
     }
 
+    /**
+     * CPM measurement (local branch only): fire-and-forget perf record, logged natively as a CPMPERF line.
+     * @param {Record<string, any>} params
+     */
+    async cpmPerf(params) {
+        await this._notify('cpmPerf', params);
+    }
+
     async notifyPopupHandled(tabId, msg) {
         await this._notify('cookiePopupHandled', {
             tabId,

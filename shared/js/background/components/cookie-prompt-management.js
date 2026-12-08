@@ -57,6 +57,7 @@ import { registerContentScripts, unregisterContentScripts } from './mv3-content-
  *  sendPixel: (pixelName: string, type: 'standard' | 'daily', params: Record<string, any>) => Promise<void>;
  *  reportCoverage: (counts: CoverageCounts, siteRank?: SiteRankBucket) => Promise<void>;
  *  refreshRemoteConfig: () => Promise<import('@duckduckgo/privacy-configuration/schema/config.ts').CurrentGenericConfig?>;
+ *  cpmPerf?: (params: Record<string, any>) => Promise<void>;
  * }} CPMMessagingBase
  * @typedef {{
  *  enabled: boolean,
@@ -181,10 +182,50 @@ export default class CookiePromptManagement {
         // MessageRouter (in both regular and embedded builds) dispatches to this handler.
         registerMessageHandler('autoconsent', (options, sender, req) => {
             DEBUG && console.log(`received autoconsent message: ${req.autoconsentPayload.type}`);
-            return this.handleAutoConsentMessage(req.autoconsentPayload, sender).then((response) => {
+            // CPM measurement (local branch only): time the init handler, forward perf reports to native.
+            const cpmPayload = req.autoconsentPayload;
+            const cpmTimings = cpmPayload.type === 'init' ? { handlerStart: performance.now() } : null;
+            if (cpmPayload.type === 'report' && cpmPayload.cpmPerf) {
+                this.cpmForwardPerf('report', sender, { instanceId: cpmPayload.instanceId, cpmPerf: cpmPayload.cpmPerf });
+            }
+            return this.handleAutoConsentMessage(cpmPayload, sender, cpmTimings).then((response) => {
                 DEBUG && console.log(`handled autoconsent message: ${req.autoconsentPayload.type}`);
+                if (cpmTimings) {
+                    cpmTimings.handlerEnd = performance.now();
+                    // measure the reply size after the reply has been handed back, so it doesn't delay it
+                    setTimeout(() => {
+                        const replyBytes = response ? new TextEncoder().encode(JSON.stringify(response)).length : 0;
+                        this.cpmForwardPerf('init', sender, {
+                            instanceId: cpmPayload.instanceId,
+                            url: cpmPayload.url,
+                            replyBytes,
+                            replied: !!response,
+                            timings: cpmTimings,
+                        });
+                    }, 0);
+                }
                 return response;
             });
+        });
+    }
+
+    /**
+     * CPM measurement (local branch only): send a perf record to the native app, which logs it as a CPMPERF line.
+     * @param {'init' | 'report'} kind
+     * @param {browser.Runtime.MessageSender} sender
+     * @param {Record<string, any>} data
+     */
+    cpmForwardPerf(kind, sender, data) {
+        if (!this.cpmMessaging.cpmPerf) return;
+        this.cpmMessaging.cpmPerf({
+            kind,
+            tabId: sender.tab?.id,
+            frameId: sender.frameId,
+            mainFrame: sender.frameId === 0,
+            // @ts-expect-error - origin is not available in the type
+            frameUrl: sender.url || sender.origin || 'about:blank',
+            tabUrl: sender.tab?.url || sender.tab?.pendingUrl || 'about:blank',
+            ...data,
         });
     }
 
@@ -419,9 +460,10 @@ export default class CookiePromptManagement {
      * script has one alive after the page removes it.
      * @param {import('@duckduckgo/autoconsent').ContentScriptMessage} msg
      * @param {browser.Runtime.MessageSender} sender
+     * @param {Record<string, number> | null} [cpmTimings] - CPM measurement only: init sub-step timings
      * @returns {Promise<AutoconsentReply | undefined>}
      */
-    async handleAutoConsentMessage(msg, sender) {
+    async handleAutoConsentMessage(msg, sender, cpmTimings = null) {
         const frameId = sender.frameId;
         if (!sender.tab || typeof frameId !== 'number') {
             this.cpmMessaging.logMessage(`Invalid frameId ${frameId} or tab ${sender.tab}`);
@@ -448,6 +490,10 @@ export default class CookiePromptManagement {
 
         // use the cached config
         const remoteConfig = await this.remoteConfigJson;
+        if (cpmTimings) {
+            cpmTimings.configReady = performance.now();
+            cpmTimings.configVersion = Number(remoteConfig?.version) || 0;
+        }
         if (!remoteConfig) {
             this.cpmMessaging.logMessage('Remote config not ready, scheduling retry');
             this.scheduleConfigRefresh();
@@ -495,6 +541,7 @@ export default class CookiePromptManagement {
         switch (msg.type) {
             case 'init': {
                 const settings = await this.cpmMessaging.checkAutoconsentSetting();
+                if (cpmTimings) cpmTimings.settingChecked = performance.now();
                 // Map preference to heuristic mode:
                 // - max: Tier2
                 // - default and new settings enabled: Tier1
@@ -527,6 +574,7 @@ export default class CookiePromptManagement {
                 }
 
                 const isEnabled = await this.cpmMessaging.checkAutoconsentEnabledForSite(tabUrl);
+                if (cpmTimings) cpmTimings.siteChecked = performance.now();
                 if (!isEnabled) {
                     this.cpmMessaging.logMessage(`autoconsent disabled for site: ${tabUrl}`);
                     if (isMainFrame) {
@@ -597,6 +645,7 @@ export default class CookiePromptManagement {
                 const rules = {
                     autoconsent: [],
                 };
+                if (cpmTimings) cpmTimings.filterStart = performance.now();
                 if (compactRuleList) {
                     if (compactRuleList.index) {
                         rules.compact = filterCompactRules(
@@ -612,6 +661,7 @@ export default class CookiePromptManagement {
                         rules.compact = compactRuleList;
                     }
                 }
+                if (cpmTimings) cpmTimings.filterEnd = performance.now();
                 DEBUG && console.log('autoconsent config', autoconsentConfig);
 
                 return {
