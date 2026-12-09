@@ -4,6 +4,7 @@ import { NewTabTrackerStats } from '../../shared/js/background/newtab-tracker-st
 import { TrackerStats } from '../../shared/js/background/classes/tracker-stats';
 import { MockSettings } from '../helpers/mocks';
 import { setToSessionStorage } from '../../shared/js/background/wrapper';
+import { emitter, TrackerBlockedEvent } from '../../shared/js/background/before-request';
 
 describe('NTPMessaging component', () => {
     /** @type {NTPMessaging} */
@@ -24,6 +25,12 @@ describe('NTPMessaging component', () => {
      * @type {any[]}
      */
     let pushed;
+    /**
+     * TrackerBlockedEvent listeners there before each test: NTPMessaging and
+     * NewTabTrackerStats each add one, which afterEach removes.
+     * @type {Function[]}
+     */
+    let trackerBlockedListeners;
 
     const favorite = { id: '7', title: 'Example', url: 'https://www.example.co.uk/a?b' };
     const pageFavorite = {
@@ -113,6 +120,7 @@ describe('NTPMessaging component', () => {
     }
 
     beforeEach(() => {
+        trackerBlockedListeners = emitter.listeners(TrackerBlockedEvent.eventName);
         pushed = [];
         spyOn(browser.runtime, 'sendMessage').and.callFake((msg) => {
             pushed.push(msg);
@@ -145,6 +153,13 @@ describe('NTPMessaging component', () => {
         delete chrome.runtime.getContexts;
         delete chrome.runtime.ContextType;
         delete chrome.settingsPrivate;
+        // Past 10, eventemitter2 logs a memory leak warning with console.error,
+        // which tests spying on console.error would see.
+        for (const listener of emitter.listeners(TrackerBlockedEvent.eventName)) {
+            if (!trackerBlockedListeners.includes(listener)) {
+                emitter.off(TrackerBlockedEvent.eventName, listener);
+            }
+        }
     });
 
     it('answers initialSetup with the browser choices, completed, and whether its tab opens the customize panel', async () => {
@@ -930,7 +945,9 @@ describe('NTPMessaging component', () => {
                 // @ts-ignore - MockSettings stands in for Settings
                 new NTPMessaging({ settings, newTabTrackerStats, ntpActivity }); // eslint-disable-line no-new
             }
-            expect(consoleError.calls.allArgs().map(([message]) => message.split(' ')[0])).toEqual([
+            // Only these: other code may log too (eventemitter2's leak warning, say).
+            const messages = consoleError.calls.allArgs().map(([message]) => String(message).split(' ')[0]);
+            expect(messages.filter((name) => name.startsWith('chrome.'))).toEqual([
                 'chrome.settingsPrivate.onPrefsChanged',
                 'chrome.ddg.onFavoritesChanged',
                 'chrome.ddg.onBurnStarted',
