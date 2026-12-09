@@ -1,8 +1,6 @@
 const allowedMessages = ['openShareFeedbackPage', 'addDebugFlag', 'pageReloaded', 'getBreakageReportValues', 'breakageReportResult'];
 
-// Messages from the background passed on to content-scope-scripts in the main
-// world. The tab also receives messages meant for other content scripts, such
-// as message bridge pushes, which the main world has no use for.
+// The tab also receives message bridge pushes, which the main world doesn't need.
 const forwardedMessages = ['getBreakageReportValues'];
 
 function getSecret() {

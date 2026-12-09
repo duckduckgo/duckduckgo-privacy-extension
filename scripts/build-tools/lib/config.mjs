@@ -66,7 +66,7 @@ const CONTENT_SCOPE_SCRIPTS_BUILDS = { chrome: 'chrome-mv3', firefox: 'firefox' 
  * @property {boolean} autofill Ships the autofill assets.
  * @property {boolean} smarterEncryption Bundles Smarter Encryption declarativeNetRequest rules.
  * @property {boolean} [ntp] Ships the New Tab Page.
- * @property {boolean} [messageBridge] Ships the message bridge's isolated-world content script.
+ * @property {boolean} [messageBridge] Ships the message bridge.
  * @property {{in: string, out: string}[]} jsBundles
  * @property {{in: string, out: string}[]} scssBundles
  * @property {string[]} [htmlExcludes] Pages under shared/html not to ship.

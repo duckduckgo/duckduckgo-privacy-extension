@@ -1,6 +1,6 @@
 /**
- * Produces public/js/inject.js from the content-scope-scripts package, and
- * public/js/isolated.js (the message bridge) for builds that ship it.
+ * Produces public/js/inject.js (and isolated.js, the message bridge) from the
+ * content-scope-scripts package.
  *
  * Releases of content-scope-scripts ship prebuilt bundles, which are used
  * as-is. When the package is instead npm-linked to a local checkout (detected
@@ -65,7 +65,6 @@ function rebuildLinkedCheckout({ cssPlatform, messageBridge }) {
         runNpm(['run', 'build-locales'], INJECTED_DIR);
         touch(LOCALES_BUILD);
     }
-    // One npm script builds every entry point, the isolated bundle included.
     if (isStale(prebuiltInject(cssPlatform), BUNDLE_INPUTS) || (messageBridge && isStale(prebuiltIsolated(cssPlatform), BUNDLE_INPUTS))) {
         runNpm(['run', `build-${cssPlatform}`], INJECTED_DIR);
     }
@@ -98,10 +97,7 @@ export function bundleContentScopeScripts(targetPath, sourcePath, trackerLookupP
 }
 
 /**
- * Writes the message bridge's part of the build's bundled config into the
- * bridge bundle. The bridge starts from it, without asking the service worker,
- * so it is ready before a page's first script. It doesn't follow remote config
- * updates: a change to it ships with the next build.
+ * Writes the messageBridge part of the bundled config into the bridge bundle.
  * @param {string} targetPath
  * @param {string} sourcePath
  * @param {string} configPath

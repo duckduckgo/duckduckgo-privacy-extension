@@ -2,13 +2,11 @@ import { test, expect } from './helpers/playwrightHarness';
 import backgroundWait from './helpers/backgroundWait';
 import { serviceWorkerControl } from './helpers/serviceWorker';
 
-// The bridge runs on the config bundled into it at build time: the Windows config, which enables aiChat on
-// duckduckgo.com and not on other sites.
+// The bundled Windows config enables aiChat on duckduckgo.com, not on other sites.
 const PAGE_URL = 'https://duckduckgo.com/message-bridge-test';
 const OTHER_SITE_URL = 'https://example.com/message-bridge-test';
 
 /**
- * Opens a test page once the extension is ready.
  * @param {{ backgroundPage: import('@playwright/test').Worker, context: import('@playwright/test').BrowserContext, page: import('@playwright/test').Page }} fixtures
  * @param {string} [url]
  */
@@ -22,8 +20,7 @@ async function openPage({ backgroundPage, context, page }, url = PAGE_URL) {
             const [tab] = await chrome.tabs.query({ url: tabUrl });
             return tab && globalThis.dbg.tabManager.get({ tabId: tab.id })?.site.url;
         }, url);
-    // The background sometimes misses the first navigation of the test's fresh tab and keeps it at about:blank,
-    // so the content scripts get no settings. A reload is tracked, so reload until the background has the page.
+    // The background can miss a fresh tab's first navigation, so reload until it tracks the page.
     await page.goto(url);
     for (let attempt = 0; attempt < 3; attempt++) {
         await page.waitForTimeout(300);
@@ -35,7 +32,6 @@ async function openPage({ backgroundPage, context, page }, url = PAGE_URL) {
 
 /** @param {import('@playwright/test').Page} page */
 async function waitForBridge(page) {
-    // The bridge installs once both the main-world and isolated-world scripts have initialised.
     await page.waitForFunction(() => {
         try {
             return Boolean(navigator.duckduckgo.createMessageBridge('aiChat'));
@@ -46,7 +42,6 @@ async function waitForBridge(page) {
 }
 
 /**
- * Stands in for the browser's chrome.ddg.sendBridgeMessage, recording what it is sent.
  * @param {import('@playwright/test').Worker} backgroundPage
  */
 async function mockBrowserBridge(backgroundPage) {
@@ -62,7 +57,6 @@ async function mockBrowserBridge(backgroundPage) {
 }
 
 /**
- * The id of the top-level document in the tab showing `url`.
  * @param {import('@playwright/test').Worker} backgroundPage
  * @param {string} url
  */
@@ -77,7 +71,6 @@ function topDocument(backgroundPage, url) {
 test.describe('Message bridge', () => {
     test('is not installed on a site the bundled config does not enable it for', async ({ backgroundPage, context, page }) => {
         await openPage({ backgroundPage, context, page }, OTHER_SITE_URL);
-        // navigator.duckduckgo comes from the main-world script; once it is there, the isolated script has had its chance.
         await page.waitForFunction(() => typeof navigator.duckduckgo?.createMessageBridge === 'function');
         await page.waitForTimeout(500);
 
@@ -141,7 +134,6 @@ test.describe('Message bridge', () => {
             await serviceWorker.stop();
             await serviceWorker.start();
 
-            // As the browser does, the push names the tab and the document to deliver to.
             const { tabId, documentId } = await topDocument(backgroundPage, PAGE_URL);
             await backgroundPage.evaluate(
                 (target) =>
@@ -157,7 +149,6 @@ test.describe('Message bridge', () => {
         });
 
         test("is there for the page's first script when the service worker has stopped", async ({ page, backgroundPage }) => {
-            // As when a page loads from cache: its first script runs before the service worker could answer anything.
             const firstScript = `<!doctype html><script>
                 window.firstScript = navigator.duckduckgo.createMessageBridge('aiChat')
                     .request('getAIChatNativeConfigValues')
@@ -169,7 +160,6 @@ test.describe('Message bridge', () => {
 
             await page.reload();
 
-            // The request wakes the service worker, which answers it (no browser here, so with an error).
             expect(await page.evaluate(() => window.firstScript)).toBe('Feature not found: aiChat');
         });
     });

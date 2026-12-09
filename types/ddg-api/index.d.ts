@@ -92,27 +92,13 @@ declare namespace chrome {
                   addListener(callback: () => void): void;
               };
 
-              /**
-               * extension -> browser; a message from a page's message bridge,
-               * in the content-scope-scripts format, sent by document
-               * `documentId`. Requests carry an `id` and resolve with the
-               * result or reject with an error; notifications have no `id`.
-               *
-               * Optional: a browser that doesn't handle bridge messages does
-               * not define it.
-               */
+              /** extension -> browser. Requests have an `id`; notifications don't. */
               sendBridgeMessage?(
                   documentId: string,
                   message: { featureName: string; method: string; id?: string; params?: Record<string, unknown> },
               ): Promise<unknown>;
 
-              /**
-               * browser -> extension; a subscription event for the message
-               * bridge in document `documentId` of tab `tabId`.
-               *
-               * Optional: a browser that doesn't push bridge messages does
-               * not define it.
-               */
+              /** browser -> extension. */
               onBridgeMessage?: {
                   addListener(
                       callback: (push: {

@@ -155,7 +155,6 @@ if (BUILD_TARGET === 'chromium-embedded') {
     statsRestored.then(() => newTabTrackerStats.registerDataCollection());
     components.ntpActivity = new NTPActivity();
     components.ntpMessaging = new NTPMessaging({ settings, newTabTrackerStats, statsRestored, ntpActivity: components.ntpActivity });
-    // The message bridge for web pages (public/js/isolated.js).
     components.injectedMessaging = new InjectedMessaging();
 }
 console.log(new Date(), 'Loaded components:', components);
