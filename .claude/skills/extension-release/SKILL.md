@@ -266,6 +266,16 @@ a new version (back to S1). Close the old task with a comment naming the replace
    store, leave it open and note why.
    For Chrome, warn: never click "Unpublish". To limit a bad release, lower the rollout percentage.
 5. When all four are done, mark `Send to stores` complete.
+6. **Schedule store checks.** While any submitted store still serves an older version,
+   keep a morning and evening check running. If `create_trigger` is available and no
+   check for this release is scheduled yet (`list_triggers`), create one that fires
+   into this session, named `Store checks <version>`, at a jittered minute twice a day
+   in the user's time zone if known (e.g. `CRON_TZ=Europe/Berlin 44 8,18 * * *`),
+   otherwise UTC, and say which. Its prompt: run `/extension-release stores` for
+   `<version>`, update the table and post a thread update only if a store's state
+   changed, and go to **Close-out** once every store is live. Tell the user it exists
+   and how to stop it. Without scheduling tools, tell the user to rerun the skill
+   morning and evening.
 
 ### Store status
 
@@ -351,6 +361,9 @@ Once every store serves the release version:
    release task: `🤖 All stores serve <version>; closed N included PR tasks.`
 4. Remind the user to close `Monitoring for breakage and uninstalls` after the
    monitoring period.
+5. Delete the `Store checks <version>` scheduled check (`delete_trigger`, or
+   `update_trigger` with `enabled: false` if this session was started by it); it has
+   nothing left to watch. Do this even if the user declines step 3.
 
 Finish with: version, GitHub release link, Asana task link, stores submitted, what's still open.
 
