@@ -57,10 +57,26 @@ export async function sendAllTabsMessage(message, details) {
  */
 export function getBaseDomain(urlString) {
     const parsedUrl = tldtsParse(urlString, { allowPrivateDomains: true });
-    if (parsedUrl.hostname === 'localhost' || parsedUrl.hostname?.endsWith('.localhost') || parsedUrl.isIp) {
+    if (parsedUrl.hostname === 'localhost' || parsedUrl.hostname?.endsWith('.localhost') || isCanonicalIpHost(parsedUrl)) {
         return parsedUrl.hostname;
     }
     return parsedUrl.domain;
+}
+
+/**
+ * tldts (since 7.6) reads hosts as browsers do, so a bare number such as `1234`
+ * or a shorthand such as `127.1` counts as an IPv4 address. Only treat a host as
+ * an IP address when it is written out in full (dotted-quad IPv4 or IPv6), so
+ * that strings like `1234` are not taken as a base domain.
+ * @param {ReturnType<typeof tldtsParse>} parsedUrl
+ * @returns {boolean}
+ */
+function isCanonicalIpHost(parsedUrl) {
+    const hostname = parsedUrl.hostname;
+    if (!parsedUrl.isIp || !hostname) {
+        return false;
+    }
+    return hostname.includes(':') || /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname);
 }
 
 export function extractHostFromURL(url, shouldKeepWWW) {
