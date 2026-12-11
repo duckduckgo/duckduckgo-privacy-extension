@@ -1,5 +1,8 @@
 const allowedMessages = ['openShareFeedbackPage', 'addDebugFlag', 'pageReloaded', 'getBreakageReportValues', 'breakageReportResult'];
 
+// The tab also receives message bridge pushes, which the main world doesn't need.
+const forwardedMessages = ['getBreakageReportValues'];
+
 function getSecret() {
     return new Promise((resolve) => {
         window.addEventListener(
@@ -93,6 +96,9 @@ async function init() {
     });
 
     chrome.runtime.onMessage.addListener((message) => {
+        if (!forwardedMessages.includes(message?.messageType)) {
+            return;
+        }
         window.dispatchEvent(
             new CustomEvent(secret, {
                 detail: JSON.stringify(message),

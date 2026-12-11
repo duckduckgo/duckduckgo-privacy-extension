@@ -91,6 +91,25 @@ declare namespace chrome {
               onFavoritesChanged: {
                   addListener(callback: () => void): void;
               };
+
+              /** extension -> browser. Requests have an `id`; notifications don't. */
+              sendBridgeMessage?(
+                  documentId: string,
+                  message: { featureName: string; method: string; id?: string; params?: Record<string, unknown> },
+              ): Promise<unknown>;
+
+              /** browser -> extension. */
+              onBridgeMessage?: {
+                  addListener(
+                      callback: (push: {
+                          tabId: number;
+                          documentId: string;
+                          featureName: string;
+                          subscriptionName: string;
+                          params?: Record<string, unknown>;
+                      }) => void,
+                  ): void;
+              };
           }
         | undefined;
 

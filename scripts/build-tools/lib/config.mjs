@@ -66,6 +66,7 @@ const CONTENT_SCOPE_SCRIPTS_BUILDS = { chrome: 'chrome-mv3', firefox: 'firefox' 
  * @property {boolean} autofill Ships the autofill assets.
  * @property {boolean} smarterEncryption Bundles Smarter Encryption declarativeNetRequest rules.
  * @property {boolean} [ntp] Ships the New Tab Page.
+ * @property {boolean} [messageBridge] Ships the message bridge.
  * @property {{in: string, out: string}[]} jsBundles
  * @property {{in: string, out: string}[]} scssBundles
  * @property {string[]} [htmlExcludes] Pages under shared/html not to ship.
@@ -109,6 +110,7 @@ const BROWSER_PROFILES = {
         ...CHROME,
         autofill: false,
         ntp: true,
+        messageBridge: true,
         jsBundles: [...only(JS_BUNDLES, ['background', 'devtools-panel', 'list-editor', 'rollouts', 'content-scripts/cpm'])],
         scssBundles: only(SCSS_BUNDLES, ['base.css']),
         htmlExcludes: ['background.html', 'feedback.html', 'fire.html', 'options.html', 'tracker-stats.html'],
