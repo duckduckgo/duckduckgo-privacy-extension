@@ -1,6 +1,6 @@
 .DS_Store
 .vscode
-.claude
+.claude/settings.local.json
 *.pem
 jshint_log.txt
 node_modules
