@@ -303,7 +303,6 @@
     EVAL_ADOPT_TEST: () => !!localStorage.getItem("adoptConsentMode"),
     EVAL_ADULTFRIENDFINDER_TEST: () => !!localStorage.getItem("cookieConsent"),
     EVAL_AYLO_COOKIE_MANAGER_READY: () => !!(window.wl_cookie_consent_manager || window._Cookie_Consent_Manager_brand),
-    EVAL_BAHN_TEST: () => utag.gdpr.getSelectedCategories().length === 1,
     // the close handler listens for mouseup, which element.click() does not dispatch
     EVAL_BING_NOTICE_CLOSE: () => {
       const close = document.querySelector("#bnp_ttc_close");
@@ -318,6 +317,19 @@
       )
     ).consents.statistics,
     EVAL_CC_BANNER2_0: () => !!document.cookie.match(/sncc=[^;]+D%3Dtrue/),
+    // saves the CMP's own "always active" (necessary only) value, as its dismiss/deny/GPC handlers do
+    EVAL_CLARIP_OPT_OUT: () => {
+      const m = window.claripCookieManager;
+      if (!m || typeof m.saveCookiePreferences !== "function" || !m.$cookieAlwaysActiveValue) {
+        return false;
+      }
+      m.saveCookiePreferences("banner", m.$cookieAlwaysActiveValue);
+      return true;
+    },
+    EVAL_CLARIP_TEST: () => {
+      const m = window.claripCookieManager;
+      return !!m && !!m.$cookieAlwaysActiveValue && m.getCookie(m.$claripCookieName) === m.$cookieAlwaysActiveValue;
+    },
     // the close icon is an SVG, which has no click() method
     EVAL_COOKIE_POPUP_CLOSE: () => document.querySelector("#cookie-popup #close-cookies").dispatchEvent(new MouseEvent("click", { bubbles: true })) || true,
     EVAL_COOKIE_LAW_INFO_0: () => {
@@ -481,6 +493,16 @@
       window.transcend.hideConsentManager();
       return true;
     },
+    // some sites keep the page inert until Transcend emits a closed view state, and re-lock it on in-app navigation
+    EVAL_TRANSCEND_HIDE_ON_LOCK: () => {
+      if (typeof window.transcend?.hideConsentManager !== "function") return false;
+      const isLocked = () => !!document.querySelector("body > [inert]");
+      if (isLocked()) window.transcend.hideConsentManager();
+      new MutationObserver(() => {
+        if (isLocked()) window.transcend.hideConsentManager();
+      }).observe(document.body, { attributes: true, attributeFilter: ["inert"], subtree: true });
+      return true;
+    },
     // Same handler the banner buttons call; which button refuses differs per template.
     EVAL_TRUSTCOMMANDER_BANNER_SHOWN: () => {
       const wrapper = document.getElementById("tc-privacy-wrapper");
@@ -504,6 +526,7 @@
     EVAL_USERCENTRICS_API_5: () => UC_UI.areAllConsentsAccepted() === true,
     EVAL_USERCENTRICS_API_6: () => UC_UI.areAllConsentsAccepted() === false,
     EVAL_WBD_LTP_CLOSE: () => document.querySelector("dialog#ltp-dialog").close() || true,
+    EVAL_WBD_LTP_REMOVE_INERT: () => document.querySelectorAll("body > [inert]").forEach((e) => e.removeAttribute("inert")) || true,
     EVAL_ZOHO_TEST: () => localStorage.getItem("zglobal_Acookie_optOut") === "3"
   };
   function getFunctionBody(snippetFunc) {
@@ -533,7 +556,7 @@
     /\bby clicking\b.{0,80}?\byou (?:allow|accept|agree|consent)\w*\b.{0,100}?\b(?:cookies?|technologies)\b/gi,
     // button labels count only with the cookie noun: bare "accept all" / "reject all" also label bulk actions in page content
     /accept all cookies/gi,
-    /\breject non-(?:essential|necessary)\b/gi,
+    /\breject non-(?:essentials?|necessary)\b/gi,
     /\bwhich (?:types? of )?cookies (?:that )?you (?:accept|allow|want)\b/gi,
     /\b(?:stores?|places?) cookies on your (?:device|computer|browser)\b/gi,
     /\byour consent to (?:collect|use|store|process|set)\b/gi,
@@ -548,7 +571,10 @@
     /\bwe use (?:\S+ )?cookie files\b/gi,
     // consent asked as a question: "can I use cookies to …?", "allow analytics cookies?"
     /\b(?:can|may) (?:i|we) use (?:\S+ ){0,2}cookies\b/gi,
+    // first-person notices on single-author sites: "I use cookies to keep the site free"
+    /\bi use cookies to\b/gi,
     /\ballow (?:\S+ )?cookies\?/gi,
+    /\bcookies and similar tools\b/gi,
     /we are using cookies/gi,
     USE_OF_COOKIES,
     /website uses cookies to enhance your browsing experience/gi,
@@ -900,7 +926,7 @@
     // e.g. "reject", "reject all", "reject all cookies", "reject cookie", "deny all", "refuse cookies", "decline", "disallow cookies",
     // "reject non-essential cookies", "reject unnecessary cookies", "reject all but necessary", "reject all and close"
     // note that "reject and subscribe" and "reject and pay" are excluded via BUTTON_NEVER_MATCH_PATTERNS
-    /^\s*(no,?\s*)?(i\s+)?(reject|deny|refuse|decline|disable|disallow)\s*(all)?\s*(but|except)?\s*(non[- ]?essential|un(necessary|required)|optional|additional|targeting|analytics|marketing|non[- ]?necessary|extra|tracking|advertising|necessary|essential)?\s*(cookies?)?\s*(and\s+close)?\s*$/is,
+    /^\s*(no,?\s*)?(i\s+)?(reject|deny|refuse|decline|disable|disallow)\s*(all)?\s*(but|except)?\s*(non[- ]?essentials?|un(necessary|required)|optional|additional|targeting|analytics|marketing|non[- ]?necessary|extra|tracking|advertising|necessary|essential)?\s*(cookies?)?\s*(and\s+close)?\s*$/is,
     // e.g. "i do not accept", "do not accept cookies", "i do not accept the use of cookies", "do not allow cookies", "dont allow"
     /^\s*(no,?\s*)?(i\s+)?(do\s+not|dont)\s+(accept|allow)\s*(the\s+use\s+of\s+)?(any\s+)?(cookies)?\s*$/is,
     // e.g. "continue without accepting", "continue without agreeing", "continue without agreeing →"
@@ -911,9 +937,10 @@
     /^\s*(i\s+)?(want\s+to\s+)?(only\s+)?(use|accept|allow|keep|enable|choose|continue\s+with|proceed\s+with|i\s+confirm)\s*(only\s+)?(strictly\s+)?(necessary|essential|essentials|functional|required|minimal)\s*(cookies)?\s*(continue|only)?\s*$/is,
     /^\s*(i\s+)?(want\s+to\s+)?only\s+(strictly\s+)?(necessary|essential|essentials|functional|required|minimal)\s*(cookies)?\s*(continue|only)?\s*$/is,
     /^\s*(strictly\s+)?(necessary|essential|essentials|functional|required|minimal)\s+((cookies\s+)?only|only\s+cookies)\s*$/is,
-    // e.g. "do not sell or share my personal information", "do not share my personal information", "opt out of sale ..." (CCPA)
+    // e.g. "do not sell or share my personal information", "do not share my personal information", "opt out of sale ..." (CCPA),
+    // "reject – do not share/sell" (the slash is stripped)
     // "do not sell page" is a link; "do not sellcookie settings" is two concatenated buttons
-    /do\s+not\s+sell(?!\s*(page|cookie settings))|do\s+not\s+share\s+my\s+(personal\s+)?(information|info|data)|opt\s+out\s+of\s+sale/is,
+    /do\s+not\s+sell(?!\s*(page|cookie settings))|do\s+not\s+share\s*(or\s+|and\s+)?sell|do\s+not\s+share\s+my\s+(personal\s+)?(information|info|data)|opt\s+out\s+of\s+sale/is,
     // e.g. "opt-out of sale/share or targeted advertising", "opt-out of advertising/social media cookies"
     /^opt[ -]?out of /is,
     // e.g. "reject all except strictly necessary", "reject all (except necessary cookies)"
@@ -995,13 +1022,13 @@
   ];
   var REJECT_PATTERNS_BRAZILIAN_PORTUGUESE = [
     // (deny)
-    /^\s*(rejeitar|recusar|desativar|bloquear|negar|não\s*aceito|não \s*aceitar)\s*$/is,
+    /^\s*(rejeitar|rejeito|recusar|recuso|desativar|bloquear|negar|não\s*aceito|não \s*aceitar)\s*$/is,
     // (proceed) (without accepting)
     /^\s*(continuar|prosseguir|seguir)\s*(sem\s*aceitar)\s*$/is,
     // (deny) (everything) (optional)
-    /^\s*(rejeitar|recusar|desativar|bloquear|negar|não\s*aceito|não \s*aceitar)\s*(tudo|o)?\s*(opcional|(não[-\s](essencial|funcional|obrigatório|necessário)))?\s*$/is,
+    /^\s*(rejeitar|rejeito|recusar|recuso|desativar|bloquear|negar|não\s*aceito|não \s*aceitar)\s*(tudo|o)?\s*(opcional|(não[-\s](essencial|funcional|obrigatório|necessário)))?\s*$/is,
     // (deny) (all) (the) (optional) (cookies)
-    /^\s*(rejeitar|recusar|desativar|bloquear|negar|não\s*aceito|não \s*aceitar)\s*(todos)?\s*(os)?\s*(cookies)?\s*(opcionais|(não[-\s](essenciais|funcionais|obrigatórios|necessários)))?\s*$/is,
+    /^\s*(rejeitar|rejeito|recusar|recuso|desativar|bloquear|negar|não\s*aceito|não \s*aceitar)\s*(todos)?\s*(os)?\s*(cookies)?\s*(opcionais|(não[-\s](essenciais|funcionais|obrigatórios|necessários)))?\s*$/is,
     // (accept) (only) (the) (essential)
     /^\s*(aceitar|utilizar)?\s*(apenas|somente|só)?\s*(o)?\s*(essencial|funcional|obrigatório|necessário)\s*$/is,
     // (accept) (only) (the) (essential) (cookies)
@@ -1639,7 +1666,7 @@
     // terms of use need cookie or consent wording; a privacy-policy-only notice needs that or a button
     {
       name: "terms-without-consent",
-      pattern: /\bterms\b|\bconditions\b/i,
+      pattern: /\bterms\b|\bconditions\b|\buser agreement\b/i,
       unless: CONSENT_WORDS,
       appliesTo: [BY_CONTINUING_PRIVACY]
     },
@@ -1690,7 +1717,9 @@
     [" cookie"],
     ["cookie files"],
     ["cookies"],
+    ["i use cookies to"],
     ["cookies?"],
+    ["cookies and similar tools"],
     ["we are using cookies"],
     ["use of cookies"],
     ["website uses cookies to enhance your browsing experience"],
@@ -2782,26 +2811,26 @@
       return false;
     }
     async optOut() {
-      const logsConfig = this.autoconsent.config.logs;
-      if (this.rule.optOut) {
-        logsConfig.lifecycle && console.log("Initiated optOut()", this.rule.optOut);
-        return this._runRulesSequentially(this.rule.optOut, this.autoconsent.config.logs.rulesteps);
+      if (!this.rule.optOut?.length) {
+        return false;
       }
-      return false;
+      const logsConfig = this.autoconsent.config.logs;
+      logsConfig.lifecycle && console.log("Initiated optOut()", this.rule.optOut);
+      return this._runRulesSequentially(this.rule.optOut, logsConfig.rulesteps);
     }
     async optIn() {
-      const logsConfig = this.autoconsent.config.logs;
-      if (this.rule.optIn) {
-        logsConfig.lifecycle && console.log("Initiated optIn()", this.rule.optIn);
-        return this._runRulesSequentially(this.rule.optIn, this.autoconsent.config.logs.rulesteps);
+      if (!this.rule.optIn?.length) {
+        return false;
       }
-      return false;
+      const logsConfig = this.autoconsent.config.logs;
+      logsConfig.lifecycle && console.log("Initiated optIn()", this.rule.optIn);
+      return this._runRulesSequentially(this.rule.optIn, logsConfig.rulesteps);
     }
     async openCmp() {
-      if (this.rule.openCmp) {
-        return this._runRulesSequentially(this.rule.openCmp, this.autoconsent.config.logs.rulesteps);
+      if (!this.rule.openCmp?.length) {
+        return false;
       }
-      return false;
+      return this._runRulesSequentially(this.rule.openCmp, this.autoconsent.config.logs.rulesteps);
     }
     async test() {
       if (this.hasSelfTest && this.rule.test) {
@@ -3615,6 +3644,7 @@
       return this.elementExists("tiktok-cookie-banner");
     }
     async detectPopup() {
+      await this.waitForElement(["tiktok-cookie-banner", ".tiktok-cookie-banner"], 1e3);
       const banner = this.getShadowRoot()?.querySelector(".tiktok-cookie-banner");
       return isElementVisible(banner);
     }

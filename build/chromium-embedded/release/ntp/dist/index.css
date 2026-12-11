@@ -7294,39 +7294,15 @@ body[data-rebrand=true] .NoticeDrawer_dismiss {
   justify-content: center;
 }
 .SuggestedPrompts_chip {
-  align-items: center;
-  background: var(--ntp-control-primary-background-color);
-  border: 1px solid transparent;
-  border-radius: var(--ds-radius-full);
-  color: var(--ds-color-theme-text-primary);
-  cursor: pointer;
-  display: inline-flex;
-  font-size: 13px;
-  font-weight: 600;
-  gap: var(--ds-space-x01);
-  height: 28px;
-  padding: 0 var(--ds-space-x03);
-  white-space: nowrap;
 }
-body:not([data-background-kind=default]) .SuggestedPrompts_chip {
-  -webkit-backdrop-filter: blur(48px);
-  backdrop-filter: blur(48px);
-}
-.SuggestedPrompts_chip:hover {
-  background: var(--ds-color-theme-control-fill-secondary);
-}
-.SuggestedPrompts_chip:focus-visible {
-  box-shadow: var(--focus-ring);
-  outline: none;
-}
-.SuggestedPrompts_voiceChip {
+.SuggestedPrompts_chip.SuggestedPrompts_voiceChip {
   display: none;
 }
 @media screen and (max-width: 900px) {
   .SuggestedPrompts_chips {
     display: contents;
   }
-  .SuggestedPrompts_voiceChip {
+  .SuggestedPrompts_chip.SuggestedPrompts_voiceChip {
     display: inline-flex;
   }
   .SuggestedPrompts_chipRow [data-chip-id=suggestions] {
@@ -7342,14 +7318,12 @@ body:not([data-background-kind=default]) .SuggestedPrompts_chip {
     order: 4;
   }
 }
-.SuggestedPrompts_chipSelected,
-.SuggestedPrompts_chipSelected:hover {
+.SuggestedPrompts_chip.SuggestedPrompts_chipSelected,
+.SuggestedPrompts_chip.SuggestedPrompts_chipSelected:hover {
   background: var(--ds-color-theme-accent-glow-secondary);
   border-color: var(--ds-color-theme-accent-primary);
 }
 .SuggestedPrompts_chipIcon {
-  color: var(--ds-color-theme-icons-primary);
-  flex-shrink: 0;
 }
 .SuggestedPrompts_panel {
   animation: SuggestedPrompts_panelEnter 280ms cubic-bezier(0.2, 0, 0, 1) both;
@@ -7627,6 +7601,56 @@ body:not([data-background-kind=default]) .SuggestedPrompts_chip {
   pointer-events: none;
   position: absolute;
   right: var(--ds-space-x02);
+}
+
+/* pages/new-tab/app/omnibar/components/Chip.module.css */
+.Chip_chip {
+  align-items: center;
+  background: var(--ntp-control-primary-background-color);
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-full);
+  color: var(--ds-color-theme-text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 600;
+  gap: var(--ds-space-x01);
+  height: 28px;
+  padding: 0 var(--ds-space-x03);
+  white-space: nowrap;
+}
+body:not([data-background-kind=default]) .Chip_chip {
+  -webkit-backdrop-filter: blur(48px);
+  backdrop-filter: blur(48px);
+}
+.Chip_chip:hover {
+  background: var(--ds-color-theme-control-fill-secondary);
+}
+.Chip_chip:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+.Chip_chipIcon {
+  color: var(--ds-color-theme-icons-primary);
+  flex-shrink: 0;
+}
+
+/* pages/new-tab/app/omnibar/components/contextual-prompts/ContextualPrompts.module.css */
+.ContextualPrompts_root {
+  border-top: 1px solid var(--ds-color-theme-container-border-primary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-x02);
+  padding: var(--ds-space-x03);
+}
+.ContextualPrompts_chip {
+  max-width: 100%;
+}
+.ContextualPrompts_chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ContextualPrompts_chipIcon {
 }
 
 /* pages/new-tab/app/protections/components/Protections.module.css */

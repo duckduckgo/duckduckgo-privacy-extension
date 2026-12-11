@@ -9250,6 +9250,29 @@
     }
   });
 
+  // pages/new-tab/app/omnibar/components/modelPick.js
+  function resolveModel(models, modelId) {
+    const match = modelId ? models.find((model) => model.id === modelId && model.isAvailable) : null;
+    return match ?? models.find((model) => model.isAvailable) ?? null;
+  }
+  function resolveReasoningEffort(model, effort) {
+    const availableEfforts = (model?.reasoningEfforts ?? []).filter((option) => option.isAvailable).map((option) => option.id);
+    if (effort != null && availableEfforts.includes(effort)) return effort;
+    return availableEfforts[0] ?? null;
+  }
+  function resolveImageGenerationModel(model, models, preferredModelId) {
+    if (model && canCreateImages(model)) return model;
+    return models.find((candidate) => candidate.id === preferredModelId && canCreateImages(candidate)) ?? models.find(canCreateImages) ?? model;
+  }
+  function canCreateImages(model) {
+    return model.isAvailable && (model.supportedTools?.includes("GenerateImage") ?? false);
+  }
+  var init_modelPick = __esm({
+    "pages/new-tab/app/omnibar/components/modelPick.js"() {
+      "use strict";
+    }
+  });
+
   // pages/new-tab/app/omnibar/omnibar.service.js
   var OmnibarService;
   var init_omnibar_service = __esm({
@@ -9258,6 +9281,7 @@
       init_service();
       init_omnibar_suggestions_service();
       init_omnibar_ai_chats_service();
+      init_modelPick();
       OmnibarService = class {
         /**
          * @param {import("../../src/index.js").NewTabPage} ntp - The internal data feed, expected to have a `subscribe` method.
@@ -9342,13 +9366,10 @@
         setSelectedModelId(selectedModelId) {
           this.configService.update((old) => {
             const nextModel = (old.aiModelSections ?? []).flatMap((section) => section.items).find((model) => model.id === selectedModelId);
-            const availableEffortIds = (nextModel?.reasoningEfforts ?? []).filter((effort) => effort.isAvailable).map((effort) => effort.id);
-            const currentEffort = old.selectedReasoningEffort;
-            const nextEffort = currentEffort && availableEffortIds.includes(currentEffort) ? currentEffort : availableEffortIds[0] ?? void 0;
             return {
               ...old,
               selectedModelId,
-              selectedReasoningEffort: nextEffort
+              selectedReasoningEffort: resolveReasoningEffort(nextModel, old.selectedReasoningEffort) ?? void 0
             };
           });
         }
@@ -9362,6 +9383,28 @@
               selectedReasoningEffort
             };
           });
+        }
+        /**
+         * Calls `cb` when the user changes their default model in Duck.ai settings.
+         * @param {() => void} cb
+         * @returns {() => void}
+         */
+        onUserDefaultModelChange(cb) {
+          return this.ntp.messaging.subscribe("omnibar_onUserDefaultModelChange", cb);
+        }
+        /**
+         * Reports a model picked in one tab when native leaves the pick to the page.
+         * @param {import('../../types/new-tab.js').SelectModel} params
+         */
+        selectModel(params) {
+          this.ntp.messaging.notify("omnibar_selectModel", params);
+        }
+        /**
+         * Reports a reasoning effort picked in one tab when native leaves the pick to the page.
+         * @param {import('../../types/new-tab.js').ReasoningEffort} reasoningEffort
+         */
+        selectReasoningEffort(reasoningEffort) {
+          this.ntp.messaging.notify("omnibar_selectReasoningEffort", { reasoningEffort });
         }
         /**
          * Get suggestions for the given search term
@@ -9472,6 +9515,14 @@
         dismissLauncherPromo() {
           this.ntp.messaging.notify("omnibar_dismissLauncherPromo", {});
         }
+        /** @param {PromptSuggestionSet} set */
+        contextualPromptsShown(set) {
+          this.ntp.messaging.notify("omnibar_promptSuggestionsShown", { set });
+        }
+        /** @param {{ set: PromptSuggestionSet, id: string }} params */
+        contextualPromptClicked(params) {
+          this.ntp.messaging.notify("omnibar_promptSuggestionClicked", params);
+        }
         /** @param {'image' | 'file'} kind */
         attachmentPrivacyDisclaimerShown(kind) {
           this.ntp.messaging.notify("omnibar_attachmentPrivacyDisclaimerShown", { kind });
@@ -9484,9 +9535,10 @@
          * Notify native when the updated Create Image mode changes.
          * Native owns model selection, persistence, and localized notice copy.
          * @param {boolean} active
+         * @param {string} [modelId] - the model the tab was on, sent when the page keeps the pick
          */
-        setImageGenerationActive(active2) {
-          this.ntp.messaging.notify("omnibar_setImageGenerationActive", { active: active2 });
+        setImageGenerationActive(active2, modelId) {
+          this.ntp.messaging.notify("omnibar_setImageGenerationActive", modelId ? { active: active2, modelId } : { active: active2 });
         }
         /**
          * Notify native that the user selected the usage-limits CTA.
@@ -9650,6 +9702,18 @@
       },
       [service]
     );
+    const selectModel = q2(
+      (params) => {
+        service.current?.selectModel(params);
+      },
+      [service]
+    );
+    const selectReasoningEffort = q2(
+      (effort) => {
+        service.current?.selectReasoningEffort(effort);
+      },
+      [service]
+    );
     const submitChat = q2(
       (params) => {
         service.current?.submitChat(params);
@@ -9698,9 +9762,13 @@
       /** @type {import('./chat-tools/tools-menu/ToolsMenu').ToolId | null} */
       null
     );
+    const announcedImageGeneration = A2(
+      /** @type {{ modelId?: string } | null} */
+      null
+    );
     const setImageGenerationActive = q2(
-      (active2) => {
-        service.current?.setImageGenerationActive(active2);
+      (active2, modelId) => {
+        service.current?.setImageGenerationActive(active2, modelId);
       },
       [service]
     );
@@ -9731,6 +9799,18 @@
     const dismissLauncherPromo = q2(() => {
       service.current?.dismissLauncherPromo();
     }, [service]);
+    const contextualPromptsShown = q2(
+      (set) => {
+        service.current?.contextualPromptsShown(set);
+      },
+      [service]
+    );
+    const contextualPromptClicked = q2(
+      (params) => {
+        service.current?.contextualPromptClicked(params);
+      },
+      [service]
+    );
     const setCustomizeResponsesActive = q2(
       (active2) => {
         service.current?.setCustomizeResponsesActive(active2);
@@ -9784,6 +9864,8 @@
           setShowCustomizePopover,
           setSelectedModelId,
           setSelectedReasoningEffort,
+          selectModel,
+          selectReasoningEffort,
           getSuggestions,
           onSuggestions,
           openSuggestion,
@@ -9799,6 +9881,7 @@
           dismissCreateImageModelSwitch,
           setImageGenerationActive,
           activeTool,
+          announcedImageGeneration,
           setActiveTool,
           attachmentPrivacyDisclaimerShown,
           openAttachmentPrivacyLearnMore,
@@ -9806,6 +9889,8 @@
           launcherPromoShown,
           selectLauncherPromoCta,
           dismissLauncherPromo,
+          contextualPromptsShown,
+          contextualPromptClicked,
           setCustomizeResponsesActive,
           showUpsell,
           getOpenTabs,
@@ -9884,6 +9969,14 @@
         setSelectedReasoningEffort: () => {
           throw new Error("must implement");
         },
+        /** @type {(params: import('../../../types/new-tab.js').SelectModel) => void} */
+        selectModel: () => {
+          throw new Error("must implement");
+        },
+        /** @type {(effort: import('../../../types/new-tab.js').ReasoningEffort) => void} */
+        selectReasoningEffort: () => {
+          throw new Error("must implement");
+        },
         /** @type {(params: SubmitChatAction) => void} */
         submitChat: () => {
           throw new Error("must implement");
@@ -9920,7 +10013,7 @@
         dismissCreateImageModelSwitch: () => {
           throw new Error("must implement");
         },
-        /** @type {(active: boolean) => void} */
+        /** @type {(active: boolean, modelId?: string) => void} */
         setImageGenerationActive: () => {
           throw new Error("must implement");
         },
@@ -9929,6 +10022,11 @@
          * @type {import('./chat-tools/tools-menu/ToolsMenu').ToolId | null}
          */
         activeTool: null,
+        /**
+         * What native last heard when Create Image was turned on, `null` once it's off. Survives tab switches.
+         * @type {{ current: { modelId?: string } | null }}
+         */
+        announcedImageGeneration: { current: null },
         /** @type {(tool: import('./chat-tools/tools-menu/ToolsMenu').ToolId | null) => void} */
         setActiveTool: () => {
           throw new Error("must implement");
@@ -9955,6 +10053,14 @@
         },
         /** @type {() => void} */
         dismissLauncherPromo: () => {
+          throw new Error("must implement");
+        },
+        /** @type {(set: PromptSuggestionSet) => void} */
+        contextualPromptsShown: () => {
+          throw new Error("must implement");
+        },
+        /** @type {(params: { set: PromptSuggestionSet, id: string }) => void} */
+        contextualPromptClicked: () => {
           throw new Error("must implement");
         },
         /** @type {(active: boolean) => void} */
@@ -11587,12 +11693,26 @@
   // pages/new-tab/app/tabs/TabsProvider.js
   function TabsProvider({ children, service }) {
     const tabs = useSignal(service.snapshot());
+    const shown = useSignal(
+      /** @type {ShownTab} */
+      { tabId: tabs.peek().tabId, showing: 0 }
+    );
     h2(() => {
+      let wentAway = false;
       return service.onData(({ data: data2 }) => {
         tabs.value = data2;
+        if (!data2.tabId) {
+          wentAway = true;
+        } else if (wentAway || data2.tabId !== shown.peek().tabId) {
+          shown.value = { tabId: data2.tabId, showing: shown.peek().showing + 1 };
+          wentAway = false;
+        }
       });
-    }, [service, tabs]);
-    return /* @__PURE__ */ k(TabsStateContext.Provider, { value: tabs }, children);
+    }, [service, tabs, shown]);
+    return /* @__PURE__ */ k(TabsStateContext.Provider, { value: tabs }, /* @__PURE__ */ k(ShownTabContext.Provider, { value: shown }, children));
+  }
+  function useShownTab() {
+    return x2(ShownTabContext);
   }
   function useTabState() {
     const tabs = x2(TabsStateContext);
@@ -11605,7 +11725,7 @@
     const state = useTabState();
     return /* @__PURE__ */ k("pre", { style: "width: 200px; position: fixed; top: 0; left: 0;", "data-theme": theme.main }, /* @__PURE__ */ k("code", { style: "color: var(--ntp-text-normal)" }, JSON.stringify(state, null, 2)));
   }
-  var TabsStateContext;
+  var TabsStateContext, ShownTabContext;
   var init_TabsProvider = __esm({
     "pages/new-tab/app/tabs/TabsProvider.js"() {
       "use strict";
@@ -11617,6 +11737,10 @@
       TabsStateContext = X(y3(
         /** @type {Tabs} */
         TabsService.DEFAULT
+      ));
+      ShownTabContext = X(y3(
+        /** @type {ShownTab} */
+        { tabId: TabsService.DEFAULT.tabId, showing: 0 }
       ));
     }
   });
@@ -11634,6 +11758,7 @@
       PersistentValue = class {
         /** @type {Map<string, T>} */
         #values = /* @__PURE__ */ new Map();
+        #version = 0;
         name() {
           return "PersistentValue";
         }
@@ -11670,6 +11795,15 @@
               this.#values.delete(key2);
             }
           }
+        }
+        /** Removes every entry and bumps `version`, so holders of an older copy can tell it's gone. */
+        clear() {
+          this.#values.clear();
+          this.#version += 1;
+        }
+        /** How many times `clear` has run. */
+        get version() {
+          return this.#version;
         }
         /**
          * @param {object} args
@@ -11767,39 +11901,51 @@
     }
     return { Provider: Provider2, useStateWithLocalPersistence: useStateWithLocalPersistence6 };
   }
-  function createPersistentFlag() {
+  function createPersistentState(fallback) {
     const Context = X(
-      /** @type {PersistentValue<boolean>|null} */
+      /** @type {PersistentState|null} */
       null
     );
     function Provider2({ children }) {
       const [store] = d2(() => (
-        /** @type {PersistentValue<boolean>} */
+        /** @type {PersistentValue<T>} */
         new PersistentValue()
       ));
+      const [renderedVersion, setRenderedVersion] = d2(store.version);
       const { all: all2 } = useTabState();
       h2(() => {
         return all2.subscribe((tabIds) => store.prune({ preserve: tabIds }));
       }, [all2, store]);
-      return /* @__PURE__ */ k(Context.Provider, { value: store }, children);
+      const clearAll = q2(() => {
+        store.clear();
+        setRenderedVersion(store.version);
+      }, [store]);
+      const value2 = T2(() => ({ store, renderedVersion, clearAll }), [store, renderedVersion, clearAll]);
+      return /* @__PURE__ */ k(Context.Provider, { value: value2 }, children);
     }
     function useStateWithLocalPersistence6(tabId) {
-      const store = x2(Context);
-      const [value2, setValue] = d2(() => store?.byId(tabId) ?? false);
+      const persisted = x2(Context);
+      const store = persisted?.store;
+      const [state, setState] = d2(() => ({ version: store?.version ?? 0, value: store?.byId(tabId) ?? fallback }));
       const setter = q2(
-        /** @param {boolean} next */
+        /** @param {T} next */
         (next) => {
           if (tabId) store?.update({ id: tabId, value: next });
-          setValue(next);
+          setState({ version: store?.version ?? 0, value: next });
         },
         [store, tabId]
       );
+      const value2 = state.version === (store?.version ?? 0) ? state.value : fallback;
       return (
         /** @type {const} */
         [value2, setter]
       );
     }
-    return { Provider: Provider2, useStateWithLocalPersistence: useStateWithLocalPersistence6 };
+    function useClearAll() {
+      const clearAll = x2(Context)?.clearAll;
+      return q2(() => clearAll?.(), [clearAll]);
+    }
+    return { Provider: Provider2, useStateWithLocalPersistence: useStateWithLocalPersistence6, useClearAll };
   }
   function useQueryWithLocalPersistence(tabId) {
     const terms = x2(TextInputContext);
@@ -11858,7 +12004,7 @@
     if (message) throw new Error("Invariant failed: " + message);
     throw new Error("Invariant failed");
   }
-  var TextInputContext, ModeContext, TabAttachments, FileAttachments, ImageAttachments, TextPastedAttachments, OpenTabsList, AttachmentPrivacyGrant;
+  var TextInputContext, ModeContext, TabAttachments, FileAttachments, ImageAttachments, TextPastedAttachments, OpenTabsList, AttachmentPrivacyGrant, ModelPicks, ContextualPromptOrigins;
   var init_PersistentOmnibarValuesProvider = __esm({
     "pages/new-tab/app/omnibar/components/PersistentOmnibarValuesProvider.js"() {
       "use strict";
@@ -11885,7 +12031,15 @@
       createPersistentList();
       OpenTabsList = /** @type {() => PersistentList<TabMetadata>} */
       createPersistentList();
-      AttachmentPrivacyGrant = createPersistentFlag();
+      AttachmentPrivacyGrant = createPersistentState(false);
+      ModelPicks = createPersistentState(
+        /** @type {ModelPick | null} */
+        null
+      );
+      ContextualPromptOrigins = createPersistentState(
+        /** @type {{ set: PromptSuggestionSet, id: string } | null} */
+        null
+      );
     }
   });
 
@@ -13088,21 +13242,109 @@
     }
   });
 
+  // pages/new-tab/app/omnibar/components/TabModelPick.js
+  function ModelPicksProvider({ children }) {
+    return /* @__PURE__ */ k(ModelPicks.Provider, null, /* @__PURE__ */ k(ClearPicksOnUserDefaultModelChange, null), children);
+  }
+  function ClearPicksOnUserDefaultModelChange() {
+    const clearAllPicks = ModelPicks.useClearAll();
+    const service = useOmnibarService();
+    h2(() => service?.onUserDefaultModelChange(clearAllPicks), [service, clearAllPicks]);
+    return null;
+  }
+  function TabModelPickProvider({ tabId, children }) {
+    const [pick, setPick] = ModelPicks.useStateWithLocalPersistence(tabId);
+    return /* @__PURE__ */ k(TabModelPickContext.Provider, { value: { pick, setPick } }, children);
+  }
+  function useModelPick() {
+    const omnibar = x2(OmnibarContext);
+    const { pick, setPick } = x2(TabModelPickContext);
+    const config = omnibar.state.config;
+    if (config?.enablePerTabModelPick === true && setPick) {
+      const models = (config.aiModelSections ?? []).flatMap((section) => section.items);
+      return tabModelPick({ pick, setPick, models, config, omnibar });
+    }
+    return nativeModelPick({ config, omnibar });
+  }
+  function nativeModelPick({ config, omnibar }) {
+    return {
+      keptPerTab: false,
+      hasOwnPick: false,
+      modelId: config?.selectedModelId,
+      reasoningEffort: config?.selectedReasoningEffort,
+      pickModel: omnibar.setSelectedModelId,
+      pickReasoningEffort: omnibar.setSelectedReasoningEffort,
+      switchToModel: () => {
+      }
+    };
+  }
+  function tabModelPick({ pick, setPick, models, config, omnibar }) {
+    const modelId = pick?.modelId ?? config.selectedModelId;
+    const reasoningEffort = pick?.reasoningEffort ?? config.selectedReasoningEffort;
+    const currentModel = resolveModel(models, modelId);
+    const switchToModel = (nextModelId) => {
+      const nextModel = models.find((model) => model.id === nextModelId);
+      setPick({ modelId: nextModelId, reasoningEffort: resolveReasoningEffort(nextModel, reasoningEffort) ?? void 0 });
+    };
+    return {
+      keptPerTab: true,
+      hasOwnPick: pick !== null,
+      modelId,
+      reasoningEffort,
+      // A pick is kept even when it matches what the picker shows, which may stand in for an unavailable pick.
+      pickModel: (nextModelId) => {
+        const previousModelId = currentModel?.id;
+        switchToModel(nextModelId);
+        if (nextModelId === previousModelId) return;
+        omnibar.selectModel(previousModelId ? { modelId: nextModelId, previousModelId } : { modelId: nextModelId });
+      },
+      pickReasoningEffort: (effort) => {
+        const shownEffort = resolveReasoningEffort(currentModel, reasoningEffort);
+        setPick({ ...pick, reasoningEffort: effort });
+        if (effort === shownEffort) return;
+        omnibar.selectReasoningEffort(effort);
+      },
+      switchToModel
+    };
+  }
+  var TabModelPickContext;
+  var init_TabModelPick = __esm({
+    "pages/new-tab/app/omnibar/components/TabModelPick.js"() {
+      "use strict";
+      init_preact_module();
+      init_hooks_module();
+      init_OmnibarProvider();
+      init_PersistentOmnibarValuesProvider();
+      init_modelPick();
+      TabModelPickContext = X({
+        /** @type {ModelPick | null} */
+        pick: null,
+        /** @type {((pick: ModelPick | null) => void) | null} */
+        setPick: null
+      });
+    }
+  });
+
   // pages/new-tab/app/omnibar/components/useSelectedModel.js
   function useSelectedModel() {
-    const { state, setSelectedModelId } = x2(OmnibarContext);
+    const { state, activeTool } = x2(OmnibarContext);
+    const { modelId, pickModel } = useModelPick();
     const aiModelSections = state.config?.enableAiChatTools === true ? state.config?.aiModelSections ?? [] : [];
     const allModels = aiModelSections.flatMap((s4) => s4.items);
-    const persistedId = state.config?.selectedModelId;
-    const match = persistedId ? allModels.find((m5) => m5.id === persistedId && m5.isAvailable) : null;
-    const selectedModel = match ?? allModels.find((m5) => m5.isAvailable) ?? null;
-    return { selectedModel, aiModelSections, allModels, setSelectedModelId };
+    const pickedModel = resolveModel(allModels, modelId);
+    const selectedModel = createImageSwitchesTabModel(state.config, activeTool) ? resolveImageGenerationModel(pickedModel, allModels, state.config?.imageGenerationModelId) : pickedModel;
+    return { selectedModel, pickedModel, aiModelSections, allModels, setSelectedModelId: pickModel };
+  }
+  function createImageSwitchesTabModel(config, activeTool) {
+    return config?.enablePerTabModelPick === true && config.enableUpdatedCreateImage === true && config.enableImageGeneration === true && activeTool === "image-generation";
   }
   var init_useSelectedModel = __esm({
     "pages/new-tab/app/omnibar/components/useSelectedModel.js"() {
       "use strict";
       init_hooks_module();
       init_OmnibarProvider();
+      init_TabModelPick();
+      init_modelPick();
     }
   });
 
@@ -13976,22 +14218,18 @@
 
   // pages/new-tab/app/omnibar/components/useSelectedReasoningEffort.js
   function useSelectedReasoningEffort() {
-    const { state, setSelectedReasoningEffort } = x2(OmnibarContext);
+    const { reasoningEffort, pickReasoningEffort } = useModelPick();
     const { selectedModel } = useSelectedModel();
     const reasoningEfforts = selectedModel?.reasoningEfforts ?? [];
-    const availableEffortIds = reasoningEfforts.filter((effort) => effort.isAvailable).map((effort) => effort.id);
-    const persisted = state.config?.selectedReasoningEffort;
-    const isPersistedAvailable = persisted != null && availableEffortIds.includes(persisted);
-    const fallbackEffort = availableEffortIds[0] ?? null;
-    const selectedEffort = isPersistedAvailable ? persisted : fallbackEffort;
-    return { selectedEffort, reasoningEfforts, setSelectedReasoningEffort };
+    const selectedEffort = resolveReasoningEffort(selectedModel, reasoningEffort);
+    return { selectedEffort, reasoningEfforts, setSelectedReasoningEffort: pickReasoningEffort };
   }
   var init_useSelectedReasoningEffort = __esm({
     "pages/new-tab/app/omnibar/components/useSelectedReasoningEffort.js"() {
       "use strict";
-      init_hooks_module();
-      init_OmnibarProvider();
       init_useSelectedModel();
+      init_TabModelPick();
+      init_modelPick();
     }
   });
 
@@ -14915,6 +15153,54 @@
       init_hooks_module();
       init_OmnibarProvider();
       init_useSelectedModel();
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/useImageGenerationAnnouncement.js
+  function useTabModelId() {
+    const { keptPerTab } = useModelPick();
+    const { pickedModel } = useSelectedModel();
+    return keptPerTab ? pickedModel?.id : void 0;
+  }
+  function useSetImageGenerationActive() {
+    const { setImageGenerationActive, announcedImageGeneration } = x2(OmnibarContext);
+    const tabModelId = useTabModelId();
+    return q2(
+      (active2) => {
+        const modelId = active2 ? tabModelId : void 0;
+        announcedImageGeneration.current = active2 ? { modelId } : null;
+        setImageGenerationActive(active2, modelId);
+      },
+      [setImageGenerationActive, announcedImageGeneration, tabModelId]
+    );
+  }
+  function useAnnounceImageGenerationForShownTab() {
+    const { state, setImageGenerationActive, announcedImageGeneration } = x2(OmnibarContext);
+    const { keptPerTab } = useModelPick();
+    const { imageGenerationActive } = useActiveTools();
+    const tabModelId = useTabModelId();
+    const createImageOn = state.config?.enableUpdatedCreateImage === true && imageGenerationActive;
+    h2(() => {
+      const announced = announcedImageGeneration.current;
+      if (!createImageOn) {
+        if (!announced) return;
+        announcedImageGeneration.current = null;
+        setImageGenerationActive(false);
+        return;
+      }
+      if (!keptPerTab || announced?.modelId === tabModelId) return;
+      announcedImageGeneration.current = { modelId: tabModelId };
+      setImageGenerationActive(true, tabModelId);
+    }, [createImageOn, keptPerTab, tabModelId, setImageGenerationActive, announcedImageGeneration]);
+  }
+  var init_useImageGenerationAnnouncement = __esm({
+    "pages/new-tab/app/omnibar/components/useImageGenerationAnnouncement.js"() {
+      "use strict";
+      init_hooks_module();
+      init_OmnibarProvider();
+      init_TabModelPick();
+      init_useSelectedModel();
+      init_useActiveTools();
     }
   });
 
@@ -15914,6 +16200,28 @@
     }, [enabled, onChange]);
     return ref;
   }
+  function useChipRowReservedHeight(enabled, anchorRef, containerRef, onChange) {
+    const ref = A2(
+      /** @type {HTMLDivElement|null} */
+      null
+    );
+    _2(() => {
+      const element = ref.current;
+      const anchor = anchorRef.current;
+      if (!enabled || !element || !anchor) return;
+      const popupMargin = 3;
+      const report = () => onChange(Math.max(0, element.getBoundingClientRect().bottom - anchor.getBoundingClientRect().bottom + popupMargin));
+      report();
+      const observer = new ResizeObserver(report);
+      observer.observe(element);
+      if (containerRef.current) observer.observe(containerRef.current);
+      return () => {
+        observer.disconnect();
+        onChange(0);
+      };
+    }, [enabled, anchorRef, containerRef, onChange]);
+    return ref;
+  }
   var init_useReservedHeight = __esm({
     "pages/new-tab/app/omnibar/components/useReservedHeight.js"() {
       "use strict";
@@ -16029,11 +16337,13 @@
     const onDismiss = q2(() => {
       dismissUsageLimits();
     }, [dismissUsageLimits]);
+    const { switchToModel } = useModelPick();
     const onSelectCta = q2(
       (modelId) => {
+        if (modelId) switchToModel(modelId);
         selectUsageLimitsCta(modelId);
       },
-      [selectUsageLimitsCta]
+      [selectUsageLimitsCta, switchToModel]
     );
     if (!usageLimits) {
       return null;
@@ -16067,6 +16377,7 @@
       "use strict";
       init_hooks_module();
       init_OmnibarProvider();
+      init_TabModelPick();
       USAGE_LIMITS_ICON_VALUES = /** @type {const} */
       ["info", "ring", "alert"];
       USAGE_LIMITS_SEVERITY_VALUES = /** @type {const} */
@@ -16818,11 +17129,11 @@
         root: "SuggestedPrompts_root",
         chipRow: "SuggestedPrompts_chipRow",
         chipRowEnter: "SuggestedPrompts_chipRowEnter",
-        chip: "SuggestedPrompts_chip",
+        chip: "Chip_chip SuggestedPrompts_chip",
         chips: "SuggestedPrompts_chips",
         voiceChip: "SuggestedPrompts_voiceChip",
         chipSelected: "SuggestedPrompts_chipSelected",
-        chipIcon: "SuggestedPrompts_chipIcon",
+        chipIcon: "Chip_chipIcon SuggestedPrompts_chipIcon",
         panel: "SuggestedPrompts_panel",
         panelExiting: "SuggestedPrompts_panelExiting",
         contentEntering: "SuggestedPrompts_contentEntering",
@@ -16991,6 +17302,10 @@
       null
     );
     const tabRefs = A2({});
+    const openTabDropped = openTabId !== null && !tabIds.includes(openTabId);
+    h2(() => {
+      if (openTabDropped) setOpenTabId(null);
+    }, [openTabDropped]);
     const activeTabId = openTabId && tabIds.includes(openTabId) ? openTabId : null;
     const renderedTabId = activeTabId ?? (exitingTabId && tabIds.includes(exitingTabId) ? exitingTabId : null);
     const panelExiting = !activeTabId && renderedTabId !== null;
@@ -17079,7 +17394,8 @@
     animateIn = false,
     enableVoiceChatAccess = false,
     containerRef: providedRef,
-    onBlurCapture
+    onBlurCapture,
+    contextualPromptsShown = false
   }) {
     const { t: t4 } = useTypedTranslationWith(
       /** @type {Strings} */
@@ -17087,7 +17403,8 @@
     );
     const platformName = usePlatformName();
     const baseId = g2();
-    const { state, setImageGenerationActive } = x2(OmnibarContext);
+    const { state } = x2(OmnibarContext);
+    const setImageGenerationActive = useSetImageGenerationActive();
     const { availableTools, setActiveTool } = useActiveTools();
     const { selectedModel, allModels } = useSelectedModel();
     const imageModel = selectedModel?.supportedTools?.includes("GenerateImage") ? selectedModel : allModels.find((model) => model.isAvailable && model.supportedTools?.includes("GenerateImage"));
@@ -17106,7 +17423,9 @@
       /** @type {HTMLInputElement|null} */
       null
     );
-    const tabs = canGenerateImages ? TABS : TABS.filter((tab) => tab.id !== "create-image");
+    const tabs = TABS.filter(
+      (tab) => contextualPromptsShown ? tab.id === "how-duckai-works" : canGenerateImages || tab.id !== "create-image"
+    );
     const { activeTabId, renderedTabId, panelExiting, swap, openTab, close, handleTabKeyDown, tabRef, endPanelExit, endSwap } = useSuggestedPromptTabs({ tabIds: tabs.map((tab) => tab.id), containerRef });
     const enableImageGeneration = () => {
       if (updatedCreateImageEnabled) setImageGenerationActive(true);
@@ -17259,6 +17578,7 @@
       init_AttachmentsProvider();
       init_useSelectedModel();
       init_useSelectedReasoningEffort();
+      init_useImageGenerationAnnouncement();
       init_SuggestedPromptsIcons();
       init_SuggestedPromptsPanels();
       init_useSuggestedPromptTabs();
@@ -17284,6 +17604,81 @@
           Icon: ImagesIcon
         }
       ];
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/contextual-prompts/ContextualPrompts.module.css
+  var ContextualPrompts_default;
+  var init_ContextualPrompts = __esm({
+    "pages/new-tab/app/omnibar/components/contextual-prompts/ContextualPrompts.module.css"() {
+      ContextualPrompts_default = {
+        root: "ContextualPrompts_root",
+        chip: "Chip_chip ContextualPrompts_chip",
+        chipIcon: "Chip_chipIcon ContextualPrompts_chipIcon"
+      };
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/contextual-prompts/ContextualPrompts.js
+  function ContextualPrompts({ chips, onSelect, containerRef }) {
+    return /* @__PURE__ */ k("div", { ref: containerRef, class: ContextualPrompts_default.root }, chips.map((chip) => /* @__PURE__ */ k("button", { key: chip.id, type: "button", class: ContextualPrompts_default.chip, "data-contextual-prompt-id": chip.id, onClick: () => onSelect(chip) }, /* @__PURE__ */ k(IdeaIcon, { class: ContextualPrompts_default.chipIcon, "aria-hidden": "true" }), /* @__PURE__ */ k("span", null, chip.label))));
+  }
+  var init_ContextualPrompts2 = __esm({
+    "pages/new-tab/app/omnibar/components/contextual-prompts/ContextualPrompts.js"() {
+      "use strict";
+      init_preact_module();
+      init_SuggestedPromptsIcons();
+      init_ContextualPrompts();
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/contextual-prompts/contextualPromptSet.js
+  function contextualPromptSet({ hasText, imageCount, fileCount, otherAttachmentCount, imageGenerationActive }) {
+    if (hasText) return null;
+    if (imageGenerationActive) return imageCount + fileCount + otherAttachmentCount === 0 ? "createImage" : null;
+    if (otherAttachmentCount > 0) return null;
+    if (imageCount > 0 && fileCount === 0) return "image";
+    if (fileCount > 0 && imageCount === 0) return "file";
+    return null;
+  }
+  var init_contextualPromptSet = __esm({
+    "pages/new-tab/app/omnibar/components/contextual-prompts/contextualPromptSet.js"() {
+      "use strict";
+    }
+  });
+
+  // pages/new-tab/app/omnibar/components/contextual-prompts/useContextualPrompts.js
+  function useContextualPrompts({ composer, textareaRef, omnibarRef, containerRef, onChange, onSelect, onReservedHeightChange }) {
+    const { state, contextualPromptsShown, contextualPromptClicked } = x2(OmnibarContext);
+    const blocksPrompt = state.config?.usageLimits?.blocksPrompt === true;
+    const set = contextualPromptSet(composer);
+    const chips = set ? state.config?.promptSuggestions?.[set] ?? [] : [];
+    const shownSet = !blocksPrompt && chips.length > 0 ? set : null;
+    h2(() => {
+      if (shownSet) contextualPromptsShown(shownSet);
+    }, [shownSet, contextualPromptsShown]);
+    const chipRowRef = useChipRowReservedHeight(shownSet !== null, omnibarRef, containerRef, onReservedHeightChange);
+    const handleSelect = (chip) => {
+      if (!shownSet) return;
+      onChange(chip.text);
+      onSelect({ set: shownSet, id: chip.id });
+      contextualPromptClicked({ set: shownSet, id: chip.id });
+      const start2 = chip.selection?.start ?? chip.text.length;
+      const end = chip.selection ? start2 + chip.selection.length : start2;
+      queueMicrotask(() => {
+        textareaRef.current?.focus();
+        textareaRef.current?.setSelectionRange(start2, end);
+      });
+    };
+    return { shown: shownSet !== null, chips, chipRowRef, handleSelect };
+  }
+  var init_useContextualPrompts = __esm({
+    "pages/new-tab/app/omnibar/components/contextual-prompts/useContextualPrompts.js"() {
+      "use strict";
+      init_hooks_module();
+      init_OmnibarProvider();
+      init_useReservedHeight();
+      init_contextualPromptSet();
     }
   });
 
@@ -17324,16 +17719,30 @@
     const launcherPromoVisibleRef = A2(false);
     const [usageLimitsRevealed, setUsageLimitsRevealed] = d2(false);
     const [noticeReservedHeight, setNoticeReservedHeight] = d2(0);
+    const [contextualPromptsReservedHeight, setContextualPromptsReservedHeight] = d2(0);
+    const contextualPromptsShown = contextualPromptsReservedHeight > 0;
     const [query, setQuery] = useQueryWithLocalPersistence(tabId);
+    const [contextualPromptOrigin, setContextualPromptOrigin] = ContextualPromptOrigins.useStateWithLocalPersistence(tabId);
     const [promptPlaceholder, setPromptPlaceholder] = d2(
       /** @type {string|null} */
       null
+    );
+    const setDraft = q2(
+      /** @param {string} value */
+      (value2) => {
+        setQuery(value2);
+        if (value2 === "" && contextualPromptOrigin) setContextualPromptOrigin(null);
+      },
+      [setQuery, contextualPromptOrigin, setContextualPromptOrigin]
     );
     const [resetKey, setResetKey] = d2(0);
     const [autoFocus, setAutoFocus] = d2(false);
     const rebrand = useNewTabPageRebranding();
     const { keyboardFocusWithinProps } = useKeyboardFocusWithin({ enabled: rebrand });
     const { openSuggestion, submitSearch, submitChat, setShowCustomizePopover } = x2(OmnibarContext);
+    const { hasOwnPick, reasoningEffort } = useModelPick();
+    const { pickedModel } = useSelectedModel();
+    useAnnounceImageGenerationForShownTab();
     const { open: openCustomizer } = useDrawerControls();
     useDrawerEventListeners(
       {
@@ -17343,7 +17752,7 @@
       [setShowCustomizePopover]
     );
     const resetForm = () => {
-      setQuery("");
+      setDraft("");
       setResetKey((prev) => prev + 1);
     };
     const handleCloseCustomizePopover = q2(() => {
@@ -17361,8 +17770,18 @@
       if (focusStaysWithin(spacerRef, event) || focusStaysWithin(suggestedPromptsRef, event)) return;
       setUsageLimitsRevealed(false);
     };
+    const withTabModelPick = (params) => {
+      if (!hasOwnPick || !pickedModel || params.modelId || params.mode) return params;
+      const effort = resolveReasoningEffort(pickedModel, reasoningEffort);
+      return { ...params, modelId: pickedModel.id, ...effort && { reasoningEffort: effort } };
+    };
+    const submitChatOnTab = (params) => {
+      const action = withTabModelPick(params);
+      submitChat(launcherPromoVisibleRef.current ? { ...action, launcherPromoVisible: true } : action);
+    };
     const handleSubmitChat = (params) => {
-      submitChat(launcherPromoVisibleRef.current ? { ...params, launcherPromoVisible: true } : params);
+      const fromDraft = contextualPromptOrigin && params.chat === query;
+      submitChatOnTab(fromDraft ? { ...params, promptSuggestion: contextualPromptOrigin } : params);
       resetForm();
     };
     const handleSubmitSuggestedPrompt = (params) => {
@@ -17371,7 +17790,7 @@
         if (now - lastSameTabSuggestedPromptAt.current < SUGGESTED_PROMPT_REPEAT_GUARD_MS) return;
         lastSameTabSuggestedPromptAt.current = now;
       }
-      submitChat(launcherPromoVisibleRef.current ? { ...params, launcherPromoVisible: true } : params);
+      submitChatOnTab(params);
     };
     const handleChangeMode = (nextMode) => {
       setAutoFocus(true);
@@ -17396,7 +17815,7 @@
           }
         }
       )
-    )), /* @__PURE__ */ k(SearchFormProvider, { term: query, setTerm: setQuery, enableAi, enableAskAiSuggestion }, /* @__PURE__ */ k(AttachmentsProvider, { tabId }, /* @__PURE__ */ k(
+    )), /* @__PURE__ */ k(SearchFormProvider, { term: query, setTerm: setDraft, enableAi, enableAskAiSuggestion }, /* @__PURE__ */ k(AttachmentsProvider, { tabId }, /* @__PURE__ */ k(
       AiChatsProvider,
       {
         query,
@@ -17409,7 +17828,7 @@
         {
           ref: spacerRef,
           class: (0, import_classnames27.default)(Omnibar_default.spacer, usageLimitsRevealed && Omnibar_default.spacerReserveTransition),
-          style: { marginBottom: noticeReservedHeight },
+          style: { marginBottom: noticeReservedHeight + (showSuggestedPrompts ? contextualPromptsReservedHeight : 0) },
           onFocusCapture: (event) => {
             if (!isComposerTextarea(event.target)) return;
             setUsageLimitsRevealed(true);
@@ -17434,9 +17853,11 @@
             enableVoiceChatAccess,
             enableAttachTabs,
             tabId,
-            onChange: setQuery,
+            onChange: setDraft,
             onSubmit: handleSubmitChat,
-            omnibarRef: spacerRef
+            omnibarRef: spacerRef,
+            onContextualPromptSelect: setContextualPromptOrigin,
+            onContextualPromptsReservedHeightChange: setContextualPromptsReservedHeight
           }
         ))),
         mode === "ai" && /* @__PURE__ */ k(
@@ -17457,7 +17878,8 @@
           animateIn: autoFocus,
           enableVoiceChatAccess,
           containerRef: suggestedPromptsRef,
-          onBlurCapture: hideNoticesOnFocusLeave
+          onBlurCapture: hideNoticesOnFocusLeave,
+          contextualPromptsShown
         }
       )
     ))));
@@ -17472,7 +17894,9 @@
     tabId,
     onChange,
     onSubmit,
-    omnibarRef
+    omnibarRef,
+    onContextualPromptsReservedHeightChange,
+    onContextualPromptSelect
   }) {
     const { t: t4 } = useTypedTranslationWith(
       /** @type {Strings} */
@@ -17480,7 +17904,8 @@
     );
     const platformName = usePlatformName();
     const { showChats, hideChats, deletionInProgress } = useAiChatsContext();
-    const { state, setImageGenerationActive } = x2(OmnibarContext);
+    const { state } = x2(OmnibarContext);
+    const setImageGenerationActive = useSetImageGenerationActive();
     const attachmentLimits = state.config?.attachmentLimits;
     const blocksPrompt = state.config?.usageLimits?.blocksPrompt === true;
     const requiresAiTermsAcceptance = state.config?.requiresAiTermsAcceptance === true;
@@ -17641,6 +18066,21 @@
       event.stopPropagation();
       handleVoiceSubmit(eventToTarget2(event, platformName));
     };
+    const contextualPrompts = useContextualPrompts({
+      composer: {
+        hasText: query.length > 0,
+        imageCount: canAttachImages ? imageState.attachedImages.length : 0,
+        fileCount: canAttachFiles ? fileState.attachedFiles.length : 0,
+        otherAttachmentCount: (canAttachTabs ? tabAttachments.attachedTabs.length : 0) + attachedTextPasted.length,
+        imageGenerationActive
+      },
+      textareaRef,
+      omnibarRef,
+      containerRef,
+      onChange: handleChange,
+      onSelect: onContextualPromptSelect,
+      onReservedHeightChange: onContextualPromptsReservedHeightChange
+    });
     const showRecentChats = enableRecentAiChats && !imageGenerationActive && !mention.pickerActive;
     const termsButtonLabel = useTermsButtonLabel();
     const fittedPromptPlaceholder = promptPlaceholder && textareaRef.current ? fitToOneLine(promptPlaceholder, textareaRef.current) : null;
@@ -17784,6 +18224,14 @@
           }
         )
       )),
+      contextualPrompts.shown && /* @__PURE__ */ k(
+        ContextualPrompts,
+        {
+          chips: contextualPrompts.chips,
+          onSelect: contextualPrompts.handleSelect,
+          containerRef: contextualPrompts.chipRowRef
+        }
+      ),
       mention.pickerProps && /* @__PURE__ */ k("div", { class: Omnibar_default.tabPickerWrapper, style: mention.wrapperStyle }, /* @__PURE__ */ k(MentionPicker, { ...mention.pickerProps })),
       showRecentChats && /* @__PURE__ */ k(AiChatsList, { className: Omnibar_default.aiChatsList })
     );
@@ -17828,6 +18276,9 @@
       init_useActiveTools();
       init_useSelectedModel();
       init_useSelectedReasoningEffort();
+      init_TabModelPick();
+      init_modelPick();
+      init_useImageGenerationAnnouncement();
       init_AttachMenu2();
       init_MentionPicker2();
       init_OpenTabsProvider();
@@ -17838,6 +18289,8 @@
       init_useKeyboardFocusWithin();
       init_SuggestedPrompts2();
       init_utils4();
+      init_ContextualPrompts2();
+      init_useContextualPrompts();
       SUGGESTED_PROMPT_REPEAT_GUARD_MS = 1e3;
     }
   });
@@ -17845,13 +18298,13 @@
   // pages/new-tab/app/omnibar/components/OmnibarConsumer.js
   function OmnibarConsumer() {
     const { state, setEnableAi } = x2(OmnibarContext);
-    const { current } = useTabState();
+    const shown = useShownTab();
     const { visibility } = useVisibility();
     const visible = visibility.value === "visible";
     if (state.status !== "ready") {
       return visible ? /* @__PURE__ */ k(OmnibarPlaceholder, null) : null;
     }
-    return /* @__PURE__ */ k(S, null, state.config.showAiSetting && /* @__PURE__ */ k(AiSetting, { enableAi: state.config?.enableAi === true, setEnableAi, omnibarVisible: visible }), visible && /* @__PURE__ */ k(OmnibarReadyState, { config: state.config, key: current.value, tabId: current.value }));
+    return /* @__PURE__ */ k(S, null, state.config.showAiSetting && /* @__PURE__ */ k(AiSetting, { enableAi: state.config?.enableAi === true, setEnableAi, omnibarVisible: visible }), visible && /* @__PURE__ */ k(OmnibarReadyState, { config: state.config, key: `${shown.value.tabId}:${shown.value.showing}`, tabId: shown.value.tabId }));
   }
   function OmnibarPlaceholder() {
     const { omnibar } = useInitialSetupData();
@@ -17874,7 +18327,7 @@
     } = config;
     const { setMode } = x2(OmnibarContext);
     const modeForCurrentTab = useModeWithLocalPersistence(tabId, defaultMode);
-    return /* @__PURE__ */ k(
+    return /* @__PURE__ */ k(TabModelPickProvider, { tabId }, /* @__PURE__ */ k(
       Omnibar,
       {
         mode: modeForCurrentTab,
@@ -17889,7 +18342,7 @@
         showSuggestedPrompts,
         tabId
       }
-    );
+    ));
   }
   function AiSetting({ enableAi, setEnableAi, omnibarVisible }) {
     const { t: t4 } = useTypedTranslationWith(
@@ -17925,6 +18378,7 @@
       init_Icons2();
       init_PersistentOmnibarValuesProvider();
       init_TabsProvider();
+      init_TabModelPick();
     }
   });
 
@@ -17937,9 +18391,9 @@
     const sectionTitle = t4("omnibar_menuTitle");
     const { visibility, id, toggle, index: index2 } = useVisibility();
     useCustomizer({ title: sectionTitle, id, icon: /* @__PURE__ */ k(SearchIcon, null), toggle, visibility: visibility.value, index: index2, enabled: true });
-    return /* @__PURE__ */ k(PersistentTextInputProvider, null, /* @__PURE__ */ k(PersistentModeProvider, null, /* @__PURE__ */ k(TabAttachmentsProvider, null, /* @__PURE__ */ k(OpenTabsListProvider, null, /* @__PURE__ */ k(FileAttachmentsProvider, null, /* @__PURE__ */ k(ImageAttachmentsProvider, null, /* @__PURE__ */ k(TextPastedAttachmentsProvider, null, /* @__PURE__ */ k(AttachmentPrivacyGrantProvider, null, /* @__PURE__ */ k(OmnibarProvider, null, /* @__PURE__ */ k(OmnibarConsumer, null))))))))));
+    return /* @__PURE__ */ k(PersistentTextInputProvider, null, /* @__PURE__ */ k(PersistentModeProvider, null, /* @__PURE__ */ k(TabAttachmentsProvider, null, /* @__PURE__ */ k(OpenTabsListProvider, null, /* @__PURE__ */ k(FileAttachmentsProvider, null, /* @__PURE__ */ k(ImageAttachmentsProvider, null, /* @__PURE__ */ k(TextPastedAttachmentsProvider, null, /* @__PURE__ */ k(AttachmentPrivacyGrantProvider, null, /* @__PURE__ */ k(ContextualPromptOriginsProvider, null, /* @__PURE__ */ k(OmnibarProvider, null, /* @__PURE__ */ k(ModelPicksProvider, null, /* @__PURE__ */ k(OmnibarConsumer, null))))))))))));
   }
-  var TabAttachmentsProvider, FileAttachmentsProvider, ImageAttachmentsProvider, TextPastedAttachmentsProvider, OpenTabsListProvider, AttachmentPrivacyGrantProvider;
+  var TabAttachmentsProvider, FileAttachmentsProvider, ImageAttachmentsProvider, TextPastedAttachmentsProvider, OpenTabsListProvider, AttachmentPrivacyGrantProvider, ContextualPromptOriginsProvider;
   var init_OmnibarCustomized = __esm({
     "pages/new-tab/app/omnibar/components/OmnibarCustomized.js"() {
       "use strict";
@@ -17949,6 +18403,7 @@
       init_OmnibarProvider();
       init_preact_module();
       init_OmnibarConsumer();
+      init_TabModelPick();
       init_Icons2();
       init_PersistentOmnibarValuesProvider();
       ({ Provider: TabAttachmentsProvider } = TabAttachments);
@@ -17957,6 +18412,7 @@
       ({ Provider: TextPastedAttachmentsProvider } = TextPastedAttachments);
       ({ Provider: OpenTabsListProvider } = OpenTabsList);
       ({ Provider: AttachmentPrivacyGrantProvider } = AttachmentPrivacyGrant);
+      ({ Provider: ContextualPromptOriginsProvider } = ContextualPromptOrigins);
     }
   });
 
@@ -42357,6 +42813,7 @@
   var otherFeatures = (
     /** @type {FeatureName[]} */
     [
+      "admiralStub",
       "clickToLoad",
       "contextMenu",
       "cookie",
@@ -42394,7 +42851,17 @@
     ]
   );
   var platformSupport = {
-    apple: ["webCompat", "duckPlayerNative", ...baseFeatures, "pageContext", "print", "trackerProtection", "textSelection"],
+    apple: [
+      "webDetectionMainWorld",
+      "webCompat",
+      "duckPlayerNative",
+      ...baseFeatures,
+      "pageContext",
+      "print",
+      "trackerProtection",
+      "textSelection",
+      "admiralStub"
+    ],
     "apple-isolated": [
       "webDetection",
       "contextMenu",
@@ -42414,7 +42881,8 @@
       "tabSuspension",
       "chromeWebstorePatching",
       "browserUiLock",
-      "segmentSkip"
+      "segmentSkip",
+      "selectionTools"
     ],
     "apple-broker-protection": ["brokerProtection"],
     "apple-ai-clear": ["duckAiDataClearing"],
@@ -42433,7 +42901,8 @@
       "messageBridge",
       "pageContext",
       "browserUiLock",
-      "segmentSkip"
+      "segmentSkip",
+      "admiralStub"
     ],
     "android-broker-protection": ["brokerProtection"],
     "android-ai-clear": ["duckAiDataClearing"],
@@ -42475,11 +42944,40 @@
       "autofillPasskeys",
       "chromeWebstorePatching",
       "selectionTools",
-      "segmentSkip"
+      "segmentSkip",
+      "admiralStub"
     ],
-    firefox: ["cookie", "webDetection", ...baseFeatures, "clickToLoad", "webEvents", "webInterferenceDetection", "breakageReporting"],
-    chrome: ["cookie", "webDetection", ...baseFeatures, "clickToLoad", "webEvents", "webInterferenceDetection", "breakageReporting"],
-    "chrome-mv3": ["cookie", "webDetection", ...baseFeatures, "clickToLoad", "webEvents", "webInterferenceDetection", "breakageReporting"],
+    firefox: [
+      "cookie",
+      "webDetection",
+      ...baseFeatures,
+      "clickToLoad",
+      "webEvents",
+      "webInterferenceDetection",
+      "breakageReporting",
+      "admiralStub"
+    ],
+    chrome: [
+      "cookie",
+      "webDetection",
+      ...baseFeatures,
+      "clickToLoad",
+      "webEvents",
+      "webInterferenceDetection",
+      "breakageReporting",
+      "admiralStub"
+    ],
+    "chrome-mv3": [
+      "cookie",
+      "webDetection",
+      ...baseFeatures,
+      "clickToLoad",
+      "webEvents",
+      "webInterferenceDetection",
+      "breakageReporting",
+      "admiralStub"
+    ],
+    "chrome-mv3-isolated": ["messageBridge"],
     integration: ["webDetection", ...baseFeatures, ...otherFeatures]
   };
 
@@ -44123,6 +44621,22 @@
 
   // pages/new-tab/app/omnibar/mocks/omnibar.mock-transport.js
   var url5 = typeof window !== "undefined" ? new URL(window.location.href) : new URL("https://example.com");
+  function placeholderContextualPrompts(prefix, extra) {
+    return [1, 2, 3, 4].map((n3) => ({
+      id: `${prefix.toLowerCase().replace(/ /g, "-")}-${n3}`,
+      label: `${prefix} suggestion ${n3}`,
+      text: `${prefix} suggestion ${n3} text`,
+      ...extra?.(n3)
+    }));
+  }
+  var CONTEXTUAL_PROMPTS = {
+    image: placeholderContextualPrompts("Image"),
+    file: placeholderContextualPrompts("File"),
+    createImage: placeholderContextualPrompts("Create image", (n3) => {
+      const text2 = `Create image suggestion ${n3} with a placeholder`;
+      return { text: text2, selection: { start: text2.indexOf("a placeholder"), length: "a placeholder".length } };
+    })
+  };
   var EXTENDED_EFFORT_UNAVAILABLE = {
     id: "medium",
     name: "Extended Reasoning",
