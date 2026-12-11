@@ -1,6 +1,7 @@
 import { test, expect } from './helpers/playwrightHarness';
 import backgroundWait from './helpers/backgroundWait';
 import { serviceWorkerControl } from './helpers/serviceWorker';
+import { isChromiumEmbedded } from './helpers/platform';
 
 // The bundled Windows config enables aiChat on duckduckgo.com, not on other sites.
 const PAGE_URL = 'https://duckduckgo.com/message-bridge-test';
@@ -69,6 +70,8 @@ function topDocument(backgroundPage, url) {
 }
 
 test.describe('Message bridge', () => {
+    test.skip(!isChromiumEmbedded(), 'The message bridge is only included in the chromium-embedded build');
+
     test('is not installed on a site the bundled config does not enable it for', async ({ backgroundPage, context, page }) => {
         await openPage({ backgroundPage, context, page }, OTHER_SITE_URL);
         await page.waitForFunction(() => typeof navigator.duckduckgo?.createMessageBridge === 'function');
