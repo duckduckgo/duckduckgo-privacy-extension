@@ -447,6 +447,91 @@ describe('NTPMessaging component', () => {
         expect(syncToStorage).toHaveBeenCalled();
     });
 
+    describe('cookie pop-ups', () => {
+        /** @type {EventTarget} */
+        let cpm;
+        /** @type {any} */
+        let cookiePopupStats;
+        let enabled;
+
+        /** @param {Partial<import('../../shared/js/background/components/cookie-prompt-management').PopupHandledDetail>} [detail] */
+        function popupHandled(detail = {}) {
+            const full = { tabUrl: 'https://example.com/a', incognito: false, duration: 1200, totalClicks: 3, ...detail };
+            cpm.dispatchEvent(new CustomEvent('popupHandled', { detail: full }));
+        }
+
+        beforeEach(() => {
+            cpm = new EventTarget();
+            enabled = true;
+            cookiePopupStats = Object.assign(new EventTarget(), {
+                restored: Promise.resolve(),
+                totals: { totalPopUpsBlocked: 4, totalClicks: 0, totalSeconds: 0 },
+                record: jasmine.createSpy('record').and.resolveTo(),
+            });
+            ntpActivity.recordCookiePopUp = jasmine.createSpy('recordCookiePopUp').and.resolveTo();
+            ntpMessaging = new NTPMessaging({
+                // @ts-ignore - MockSettings and ntpActivity stand in for Settings and NTPActivity
+                settings,
+                newTabTrackerStats,
+                ntpActivity,
+                cpm,
+                cookiePopupStats,
+                cookiePopupStatsEnabled: async () => enabled,
+            });
+        });
+
+        it('answers protections_getData with the cookie pop-ups blocked, once they are restored', async () => {
+            let restore;
+            cookiePopupStats.restored = new Promise((resolve) => (restore = resolve));
+            const answer = ntpMessaging.handleRequest('protections_getData');
+            cookiePopupStats.totals = { totalPopUpsBlocked: 9, totalClicks: 0, totalSeconds: 0 };
+            restore();
+
+            expect(await answer).toEqual({ totalCount: 0, totalCookiePopUpsBlocked: 9 });
+        });
+
+        it('answers protections_getData without them when cookie pop-up stats are off', async () => {
+            enabled = false;
+            expect(await ntpMessaging.handleRequest('protections_getData')).toEqual({ totalCount: 0, totalCookiePopUpsBlocked: null });
+        });
+
+        it('counts each pop-up handled and marks its site in the activity feed', async () => {
+            popupHandled();
+            await settle();
+
+            expect(cookiePopupStats.record).toHaveBeenCalledOnceWith({ duration: 1200, totalClicks: 3 });
+            expect(ntpActivity.recordCookiePopUp).toHaveBeenCalledOnceWith('https://example.com/a');
+        });
+
+        it('counts none in incognito, as Windows counts none in Fire windows', async () => {
+            popupHandled({ incognito: true });
+            await settle();
+
+            expect(cookiePopupStats.record).not.toHaveBeenCalled();
+            expect(ntpActivity.recordCookiePopUp).not.toHaveBeenCalled();
+        });
+
+        it('counts none when cookie pop-up stats are off', async () => {
+            enabled = false;
+            popupHandled();
+            await settle();
+
+            expect(cookiePopupStats.record).not.toHaveBeenCalled();
+            expect(ntpActivity.recordCookiePopUp).not.toHaveBeenCalled();
+        });
+
+        it('pushes the protections data when the cookie pop-up stats change', async () => {
+            cookiePopupStats.totals = { totalPopUpsBlocked: 5, totalClicks: 0, totalSeconds: 0 };
+            cookiePopupStats.dispatchEvent(new Event('change'));
+            await settle();
+
+            expect(pushed.map((msg) => [msg.subscriptionName, msg.params])).toEqual([
+                ['protections_onDataUpdate', { totalCount: 0, totalCookiePopUpsBlocked: 5 }],
+                ['stats_onDataUpdate', { trackerCompanies: [] }],
+            ]);
+        });
+    });
+
     describe('activity feed', () => {
         const MINUTE = 60 * 1000;
 
@@ -462,12 +547,14 @@ describe('NTPMessaging component', () => {
                 trackersFound: true,
                 trackersBlocked: 3,
                 companies: ['Google', 'Facebook'],
+                cookiePopUpBlocked: false,
             });
             activitySites.set('plain.example', {
                 pages: [{ url: 'http://plain.example/', title: 'Plain', lastVisitTime: now }],
                 trackersFound: false,
                 trackersBlocked: 0,
                 companies: [],
+                cookiePopUpBlocked: true,
             });
         });
 
@@ -496,14 +583,28 @@ describe('NTPMessaging component', () => {
                     { title: 'Page A', url: 'http://example.com/a', relativeTime: '1 day ago' },
                 ],
                 favorite: false,
+                // cookie pop-up stats are off
+                cookiePopUpBlocked: null,
             });
             expect(activity[1]).toEqual(
                 jasmine.objectContaining({
                     trackingStatus: { totalCount: 0, trackerCompanies: [] },
                     trackersFound: false,
                     history: [{ title: 'Plain', url: 'http://plain.example/', relativeTime: 'now' }],
+                    cookiePopUpBlocked: null,
                 }),
             );
+        });
+
+        it('marks the sites with a cookie pop-up handled when cookie pop-up stats are on', async () => {
+            // @ts-ignore - MockSettings and ntpActivity stand in for Settings and NTPActivity
+            ntpMessaging = new NTPMessaging({ settings, newTabTrackerStats, ntpActivity, cookiePopupStatsEnabled: async () => true });
+
+            const { activity } = await ntpMessaging.handleRequest('activity_getDataForUrls', {
+                urls: ['https://example.com/', 'http://plain.example/'],
+            });
+
+            expect(activity.map(({ cookiePopUpBlocked }) => cookiePopUpBlocked)).toEqual([false, true]);
         });
 
         it('lists at most 10 pages for a site', async () => {
@@ -1013,9 +1114,9 @@ describe('NTPMessaging component', () => {
         });
     });
 
-    it('pushes the protections and stats data', () => {
+    it('pushes the protections and stats data', async () => {
         newTabTrackerStats.stats.increment('Google', Date.now());
-        ntpMessaging.pushDataUpdate();
+        await ntpMessaging.pushDataUpdate();
 
         expect(pushed).toEqual([
             {

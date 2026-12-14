@@ -43,6 +43,7 @@ import { CPMStandaloneMessaging } from './components/cpm-standalone-messaging';
 import CookiePromptManagement from './components/cookie-prompt-management';
 import NTPMessaging from './components/ntp-messaging';
 import NTPActivity from './components/ntp-activity';
+import CookiePopupStats from './components/cookie-popup-stats';
 import { InjectedMessaging } from './components/injected-messaging';
 import { NewTabTrackerStats } from './newtab-tracker-stats';
 import { TrackerStats } from './classes/tracker-stats';
@@ -147,14 +148,29 @@ if (BUILD_TARGET === 'chrome' || BUILD_TARGET === 'chromium-embedded') {
 }
 
 if (BUILD_TARGET === 'chromium-embedded') {
-    // The New Tab Page (chrome_url_overrides in the manifest), its tracker stats and activity feed.
+    // The New Tab Page (chrome_url_overrides in the manifest), its tracker stats,
+    // cookie pop-up stats and activity feed.
     const newTabTrackerStats = new NewTabTrackerStats(new TrackerStats());
     // the dev-build debugging API (dbg.ntts) reads the singleton
     NewTabTrackerStats.shared = newTabTrackerStats;
     const statsRestored = newTabTrackerStats.restoreFromStorage();
     statsRestored.then(() => newTabTrackerStats.registerDataCollection());
     components.ntpActivity = new NTPActivity();
-    components.ntpMessaging = new NTPMessaging({ settings, newTabTrackerStats, statsRestored, ntpActivity: components.ntpActivity });
+    components.cookiePopupStats = new CookiePopupStats();
+    components.ntpMessaging = new NTPMessaging({
+        settings,
+        newTabTrackerStats,
+        statsRestored,
+        ntpActivity: components.ntpActivity,
+        cpm: components.cpm,
+        cookiePopupStats: components.cookiePopupStats,
+        cookiePopupStatsEnabled: async () => {
+            if (!remoteConfig.config) {
+                await remoteConfig.allLoadingFinished;
+            }
+            return remoteConfig.isSubFeatureEnabled('htmlNewTabPage', 'autoconsentStats');
+        },
+    });
     components.injectedMessaging = new InjectedMessaging();
 }
 console.log(new Date(), 'Loaded components:', components);

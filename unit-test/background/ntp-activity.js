@@ -1,4 +1,5 @@
 import browser from 'webextension-polyfill';
+import Dexie from 'dexie';
 import NTPActivity, { pageDomain } from '../../shared/js/background/components/ntp-activity';
 import { emitter, TrackerFoundEvent } from '../../shared/js/background/before-request';
 
@@ -48,6 +49,7 @@ describe('NTPActivity component', () => {
             trackersFound: false,
             trackersBlocked: 0,
             companies: [],
+            cookiePopUpBlocked: false,
         });
     });
 
@@ -163,5 +165,81 @@ describe('NTPActivity component', () => {
         await activity.flushTrackers();
 
         expect(await activity.trackersPerSite.count()).toBe(0);
+    });
+
+    it('keeps the trackers of a database from before cookie pop-ups were recorded', async () => {
+        const dbName = `ntpActivityTest${dbCount++}`;
+        const v1 = new Dexie(dbName);
+        v1.version(1).stores({ trackersPerSite: '[domain+day], domain, day' });
+        await v1.table('trackersPerSite').put({ domain: 'example.com', day: today, count: 2, companies: ['Google'] });
+        v1.close();
+        history = [{ id: '1', url: 'https://example.com/', title: 'Example', lastVisitTime: 1 }];
+
+        const upgraded = new NTPActivity(dbName);
+
+        expect((await upgraded.getSites()).get('example.com')).toEqual(
+            jasmine.objectContaining({ trackersBlocked: 2, companies: ['Google'], cookiePopUpBlocked: false }),
+        );
+    });
+
+    describe('cookie pop-ups', () => {
+        it('marks the domains of the last 7 days with a cookie pop-up handled, without counting them as trackers', async () => {
+            history = [
+                { id: '1', url: 'https://www.example.com/a', title: 'A', lastVisitTime: 2 },
+                { id: '2', url: 'https://other.example/', title: 'Other', lastVisitTime: 1 },
+                { id: '3', url: 'https://old.example/', title: 'Old', lastVisitTime: 0 },
+            ];
+            const changes = [];
+            activity.addEventListener('change', (event) => changes.push(/** @type {CustomEvent} */ (event).detail));
+
+            await activity.recordCookiePopUp('https://www.example.com/a');
+            // a second on the same domain and day is the same record
+            await activity.recordCookiePopUp('http://example.com/b');
+            // not a web page
+            await activity.recordCookiePopUp('chrome://newtab/');
+            await activity.cookiePopUpsPerSite.put({ domain: 'old.example', day: today - 8 });
+
+            const sites = await activity.getSites();
+            expect(sites.get('example.com')).toEqual(
+                jasmine.objectContaining({ cookiePopUpBlocked: true, trackersFound: false, trackersBlocked: 0 }),
+            );
+            expect(sites.get('other.example')?.cookiePopUpBlocked).toBeFalse();
+            expect(sites.get('old.example')?.cookiePopUpBlocked).toBeFalse();
+            expect(await activity.cookiePopUpsPerSite.count()).toBe(2);
+            expect(changes).toEqual([['example.com'], ['example.com']]);
+        });
+
+        it('prunes them with the trackers', async () => {
+            history = [{ id: '1', url: 'https://example.com/', title: 'Example', lastVisitTime: 1 }];
+            await activity.cookiePopUpsPerSite.bulkPut([
+                { domain: 'example.com', day: today },
+                { domain: 'example.com', day: today - 8 },
+                { domain: 'gone.example', day: today },
+            ]);
+
+            await activity.pruneTrackers();
+
+            expect(await activity.cookiePopUpsPerSite.toArray()).toEqual([{ domain: 'example.com', day: today }]);
+        });
+
+        it('forgets those of a removed domain', async () => {
+            spyOn(browser.history, 'deleteUrl').and.returnValue(Promise.resolve());
+            await activity.cookiePopUpsPerSite.bulkPut([
+                { domain: 'example.com', day: today },
+                { domain: 'other.example', day: today },
+            ]);
+
+            await activity.removeDomain('example.com');
+
+            expect(await activity.cookiePopUpsPerSite.toArray()).toEqual([{ domain: 'other.example', day: today }]);
+        });
+
+        it('clears them', async () => {
+            await activity.cookiePopUpsPerSite.put({ domain: 'example.com', day: today });
+
+            await activity.clear();
+
+            expect(await activity.cookiePopUpsPerSite.count()).toBe(0);
+        });
     });
 });

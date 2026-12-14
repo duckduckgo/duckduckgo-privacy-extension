@@ -17,6 +17,8 @@ const PRUNE_ALARM_NAME = 'pruneNtpActivity';
  * @property {number} count - how many were blocked
  * @property {string[]} companies - display names of the blocked trackers' owners
  *
+ * @typedef {{ domain: string, day: number }} DayCookiePopUp - a cookie pop-up was handled on a domain's pages in a day
+ *
  * @typedef {{ count: number, companies: string[] }} PendingTrackers
  *
  * @typedef {object} SiteActivity
@@ -24,13 +26,14 @@ const PRUNE_ALARM_NAME = 'pruneNtpActivity';
  * @property {boolean} trackersFound
  * @property {number} trackersBlocked
  * @property {string[]} companies
+ * @property {boolean} cookiePopUpBlocked
  */
 
 /**
  * The New Tab Page's activity feed: the browser's history for the last 7 days by
- * domain, with the trackers found on each domain, which are kept in IndexedDB.
- * Tracker data goes with the history: on a burn, when all history is deleted, and
- * once a domain is no longer in it.
+ * domain, with the trackers found and the cookie pop-ups handled on each domain,
+ * which are kept in IndexedDB. That data goes with the history: on a burn, when
+ * all history is deleted, and once a domain is no longer in it.
  *
  * Fires 'change' with the affected domains as `detail`.
  */
@@ -56,8 +59,11 @@ export default class NTPActivity extends EventTarget {
         super();
         this.db = new Dexie(dbName);
         this.db.version(1).stores({ trackersPerSite: '[domain+day], domain, day' });
+        this.db.version(2).stores({ trackersPerSite: '[domain+day], domain, day', cookiePopUpsPerSite: '[domain+day], domain, day' });
         /** @type {import('dexie').Table<DayTrackers, [string, number]>} */
         this.trackersPerSite = this.db.table('trackersPerSite');
+        /** @type {import('dexie').Table<DayCookiePopUp, [string, number]>} */
+        this.cookiePopUpsPerSite = this.db.table('cookiePopUpsPerSite');
 
         // At most one write a second while trackers are being found.
         emitter.on(TrackerFoundEvent.eventName, (event) => {
@@ -106,16 +112,23 @@ export default class NTPActivity extends EventTarget {
      */
     async getSites() {
         const firstDay = daysSinceEpoch() - DAYS;
-        const [historyItems, trackers] = await Promise.all([
+        const [historyItems, trackers, cookiePopUps] = await Promise.all([
             browser.history.search({ text: '', startTime: firstDay * DAY_MS, maxResults: MAX_PAGES }),
             this.trackersPerSite.where('day').aboveOrEqual(firstDay).toArray(),
+            this.cookiePopUpsPerSite.where('day').aboveOrEqual(firstDay).toArray(),
         ]);
         /** @type {Map<string, SiteActivity>} */
         const sites = new Map();
         for (const { url = '', title = '', lastVisitTime = 0 } of historyItems) {
             const domain = pageDomain(url);
             if (!domain) continue;
-            const site = sites.get(domain) || { pages: [], trackersFound: false, trackersBlocked: 0, companies: [] };
+            const site = sites.get(domain) || {
+                pages: [],
+                trackersFound: false,
+                trackersBlocked: 0,
+                companies: [],
+                cookiePopUpBlocked: false,
+            };
             site.pages.push({ url, title, lastVisitTime });
             sites.set(domain, site);
         }
@@ -127,18 +140,37 @@ export default class NTPActivity extends EventTarget {
                 site.companies = [...new Set([...site.companies, ...companies])];
             }
         }
+        for (const { domain } of cookiePopUps) {
+            const site = sites.get(domain);
+            if (site) {
+                site.cookiePopUpBlocked = true;
+            }
+        }
         return sites;
     }
 
     /**
-     * Forgets the trackers from before the last 7 days, and those of domains not
-     * in getSites().
+     * Forgets the trackers and cookie pop-ups from before the last 7 days, and
+     * those of domains not in getSites().
      */
     async pruneTrackers() {
         this.pruneTimer = null;
         const firstDay = daysSinceEpoch() - DAYS;
         const sites = await this.getSites();
-        await this.trackersPerSite.filter(({ domain, day }) => day < firstDay || !sites.has(domain)).delete();
+        /** @param {{ domain: string, day: number }} row */
+        const expired = ({ domain, day }) => day < firstDay || !sites.has(domain);
+        await Promise.all([this.trackersPerSite.filter(expired).delete(), this.cookiePopUpsPerSite.filter(expired).delete()]);
+    }
+
+    /**
+     * Records that a cookie pop-up was handled on a page today.
+     * @param {string} pageUrl
+     */
+    async recordCookiePopUp(pageUrl) {
+        const domain = pageDomain(pageUrl);
+        if (!domain) return;
+        await this.cookiePopUpsPerSite.put({ domain, day: daysSinceEpoch() });
+        this.dispatchEvent(new CustomEvent('change', { detail: [domain] }));
     }
 
     async flushTrackers() {
@@ -167,20 +199,23 @@ export default class NTPActivity extends EventTarget {
 
     /**
      * Delete a domain's last 7 days from the browser's history and forget its
-     * trackers.
+     * trackers and cookie pop-ups.
      * @param {string} domain
      */
     async removeDomain(domain) {
         const site = (await this.getSites()).get(domain);
         await Promise.all((site?.pages || []).map(({ url }) => browser.history.deleteUrl({ url })));
         this.pendingTrackers.delete(domain);
-        await this.trackersPerSite.where('domain').equals(domain).delete();
+        await Promise.all([
+            this.trackersPerSite.where('domain').equals(domain).delete(),
+            this.cookiePopUpsPerSite.where('domain').equals(domain).delete(),
+        ]);
         this.dispatchEvent(new CustomEvent('change', { detail: [domain] }));
     }
 
     async clear() {
         this.pendingTrackers.clear();
-        await this.trackersPerSite.clear();
+        await Promise.all([this.trackersPerSite.clear(), this.cookiePopUpsPerSite.clear()]);
         this.dispatchEvent(new CustomEvent('change', { detail: [] }));
     }
 }

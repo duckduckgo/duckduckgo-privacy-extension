@@ -100,7 +100,18 @@ function getHeuristicPopupSearchTimeout(autoconsentSettings) {
  *     | import('@duckduckgo/autoconsent').EvalResponseMessage} AutoconsentReply
  */
 
-export default class CookiePromptManagement {
+/**
+ * @typedef {object} PopupHandledDetail - the `detail` of a 'popupHandled' event
+ * @property {string} tabUrl - the top-level URL of the tab
+ * @property {boolean} incognito
+ * @property {number} duration - how long handling it took, in milliseconds
+ * @property {number} totalClicks - the clicks handling it took
+ */
+
+/**
+ * Fires 'popupHandled', with a PopupHandledDetail, each time a cookie pop-up is handled.
+ */
+export default class CookiePromptManagement extends EventTarget {
     static SUMMARY_ALARM_NAME = 'cpm-summary';
     static SUMMARY_DELAY_MINUTES = 2;
 
@@ -114,6 +125,7 @@ export default class CookiePromptManagement {
      * }} opts
      */
     constructor({ cpmMessaging, siteRankLookup }) {
+        super();
         this.cpmMessaging = cpmMessaging;
         this.siteRankLookup = siteRankLookup;
         this.scheduleConfigRefresh();
@@ -683,6 +695,9 @@ export default class CookiePromptManagement {
                 this.cpmMessaging.showCpmAnimation(tabId, tabUrl, msg.isCosmetic);
                 this.firePixel(msg.isCosmetic ? 'animation-shown_cosmetic' : 'animation-shown', siteRank);
                 this.cpmMessaging.notifyPopupHandled(tabId, msg);
+                /** @type {PopupHandledDetail} */
+                const detail = { tabUrl, incognito: sender.tab.incognito, duration: msg.duration, totalClicks: msg.totalClicks };
+                this.dispatchEvent(new CustomEvent('popupHandled', { detail }));
                 break;
             }
             case 'report': {
