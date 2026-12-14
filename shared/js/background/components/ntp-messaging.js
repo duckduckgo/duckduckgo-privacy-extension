@@ -176,9 +176,7 @@ export default class NTPMessaging {
      *  cpm?: EventTarget,
      *  cookiePopupStats?: CookiePopupStats,
      *  cookiePopupStatsEnabled?: () => Promise<boolean>,
-     * }} options - `statsRestored` resolves once `newTabTrackerStats` has been restored from storage.
-     *  `cpm` fires 'popupHandled' for each cookie pop-up handled, and `cookiePopupStatsEnabled`
-     *  says whether they are counted and shown (remote config: htmlNewTabPage.autoconsentStats).
+     * }} options - `statsRestored` resolves once `newTabTrackerStats` has been restored from storage
      */
     constructor({
         settings,
@@ -566,9 +564,7 @@ export default class NTPMessaging {
     }
 
     /**
-     * Counts a handled cookie pop-up, and marks its site in the activity feed.
-     * Not in incognito, as Windows counts none in Fire windows, the same as the
-     * trackers blocked there.
+     * Incognito is left out, like trackers, and as Windows leaves out Fire windows.
      * @param {PopupHandledDetail} detail
      */
     async onPopupHandled({ tabUrl, incognito, duration, totalClicks }) {
@@ -584,7 +580,6 @@ export default class NTPMessaging {
         await Promise.all([this.statsRestored, cookiePopupStats?.restored]);
         return {
             totalCount: this.newTabTrackerStats.stats.totalCount,
-            // null: the report without cookie pop-up stats
             totalCookiePopUpsBlocked: cookiePopupStats ? cookiePopupStats.totals.totalPopUpsBlocked : null,
         };
     }
@@ -899,10 +894,10 @@ function toUrlInfo(sites) {
  * @param {string} domain
  * @param {SiteActivity} site
  * @param {boolean} favorite
- * @param {boolean} cookiePopUps - whether cookie pop-up stats are shown
+ * @param {boolean} showCookiePopUps
  * @returns {DomainActivity}
  */
-function toDomainActivity(url, domain, site, favorite, cookiePopUps) {
+function toDomainActivity(url, domain, site, favorite, showCookiePopUps) {
     return {
         title: domain,
         url,
@@ -918,8 +913,7 @@ function toDomainActivity(url, domain, site, favorite, cookiePopUps) {
             .slice(0, MAX_SITE_HISTORY)
             .map((page) => ({ title: page.title, url: page.url, relativeTime: relativeTime(page.lastVisitTime) })),
         favorite,
-        // null: no cookie pop-up badge, as on Windows when the stats are off
-        cookiePopUpBlocked: cookiePopUps ? site.cookiePopUpBlocked : null,
+        cookiePopUpBlocked: showCookiePopUps ? site.cookiePopUpBlocked : null,
     };
 }
 

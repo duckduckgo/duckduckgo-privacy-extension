@@ -101,16 +101,13 @@ function getHeuristicPopupSearchTimeout(autoconsentSettings) {
  */
 
 /**
- * @typedef {object} PopupHandledDetail - the `detail` of a 'popupHandled' event
- * @property {string} tabUrl - the top-level URL of the tab
+ * @typedef {object} PopupHandledDetail
+ * @property {string} tabUrl
  * @property {boolean} incognito
- * @property {number} duration - how long handling it took, in milliseconds
- * @property {number} totalClicks - the clicks handling it took
+ * @property {number} duration - in milliseconds
+ * @property {number} totalClicks
  */
 
-/**
- * Fires 'popupHandled', with a PopupHandledDetail, each time a cookie pop-up is handled.
- */
 export default class CookiePromptManagement extends EventTarget {
     static SUMMARY_ALARM_NAME = 'cpm-summary';
     static SUMMARY_DELAY_MINUTES = 2;

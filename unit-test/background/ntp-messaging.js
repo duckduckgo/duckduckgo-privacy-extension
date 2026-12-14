@@ -583,7 +583,6 @@ describe('NTPMessaging component', () => {
                     { title: 'Page A', url: 'http://example.com/a', relativeTime: '1 day ago' },
                 ],
                 favorite: false,
-                // cookie pop-up stats are off
                 cookiePopUpBlocked: null,
             });
             expect(activity[1]).toEqual(

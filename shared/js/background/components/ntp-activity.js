@@ -17,7 +17,7 @@ const PRUNE_ALARM_NAME = 'pruneNtpActivity';
  * @property {number} count - how many were blocked
  * @property {string[]} companies - display names of the blocked trackers' owners
  *
- * @typedef {{ domain: string, day: number }} DayCookiePopUp - a cookie pop-up was handled on a domain's pages in a day
+ * @typedef {{ domain: string, day: number }} DayCookiePopUp
  *
  * @typedef {{ count: number, companies: string[] }} PendingTrackers
  *
@@ -31,9 +31,9 @@ const PRUNE_ALARM_NAME = 'pruneNtpActivity';
 
 /**
  * The New Tab Page's activity feed: the browser's history for the last 7 days by
- * domain, with the trackers found and the cookie pop-ups handled on each domain,
- * which are kept in IndexedDB. That data goes with the history: on a burn, when
- * all history is deleted, and once a domain is no longer in it.
+ * domain, with the trackers found on each domain, which are kept in IndexedDB.
+ * Tracker data goes with the history: on a burn, when all history is deleted, and
+ * once a domain is no longer in it.
  *
  * Fires 'change' with the affected domains as `detail`.
  */
@@ -150,8 +150,8 @@ export default class NTPActivity extends EventTarget {
     }
 
     /**
-     * Forgets the trackers and cookie pop-ups from before the last 7 days, and
-     * those of domains not in getSites().
+     * Forgets the trackers from before the last 7 days, and those of domains not
+     * in getSites().
      */
     async pruneTrackers() {
         this.pruneTimer = null;
@@ -163,7 +163,6 @@ export default class NTPActivity extends EventTarget {
     }
 
     /**
-     * Records that a cookie pop-up was handled on a page today.
      * @param {string} pageUrl
      */
     async recordCookiePopUp(pageUrl) {
@@ -199,7 +198,7 @@ export default class NTPActivity extends EventTarget {
 
     /**
      * Delete a domain's last 7 days from the browser's history and forget its
-     * trackers and cookie pop-ups.
+     * trackers.
      * @param {string} domain
      */
     async removeDomain(domain) {

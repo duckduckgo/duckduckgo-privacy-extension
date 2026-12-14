@@ -148,8 +148,7 @@ if (BUILD_TARGET === 'chrome' || BUILD_TARGET === 'chromium-embedded') {
 }
 
 if (BUILD_TARGET === 'chromium-embedded') {
-    // The New Tab Page (chrome_url_overrides in the manifest), its tracker stats,
-    // cookie pop-up stats and activity feed.
+    // The New Tab Page (chrome_url_overrides in the manifest), its tracker stats and activity feed.
     const newTabTrackerStats = new NewTabTrackerStats(new TrackerStats());
     // the dev-build debugging API (dbg.ntts) reads the singleton
     NewTabTrackerStats.shared = newTabTrackerStats;

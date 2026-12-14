@@ -193,9 +193,7 @@ describe('NTPActivity component', () => {
             activity.addEventListener('change', (event) => changes.push(/** @type {CustomEvent} */ (event).detail));
 
             await activity.recordCookiePopUp('https://www.example.com/a');
-            // a second on the same domain and day is the same record
             await activity.recordCookiePopUp('http://example.com/b');
-            // not a web page
             await activity.recordCookiePopUp('chrome://newtab/');
             await activity.cookiePopUpsPerSite.put({ domain: 'old.example', day: today - 8 });
 

@@ -1,21 +1,14 @@
 import { getFromStorage, syncToStorage } from '../wrapper';
 
 /**
- * @typedef {object} CookiePopupTotals
- * @property {number} totalPopUpsBlocked
- * @property {number} totalClicks - the clicks that handling them took
- * @property {number} totalSeconds - the time that handling them took
+ * @typedef {{ totalPopUpsBlocked: number, totalClicks: number, totalSeconds: number }} CookiePopupTotals
  */
 
 /** @type {Readonly<CookiePopupTotals>} */
 const EMPTY = Object.freeze({ totalPopUpsBlocked: 0, totalClicks: 0, totalSeconds: 0 });
 
 /**
- * The cookie pop-ups handled since install or the last burn, as on Windows: how
- * many, and the clicks and time handling them took. Saved on every change, since
- * the service worker can stop at any time.
- *
- * Fires 'change' after each change is saved.
+ * Saved on every change, since the service worker can stop at any time.
  */
 export default class CookiePopupStats extends EventTarget {
     static storageKey = 'cookiePopupStats';
@@ -29,9 +22,7 @@ export default class CookiePopupStats extends EventTarget {
      */
     constructor() {
         super();
-        /** @type {Promise<void>} resolves once the saved totals are loaded */
         this.restored = this.restore();
-        /** Each change waits for the one before, so they are saved in order. */
         this.queue = this.restored;
 
         if (chrome.ddg?.onBurnStarted) {
@@ -54,7 +45,6 @@ export default class CookiePopupStats extends EventTarget {
 
     /**
      * @param {{ duration: number, totalClicks: number }} popup - `duration` in milliseconds
-     * @returns {Promise<void>}
      */
     record({ duration, totalClicks }) {
         return this.change((totals) => ({
@@ -64,14 +54,12 @@ export default class CookiePopupStats extends EventTarget {
         }));
     }
 
-    /** @returns {Promise<void>} */
     clear() {
         return this.change(() => ({ ...EMPTY }));
     }
 
     /**
      * @param {(totals: CookiePopupTotals) => CookiePopupTotals} update
-     * @returns {Promise<void>}
      */
     change(update) {
         this.queue = this.queue
