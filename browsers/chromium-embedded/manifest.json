@@ -40,7 +40,7 @@
         "rule_resources": [
             {
                 "id": "smarter_encryption",
-                "enabled": true,
+                "enabled": false,
                 "path": "data/bundled/smarter-encryption-rules.json"
             }
         ]
