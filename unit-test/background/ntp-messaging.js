@@ -393,7 +393,11 @@ describe('NTPMessaging component', () => {
             suggestions: { topHits: [], duckduckgoSuggestions: [], localSuggestions: [] },
         });
         expect(await ntpMessaging.handleRequest('favorites_getConfig')).toEqual({ expansion: 'expanded' });
-        expect(await ntpMessaging.handleRequest('protections_getConfig')).toEqual({ expansion: 'expanded', feed: 'privacy-stats' });
+        expect(await ntpMessaging.handleRequest('protections_getConfig')).toEqual({
+            expansion: 'expanded',
+            feed: 'privacy-stats',
+            showProtectionsReportNewLabel: false,
+        });
         expect(await ntpMessaging.handleRequest('activity_getUrls')).toEqual({ urls: [], totalTrackersBlocked: 0 });
         expect(await ntpMessaging.handleRequest('activity_getDataForUrls', { urls: [] })).toEqual({ activity: [] });
     });
@@ -490,9 +494,29 @@ describe('NTPMessaging component', () => {
             expect(await answer).toEqual({ totalCount: 0, totalCookiePopUpsBlocked: 9 });
         });
 
-        it('answers protections_getData without them when cookie pop-up stats are off', async () => {
+        it('neither counts nor shows them when cookie pop-up stats are off', async () => {
             enabled = false;
+            popupHandled();
+            await settle();
+
+            expect(cookiePopupStats.record).not.toHaveBeenCalled();
+            expect(ntpActivity.recordCookiePopUp).not.toHaveBeenCalled();
             expect(await ntpMessaging.handleRequest('protections_getData')).toEqual({ totalCount: 0, totalCookiePopUpsBlocked: null });
+            expect((await ntpMessaging.handleRequest('protections_getConfig')).showProtectionsReportNewLabel).toBeFalse();
+        });
+
+        it('shows the New label for a week from the first time the page asks', async () => {
+            const DAY = 24 * 60 * 60 * 1000;
+            const start = Date.now();
+            const now = spyOn(Date, 'now');
+            const showsLabelAt = async (time) => {
+                now.and.returnValue(time);
+                return (await ntpMessaging.handleRequest('protections_getConfig')).showProtectionsReportNewLabel;
+            };
+
+            expect(await showsLabelAt(start)).toBeTrue();
+            expect(await showsLabelAt(start + 6 * DAY)).toBeTrue();
+            expect(await showsLabelAt(start + 8 * DAY)).toBeFalse();
         });
 
         it('counts each pop-up handled and marks its site in the activity feed', async () => {
@@ -505,15 +529,6 @@ describe('NTPMessaging component', () => {
 
         it('counts none in incognito, as Windows counts none in Fire windows', async () => {
             popupHandled({ incognito: true });
-            await settle();
-
-            expect(cookiePopupStats.record).not.toHaveBeenCalled();
-            expect(ntpActivity.recordCookiePopUp).not.toHaveBeenCalled();
-        });
-
-        it('counts none when cookie pop-up stats are off', async () => {
-            enabled = false;
-            popupHandled();
             await settle();
 
             expect(cookiePopupStats.record).not.toHaveBeenCalled();
@@ -742,7 +757,10 @@ describe('NTPMessaging component', () => {
         expect(chrome.settingsPrivate.setPref).toHaveBeenCalledOnceWith(PROTECTIONS, false);
         expect((await ntpMessaging.handleRequest('initialSetup', undefined, port)).widgetConfigs[2]).toEqual(widgetConfigs[0]);
         expect(await ntpMessaging.handleRequest('favorites_getConfig')).toEqual(favoritesConfig);
-        expect(await ntpMessaging.handleRequest('protections_getConfig')).toEqual(protectionsConfig);
+        expect(await ntpMessaging.handleRequest('protections_getConfig')).toEqual({
+            ...protectionsConfig,
+            showProtectionsReportNewLabel: false,
+        });
     });
 
     it('broadcasts a new protections config to every open page', async () => {

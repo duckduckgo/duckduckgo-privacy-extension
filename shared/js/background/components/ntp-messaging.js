@@ -44,6 +44,8 @@ import { NTP_FEATURE_NAME, NTP_OTHER_COMPANY_IDENTIFIER, SPECIAL_PAGES_MESSAGING
 /** Settings keys used to persist NTP UI configuration. */
 const FAVORITES_CONFIG_SETTING = 'ntpFavoritesConfig';
 const PROTECTIONS_CONFIG_SETTING = 'ntpProtectionsConfig';
+const NEW_LABEL_FIRST_SHOWN_SETTING = 'ntpCookiePopUpsNewLabelFirstShown';
+const NEW_LABEL_DAYS = 7;
 
 /**
  * Which of the page's widgets are shown: its Sections, as duck://settings shows them.
@@ -334,7 +336,10 @@ export default class NTPMessaging {
             // Protections
             case 'protections_getConfig':
                 await this.settings.ready();
-                return this.settings.getSetting(PROTECTIONS_CONFIG_SETTING) || DEFAULT_PROTECTIONS_CONFIG;
+                return {
+                    ...(this.settings.getSetting(PROTECTIONS_CONFIG_SETTING) || DEFAULT_PROTECTIONS_CONFIG),
+                    showProtectionsReportNewLabel: await this.showNewLabel(),
+                };
             case 'protections_getData':
                 return this.getProtectionsData();
             case 'stats_getData':
@@ -450,12 +455,14 @@ export default class NTPMessaging {
             }
 
             // Protections
-            case 'protections_setConfig':
+            case 'protections_setConfig': {
                 await this.settings.ready();
-                this.settings.updateSetting(PROTECTIONS_CONFIG_SETTING, params);
+                const { showProtectionsReportNewLabel, ...config } = params || {};
+                this.settings.updateSetting(PROTECTIONS_CONFIG_SETTING, config);
                 // As on Windows, every open page is sent the new config, the sender included.
                 this.pushSubscriptionEvent('protections_onConfigUpdate', params);
                 break;
+            }
             case 'activity_open':
                 this.openUrl(params?.url, params?.target, port, false);
                 break;
@@ -570,6 +577,17 @@ export default class NTPMessaging {
     async onPopupHandled({ tabUrl, incognito, duration, totalClicks }) {
         if (incognito || !this.cookiePopupStats || !(await this.cookiePopupStatsEnabled())) return;
         await Promise.all([this.cookiePopupStats.record({ duration, totalClicks }), this.ntpActivity.recordCookiePopUp(tabUrl)]);
+    }
+
+    /** As on Windows: for a week from the first time the page asks, while cookie pop-up stats are on. */
+    async showNewLabel() {
+        if (!(await this.cookiePopupStatsEnabled())) return false;
+        const firstShown = this.settings.getSetting(NEW_LABEL_FIRST_SHOWN_SETTING);
+        if (typeof firstShown !== 'number') {
+            this.settings.updateSetting(NEW_LABEL_FIRST_SHOWN_SETTING, Date.now());
+            return true;
+        }
+        return Date.now() - firstShown < NEW_LABEL_DAYS * 24 * 60 * 60 * 1000;
     }
 
     /**

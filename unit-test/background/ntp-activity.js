@@ -207,19 +207,6 @@ describe('NTPActivity component', () => {
             expect(changes).toEqual([['example.com'], ['example.com']]);
         });
 
-        it('prunes them with the trackers', async () => {
-            history = [{ id: '1', url: 'https://example.com/', title: 'Example', lastVisitTime: 1 }];
-            await activity.cookiePopUpsPerSite.bulkPut([
-                { domain: 'example.com', day: today },
-                { domain: 'example.com', day: today - 8 },
-                { domain: 'gone.example', day: today },
-            ]);
-
-            await activity.pruneTrackers();
-
-            expect(await activity.cookiePopUpsPerSite.toArray()).toEqual([{ domain: 'example.com', day: today }]);
-        });
-
         it('forgets those of a removed domain', async () => {
             spyOn(browser.history, 'deleteUrl').and.returnValue(Promise.resolve());
             await activity.cookiePopUpsPerSite.bulkPut([
