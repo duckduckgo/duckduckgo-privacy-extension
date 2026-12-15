@@ -85,6 +85,15 @@ declare namespace chrome {
               isNewTabPageCustomizerRequested(tabId: number): Promise<boolean>;
 
               /**
+               * extension -> browser; event `type` happened, carrying `data`,
+               * for the pixel the browser sends for it, if any. With `tabId`,
+               * the same event and data from that tab's page counts once;
+               * without it, every report counts. Resolves once the browser has
+               * accepted it, whether or not a pixel is sent.
+               */
+              reportEvent(type: string, data?: Record<string, unknown>, tabId?: number): Promise<void>;
+
+              /**
                * browser -> extension; the favorites may have changed. Not
                * held for a listener that registers late.
                */
