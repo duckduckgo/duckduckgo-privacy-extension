@@ -111,7 +111,10 @@ const BROWSER_PROFILES = {
         autofill: false,
         ntp: true,
         messageBridge: true,
-        jsBundles: [...only(JS_BUNDLES, ['background', 'devtools-panel', 'list-editor', 'rollouts', 'content-scripts/cpm'])],
+        jsBundles: [
+            ...only(JS_BUNDLES, ['background', 'devtools-panel', 'list-editor', 'rollouts', 'content-scripts/cpm']),
+            { in: 'shared/js/email-protection/content-script.js', out: 'content-scripts/email-protection' },
+        ],
         scssBundles: only(SCSS_BUNDLES, ['base.css']),
         htmlExcludes: ['background.html', 'feedback.html', 'fire.html', 'options.html', 'tracker-stats.html'],
         // No options page, so hide the dashboard's settings cog (matches Windows).
