@@ -1,3 +1,4 @@
+/* global BUILD_TARGET */
 const settings = require('./settings');
 const utils = require('./utils');
 const BloomFilter = require('@duckduckgo/jsbloom').filter;
