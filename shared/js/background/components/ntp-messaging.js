@@ -6,6 +6,7 @@ import { getBaseDomain } from '../utils';
 import { getFromSessionStorage, setToSessionStorage } from '../wrapper';
 import { pageDomain } from './ntp-activity';
 import { NTP_FEATURE_NAME, NTP_OTHER_COMPANY_IDENTIFIER, SPECIAL_PAGES_MESSAGING_CONTEXT } from '../../ntp/constants';
+import { values as NTP_VALUES } from '@duckduckgo/content-scope-scripts/special-pages/pages/new-tab/app/customizer/values.js';
 
 /**
  * @typedef {typeof import('../settings.js')} Settings
@@ -67,6 +68,11 @@ const THEME_PREF = 'browser.theme.color_scheme2';
 // The page's theme by the browser color scheme's value (ThemeService::BrowserColorScheme).
 /** @type {Theme[]} */
 const THEMES = ['system', 'light', 'dark'];
+// The page's background, as the page names it, and the custom color last picked
+// ("#rrggbb"). Both are empty until the user picks one. The browser refuses a
+// background it does not store, such as an image the user added.
+const BACKGROUND_PREF = 'ddg.new_tab_page.background';
+const USER_COLOR_PREF = 'ddg.new_tab_page.user_color';
 
 // The page's widget for each of the browser's Sections, in the order the page shows them.
 /** @type {Record<keyof Sections, string>} */
@@ -86,23 +92,28 @@ const OMNIBAR_CONFIG = {
     showAiSetting: false,
     enableRecentAiChats: false,
 };
-// The settings the browser stores: each page message that changes one, and the
-// update message every page is sent with its new value.
-/** @type {Record<string, string>} */
+// The settings the browser stores: each page message that changes some, and the
+// update messages every page is sent with their new values.
+/** @type {Record<string, string[]>} */
 const BROWSER_SETTINGS = {
-    widgets_setConfig: 'widgets_onConfigUpdated',
-    customizer_setTheme: 'customizer_onThemeUpdate',
-    omnibar_setConfig: 'omnibar_onConfigUpdate',
+    widgets_setConfig: ['widgets_onConfigUpdated'],
+    customizer_setTheme: ['customizer_onThemeUpdate'],
+    // A custom color is also kept as the one the page offers again.
+    customizer_setBackground: ['customizer_onBackgroundUpdate', 'customizer_onColorUpdate'],
+    omnibar_setConfig: ['omnibar_onConfigUpdate'],
 };
 // The update message each of the browser's prefs is sent to the pages as.
 /** @type {Record<string, string>} */
 const PREF_UPDATES = {
-    ...Object.fromEntries(Object.values(SECTION_PREFS).map((pref) => [pref, BROWSER_SETTINGS.widgets_setConfig])),
-    [THEME_PREF]: BROWSER_SETTINGS.customizer_setTheme,
-    [DUCK_AI_IN_SEARCH_PREF]: BROWSER_SETTINGS.omnibar_setConfig,
+    ...Object.fromEntries(Object.values(SECTION_PREFS).map((pref) => [pref, 'widgets_onConfigUpdated'])),
+    [THEME_PREF]: 'customizer_onThemeUpdate',
+    [BACKGROUND_PREF]: 'customizer_onBackgroundUpdate',
+    [USER_COLOR_PREF]: 'customizer_onColorUpdate',
+    [DUCK_AI_IN_SEARCH_PREF]: 'omnibar_onConfigUpdate',
 };
-// The parts of the customizer the browser does not store: the page's defaults.
-const DEFAULT_CUSTOMIZER = { userColor: null, background: { kind: 'default' }, userImages: [] };
+// The parts of the customizer the browser does not store: images the user adds are not supported.
+const DEFAULT_CUSTOMIZER = { userImages: [] };
+const DEFAULT_BACKGROUND = { kind: 'default' };
 const DEFAULT_FAVORITES_CONFIG = { expansion: 'expanded' };
 const DEFAULT_PROTECTIONS_CONFIG = { expansion: 'expanded', feed: 'privacy-stats' };
 
@@ -148,7 +159,8 @@ function settingsApi() {
  * bookmarks over chrome.ddg and the activity feed from NTPActivity; suggestions
  * are empty. The theme, which widgets show and whether Duck.ai shows in the
  * omnibar are the browser's prefs, through chrome.settingsPrivate, the same
- * choices duck://settings makes.
+ * choices duck://settings makes. So are the background and the custom color
+ * last picked, which only the page sets.
  */
 export default class NTPMessaging {
     /** @type {ReturnType<typeof setTimeout>?} */
@@ -206,7 +218,7 @@ export default class NTPMessaging {
             });
         });
 
-        // The theme, Sections and Duck.ai prefs, wherever they were changed: any page's
+        // The theme, background, Sections and Duck.ai prefs, wherever they were changed: any page's
         // customize panel or duck://settings. Every page is sent each change, the page
         // that made it included. Top level, so the browser can wake the worker to deliver
         // it. It reports any shared pref, Chromium's own too, so the rest are ignored.
@@ -307,11 +319,17 @@ export default class NTPMessaging {
     async handleRequest(method, params, port) {
         switch (method) {
             case 'initialSetup': {
-                const [widgetConfigs, theme, autoOpen] = await Promise.all([getWidgetConfigs(), getTheme(), customizerRequested(port)]);
+                const [widgetConfigs, theme, background, userColor, autoOpen] = await Promise.all([
+                    getWidgetConfigs(),
+                    getTheme(),
+                    getBackground(),
+                    getUserColor(),
+                    customizerRequested(port),
+                ]);
                 return {
                     widgets: WIDGETS,
                     widgetConfigs,
-                    customizer: { ...DEFAULT_CUSTOMIZER, theme },
+                    customizer: { ...DEFAULT_CUSTOMIZER, theme, ...background, ...userColor },
                     settings: { customizerDrawer: { state: 'enabled', autoOpen } },
                     platform: { name: 'windows' },
                     env: 'production',
@@ -365,13 +383,14 @@ export default class NTPMessaging {
             // page is then sent.
             case 'widgets_setConfig':
             case 'customizer_setTheme':
+            case 'customizer_setBackground':
             case 'omnibar_setConfig':
                 try {
                     await setBrowserSetting(method, params);
                 } catch (e) {
                     // No change is reported for one that was refused, so undo the page's.
                     if (port) {
-                        await this.pushBrowserSettings([BROWSER_SETTINGS[method]], port);
+                        await this.pushBrowserSettings(BROWSER_SETTINGS[method], port);
                     }
                     throw e;
                 }
@@ -535,12 +554,14 @@ export default class NTPMessaging {
      * @param {string[]} [subscriptionNames] - the updates to send, by default all of them
      * @param {Port} [port] - the one page to send them to, instead of every open page
      */
-    async pushBrowserSettings(subscriptionNames = Object.values(BROWSER_SETTINGS), port) {
+    async pushBrowserSettings(subscriptionNames = Object.values(BROWSER_SETTINGS).flat(), port) {
         try {
             /** @type {Record<string, () => Promise<unknown>>} */
             const getters = {
                 widgets_onConfigUpdated: getWidgetConfigs,
                 customizer_onThemeUpdate: async () => ({ theme: await getTheme() }),
+                customizer_onBackgroundUpdate: getBackground,
+                customizer_onColorUpdate: getUserColor,
                 omnibar_onConfigUpdate: getOmnibarConfig,
             };
             // Reads only the prefs for the updates sent.
@@ -789,6 +810,68 @@ async function getTheme() {
 }
 
 /**
+ * Whether the page can show `background`. It looks its colors and gradients up
+ * by id, and one it doesn't have, such as one a newer page stored, keeps it
+ * from loading.
+ * @param {any} background the stored background
+ * @returns {boolean} whether the page can show it
+ */
+function isBackgroundThePageHas(background) {
+    switch (background?.kind) {
+        case 'color':
+            return Object.prototype.hasOwnProperty.call(NTP_VALUES.colors, background.value);
+        case 'gradient':
+            return Object.prototype.hasOwnProperty.call(NTP_VALUES.gradients, background.value);
+        default:
+            return typeof background?.kind === 'string';
+    }
+}
+
+/**
+ * The default stands in for a background the browser has none of, or cannot
+ * read, or the page doesn't have: each would otherwise keep the page from
+ * loading.
+ * @returns {Promise<{ background: { kind: string, value?: string } }>} the page's background
+ */
+async function getBackground() {
+    try {
+        const background = /** @type {any} */ (await getPref(BACKGROUND_PREF));
+        // Empty until one is picked.
+        return { background: isBackgroundThePageHas(background) ? background : DEFAULT_BACKGROUND };
+    } catch (e) {
+        console.warn('NTP background unknown, showing the default:', e);
+        return { background: DEFAULT_BACKGROUND };
+    }
+}
+
+/**
+ * None stands in for a custom color the browser cannot read, as for the background.
+ * @returns {Promise<{ userColor: { kind: 'hex', value: string } | null }>} the custom color last picked
+ */
+async function getUserColor() {
+    try {
+        const color = await getPref(USER_COLOR_PREF);
+        // Empty until one is picked.
+        return { userColor: typeof color === 'string' && color ? { kind: 'hex', value: color } : null };
+    } catch (e) {
+        console.warn('NTP custom color unknown, offering none:', e);
+        return { userColor: null };
+    }
+}
+
+/**
+ * Sets the background; a custom color is also kept as the one the page offers
+ * again. The browser refuses, changing nothing, a background it cannot show.
+ * @param {any} background
+ */
+async function setBackground(background) {
+    await setPref(BACKGROUND_PREF, background);
+    if (background?.kind === 'hex') {
+        await setPref(USER_COLOR_PREF, background.value);
+    }
+}
+
+/**
  * @returns {Promise<WidgetConfig[]>} the page's widget configs for the browser's Sections
  */
 async function getWidgetConfigs() {
@@ -857,7 +940,7 @@ function toSectionsChange(configs) {
 
 /**
  * Makes the change a page's message asks the browser for.
- * @param {string} method - widgets_setConfig, customizer_setTheme or omnibar_setConfig
+ * @param {string} method - widgets_setConfig, customizer_setTheme, customizer_setBackground or omnibar_setConfig
  * @param {any} params
  */
 async function setBrowserSetting(method, params) {
@@ -876,6 +959,8 @@ async function setBrowserSetting(method, params) {
         case 'customizer_setTheme':
             // Theme variants are not supported, so the variant is ignored.
             return setTheme(params?.theme);
+        case 'customizer_setBackground':
+            return setBackground(params?.background);
         case 'omnibar_setConfig':
             // The browser stores only `enableAi`; a config without it changes nothing there.
             if (params?.enableAi !== undefined) {
