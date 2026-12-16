@@ -35,10 +35,11 @@ export async function pageReady(page = window) {
 
 export class EmailProtectionWebApp {
     /**
-     * What the web app was last told: nothing yet, to sign in, the account, or that the browser is signed out.
+     * What the web app was last told: nothing yet, to sign in, the account, that the browser is signed out, or
+     * nothing since its sign-in or sign-out, as the browser's answer was lost.
      * Only the web app's first answer to an offer counts. A page that signed out, or was told of a sign-out,
      * is offered a sign-in again only once it is reloaded.
-     * @type {'new' | 'offered' | 'signedIn' | 'signedOut'}
+     * @type {'new' | 'offered' | 'signedIn' | 'signedOut' | 'unknown'}
      */
     state = 'new';
 
@@ -47,6 +48,12 @@ export class EmailProtectionWebApp {
 
     /** Runs one exchange with the browser at a time, so each answer is shown in the order it was asked for. */
     queue = Promise.resolve();
+
+    /**
+     * The web app's account while the browser stores it. A sign-out waits for it, so it can't be stored after.
+     * @type {Promise<unknown>}
+     */
+    storing = Promise.resolve();
 
     /** Counts the web app's sign-outs. One takes effect at once, and the exchange under way then shows nothing more. */
     signOuts = 0;
@@ -109,10 +116,17 @@ export class EmailProtectionWebApp {
     }
 
     async catchUp() {
-        if (this.state !== 'offered' && this.state !== 'signedIn') return;
+        // The browser answers again, so a page it couldn't greet is greeted now.
+        if (this.state === 'new') {
+            await this.greet();
+            return;
+        }
+        if (this.state === 'signedOut') return;
         const signOuts = this.signOuts;
         const account = await this.getAccount();
-        if (account && this.signOuts === signOuts) this.show(account, { shouldLog: false });
+        if (account && this.signOuts === signOuts) {
+            this.show(account, { shouldLog: false, always: this.state === 'unknown' });
+        }
     }
 
     /**
@@ -123,6 +137,8 @@ export class EmailProtectionWebApp {
         const data = event.data;
         if (!data || typeof data !== 'object') return;
         if (data.addUserData && typeof data.addUserData === 'object') {
+            // Only an answer to an offer the web app has already been given counts.
+            if (this.state !== 'offered') return;
             const { userName, token, cohort } = data.addUserData;
             this.enqueue(() => this.signIn({ userName, token, cohort }));
         } else if (data.removeUserData) {
@@ -140,13 +156,17 @@ export class EmailProtectionWebApp {
         // The answer uses up the offer.
         this.state = 'signedOut';
         const signOuts = this.signOuts;
-        const stored = await this.messaging.request('storeUserData', account).then(
+        const store = this.messaging.request('storeUserData', account).then(
             () => true,
             () => false,
         );
+        this.storing = store;
+        const stored = await store;
         // A refused account leaves the browser as it was, and a lost answer leaves it unknown: show what it has.
         const current = await this.getAccount();
-        if (current && this.signOuts === signOuts) this.show(current, { shouldLog: stored, always: true });
+        if (this.signOuts !== signOuts) return;
+        if (current) this.show(current, { shouldLog: stored, always: true });
+        else this.state = 'unknown';
     }
 
     async signOut() {
@@ -155,12 +175,15 @@ export class EmailProtectionWebApp {
         const signOuts = ++this.signOuts;
         this.state = 'signedOut';
         this.shown = null;
+        await this.storing;
         try {
             await this.requestTwice('removeUserData');
         } catch {
             // The browser kept the account, such as where it no longer lets this page use the feature.
             const account = await this.getAccount();
-            if (account && this.signOuts === signOuts) this.show(account, { shouldLog: false, always: true });
+            if (this.signOuts !== signOuts) return;
+            if (account) this.show(account, { shouldLog: false, always: true });
+            else this.state = 'unknown';
             return;
         }
         if (this.signOuts === signOuts) this.post({ deviceSignedIn: { value: false } });

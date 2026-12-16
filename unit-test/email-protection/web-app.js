@@ -13,6 +13,8 @@ class FakeBrowser {
     onAccountChanged = null;
     /** @type {Promise<void> | null} While set, getUserData answers only once it resolves. */
     held = null;
+    /** @type {Promise<void> | null} While set, storeUserData stores the account only once it resolves. */
+    storeHeld = null;
     /** How many of the next requests are handled without their answers arriving, as when the port closes. */
     lostAnswers = 0;
 
@@ -45,6 +47,7 @@ class FakeBrowser {
             if (typeof params.userName !== 'string' || typeof params.token !== 'string') {
                 throw new Error('The account is not valid');
             }
+            if (this.storeHeld) await this.storeHeld;
             this.setAccount({ userName: params.userName, nextAlias: 'abc123', token: params.token });
             return {};
         }
@@ -182,6 +185,16 @@ describe('EmailProtectionWebApp', () => {
         expect(lastSignIn.userData).toEqual(ACCOUNT);
     });
 
+    it('greets the web app once a browser that could not answer announces a change', async () => {
+        browser.lostAnswers = 2;
+        expect(await start()).toBe(false);
+
+        browser.setAccount(ACCOUNT);
+        await settle();
+
+        expect(told).toEqual(['isApp', 'signedIn']);
+    });
+
     it('tells the web app nothing where the browser refuses the bridge', async () => {
         browser.refuses = true;
 
@@ -202,6 +215,37 @@ describe('EmailProtectionWebApp', () => {
 
         expect(browser.callsOf('storeUserData').length).toBe(1);
         expect(browser.account?.userName).toBe('dax');
+    });
+
+    it('ignores an account the web app sends before it is offered a sign-in', async () => {
+        /** @type {() => void} */
+        let answer = () => {};
+        browser.held = new Promise((resolve) => {
+            answer = resolve;
+        });
+        const started = new EmailProtectionWebApp({ messaging: browser, page: window, signal: stop.signal }).start();
+        await settle();
+
+        fromWebApp({ addUserData: { userName: 'mallory', token: 'other-token' } });
+        await settle();
+        answer();
+        expect(await started).toBe(true);
+        await settle();
+
+        expect(browser.callsOf('storeUserData')).toEqual([]);
+        expect(told).toEqual(['isApp', 'signMeIn']);
+    });
+
+    it('shows the account the browser stored once it answers again', async () => {
+        await start();
+        // The answers to storeUserData and both getUserData that follow are lost.
+        browser.lostAnswers = 3;
+
+        fromWebApp({ addUserData: { userName: 'dax', token: 'secret-token' } });
+        await settle();
+
+        expect(told).toEqual(['isApp', 'signMeIn', 'signedIn']);
+        expect(lastSignIn.userData).toEqual(ACCOUNT);
     });
 
     it('ignores an account the web app was not asked for', async () => {
@@ -280,6 +324,40 @@ describe('EmailProtectionWebApp', () => {
 
         expect(browser.account).toEqual(ACCOUNT);
         expect(told).toEqual(['isApp', 'signedIn']);
+    });
+
+    it('tells the web app of a refused sign-out once the browser answers again', async () => {
+        browser.account = ACCOUNT;
+        await start();
+        browser.refuses = true;
+        fromWebApp({ removeUserData: true });
+        await settle();
+        browser.refuses = false;
+
+        browser.setAccount({ ...ACCOUNT, userName: 'duck' });
+        await settle();
+
+        expect(told).toEqual(['isApp', 'signedIn', 'signedIn']);
+        expect(lastSignIn.userData.userName).toBe('duck');
+    });
+
+    it('removes an account the browser stores after the web app signed out', async () => {
+        await start();
+        /** @type {() => void} */
+        let store = () => {};
+        browser.storeHeld = new Promise((resolve) => {
+            store = resolve;
+        });
+
+        fromWebApp({ addUserData: { userName: 'dax', token: 'secret-token' } });
+        await settle();
+        fromWebApp({ removeUserData: true });
+        await settle();
+        store();
+        await settle();
+
+        expect(browser.account).toBeNull();
+        expect(told).toEqual(['isApp', 'signMeIn', 'signedOut']);
     });
 
     it('signs out at once while the browser is still answering, and shows that answer no more', async () => {
