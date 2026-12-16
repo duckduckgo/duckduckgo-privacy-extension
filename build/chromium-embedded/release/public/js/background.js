@@ -35392,6 +35392,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     // e.g. "拒绝", "拒绝所有", "全部拒绝", "拒絕所有 cookie"
     /^(全部|所有)?拒[绝絕](全部|所有)?\s?(cookies?)?$/
   ];
+  var REJECT_PATTERNS_ARABIC = [
+    // "رفض" / "رفض الكل" / "رفض جميع ملفات تعريف الارتباط" (reject (all) (cookies)); \u0651 is an optional shadda
+    /^(رفض|ارفض)( (الكل\u0651?|الجميع|جميع ملفات تعريف الارتباط|ملفات تعريف الارتباط))?$/,
+    // "الضرورية فقط" / "قبول الضرورية فقط" / "ملفات تعريف الارتباط الضرورية فقط" (necessary only)
+    /^((قبول|السماح ب) ?)?(ملفات تعريف الارتباط )?(الضرورية|الضروري) فقط$/
+  ];
   var REJECT_PATTERNS = [
     ...REJECT_PATTERNS_ENGLISH,
     ...REJECT_PATTERNS_DUTCH,
@@ -35414,7 +35420,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     ...REJECT_PATTERNS_TURKISH,
     ...REJECT_PATTERNS_INDONESIAN,
     ...REJECT_PATTERNS_JAPANESE,
-    ...REJECT_PATTERNS_CHINESE
+    ...REJECT_PATTERNS_CHINESE,
+    ...REJECT_PATTERNS_ARABIC
   ];
   var COOKIE_CHOICE = [
     "\\b(?:accept|reject|decline|refuse|deny|allow|manage|customi[sz]e)\\b[^\\n]{0,25}\\bcookies?\\b",

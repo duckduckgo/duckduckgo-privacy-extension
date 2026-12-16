@@ -31,6 +31,16 @@
             "world": "ISOLATED",
             "match_origin_as_fallback": true,
             "all_frames": true
+        },
+        {
+            "matches": [
+                "https://*.duckduckgo.com/email*"
+            ],
+            "js": [
+                "public/js/content-scripts/email-protection.js"
+            ],
+            "run_at": "document_idle",
+            "world": "ISOLATED"
         }
     ],
     "content_security_policy": {

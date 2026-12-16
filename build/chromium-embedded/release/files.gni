@@ -581,6 +581,7 @@ extension_files = [
   "public/js/background.js",
   "public/js/content-scripts/content-scope-messaging.js",
   "public/js/content-scripts/cpm.js",
+  "public/js/content-scripts/email-protection.js",
   "public/js/devtools-panel.js",
   "public/js/inject.js",
   "public/js/isolated.js",
