@@ -47,8 +47,8 @@ export class EmailProtectionWebApp {
     /** Runs one exchange with the browser at a time, so each answer is shown in the order it was asked for. */
     queue = Promise.resolve();
 
-    /** Counts the web app's sign-outs. One starts at once, and the exchange under way then shows nothing more. */
-    signOuts = 0;
+    /** Counts what the web app has been told of the account, so an answer that comes late doesn't override it. */
+    shows = 0;
 
     /**
      * @param {object} options
@@ -93,10 +93,8 @@ export class EmailProtectionWebApp {
 
     /** @returns {Promise<boolean>} */
     async greet() {
-        const signOuts = this.signOuts;
         const account = await this.getAccount();
         if (!account) return false;
-        if (this.signOuts !== signOuts) return true;
         if (account.userData) {
             this.showAccount(account.userData, false);
             return true;
@@ -117,9 +115,8 @@ export class EmailProtectionWebApp {
             await this.greet();
             return;
         }
-        const signOuts = this.signOuts;
         const account = await this.getAccount();
-        if (!account || this.signOuts !== signOuts) return;
+        if (!account) return;
         if (account.userData) {
             // As in duckduckgo-autofill, a new private address alone isn't shown.
             if (this.state === 'signedIn' && isSameAccount(account.userData, this.shown)) return;
@@ -171,16 +168,17 @@ export class EmailProtectionWebApp {
     }
 
     async signOut() {
-        const signOuts = ++this.signOuts;
+        const shows = this.shows;
         try {
-            await this.requestTwice('removeUserData');
+            // Sent once, as duckduckgo-autofill does: sent again, it could sign out an account signed in meanwhile.
+            await this.messaging.request('removeUserData');
         } catch {
             // As in duckduckgo-autofill, the web app gets no answer to a sign-out the browser refused. Where only
             // the answer was lost, accountChanged shows the sign-out.
             return;
         }
-        // accountChanged may have shown the sign-out first.
-        if (this.signOuts === signOuts && this.state !== 'signedOut') this.showSignedOut();
+        // duckduckgo-autofill tells pages of a sign-out as it happens, so nothing it told them since is overridden.
+        if (this.shows === shows) this.showSignedOut();
     }
 
     /**
@@ -188,6 +186,7 @@ export class EmailProtectionWebApp {
      * @param {boolean} shouldLog True after a sign-in, false when the page is greeted.
      */
     showAccount(userData, shouldLog) {
+        this.shows++;
         this.state = 'signedIn';
         this.shown = userData;
         // duckduckgo-autofill repeats isApp before each account it shows.
@@ -196,6 +195,7 @@ export class EmailProtectionWebApp {
     }
 
     showSignedOut() {
+        this.shows++;
         this.state = 'signedOut';
         this.shown = null;
         this.post({ deviceSignedIn: { value: false } });

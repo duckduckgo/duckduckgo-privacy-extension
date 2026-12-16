@@ -15,6 +15,8 @@ class FakeBrowser {
     held = null;
     /** @type {Promise<void> | null} While set, storeUserData stores the account only once it resolves. */
     storeHeld = null;
+    /** @type {Promise<void> | null} While set, removeUserData answers only once it resolves. */
+    removeAnswerHeld = null;
     /** How many of the next requests are handled without their answers arriving, as when the port closes. */
     lostAnswers = 0;
 
@@ -53,6 +55,7 @@ class FakeBrowser {
         }
         if (method === 'removeUserData') {
             this.setAccount(null);
+            if (this.removeAnswerHeld) await this.removeAnswerHeld;
             return {};
         }
         throw new Error(`emailProtection.${method} is not supported`);
@@ -306,7 +309,7 @@ describe('EmailProtectionWebApp', () => {
         expect(browser.account).toEqual(ACCOUNT);
     });
 
-    it('signs out though the first answer is lost', async () => {
+    it('sends a sign-out once though its answer is lost, and shows it from the browser', async () => {
         browser.account = ACCOUNT;
         await start();
         browser.lostAnswers = 1;
@@ -314,8 +317,52 @@ describe('EmailProtectionWebApp', () => {
         fromWebApp({ removeUserData: true });
         await settle();
 
+        expect(browser.callsOf('removeUserData').length).toBe(1);
         expect(browser.account).toBeNull();
         expect(told).toEqual(['isApp', 'signedIn', 'signedOut']);
+    });
+
+    it('does not override an account signed in elsewhere with a late answer to a sign-out', async () => {
+        browser.account = ACCOUNT;
+        await start();
+        /** @type {() => void} */
+        let answer = () => {};
+        browser.removeAnswerHeld = new Promise((resolve) => {
+            answer = resolve;
+        });
+        fromWebApp({ removeUserData: true });
+        await settle();
+        browser.removeAnswerHeld = null;
+
+        browser.setAccount({ ...ACCOUNT, userName: 'duck' });
+        await settle();
+        answer();
+        await settle();
+
+        expect(told).toEqual(['isApp', 'signedIn', 'signedOut', 'isApp', 'signedIn']);
+        expect(lastSignIn.userData.userName).toBe('duck');
+    });
+
+    it('shows an account change elsewhere that arrives during a sign-out the browser refuses', async () => {
+        browser.account = ACCOUNT;
+        await start();
+        /** @type {() => void} */
+        let answer = () => {};
+        browser.held = new Promise((resolve) => {
+            answer = resolve;
+        });
+        browser.setAccount({ ...ACCOUNT, userName: 'duck' });
+        await settle();
+
+        browser.refuses = true;
+        fromWebApp({ removeUserData: true });
+        await settle();
+        browser.refuses = false;
+        answer();
+        await settle();
+
+        expect(told).toEqual(['isApp', 'signedIn', 'isApp', 'signedIn']);
+        expect(lastSignIn.userData.userName).toBe('duck');
     });
 
     it('tells the web app of no sign-out the browser refuses', async () => {
@@ -364,7 +411,7 @@ describe('EmailProtectionWebApp', () => {
         expect(told).toEqual(['isApp', 'signMeIn', 'isApp', 'signedIn']);
     });
 
-    it('signs out at once while the browser is still answering, and shows that answer no more', async () => {
+    it('ends signed out when an account read before a sign-out is shown after it', async () => {
         browser.account = ACCOUNT;
         await start();
         /** @type {() => void} */
@@ -384,7 +431,9 @@ describe('EmailProtectionWebApp', () => {
         answer();
         await settle();
 
-        expect(told).toEqual(['isApp', 'signedIn', 'signedOut']);
+        // The account read before the sign-out is shown, then the sign-out the browser announced.
+        expect(told).toEqual(['isApp', 'signedIn', 'signedOut', 'isApp', 'signedIn', 'signedOut']);
+        expect(browser.account).toBeNull();
     });
 
     it('withdraws an open offer when the browser signs in elsewhere', async () => {

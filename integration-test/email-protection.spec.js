@@ -80,7 +80,12 @@ test.describe('Email Protection web app', () => {
         });
     }
 
-    for (const url of ['https://duckduckgo.com/', 'https://duckduckgo.com/settings/email', 'https://example.com/email/']) {
+    for (const url of [
+        'https://duckduckgo.com/',
+        'https://duckduckgo.com/settings/email',
+        'https://a.b.duckduckgo.com/email/',
+        'https://example.com/email/',
+    ]) {
         test(`is not reached from ${url}`, async ({ backgroundPage, context, page }) => {
             await openWebApp({ backgroundPage, context, page }, ACCOUNT, url);
             await page.waitForTimeout(1000);
