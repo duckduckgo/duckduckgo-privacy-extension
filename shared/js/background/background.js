@@ -43,6 +43,7 @@ import { CPMStandaloneMessaging } from './components/cpm-standalone-messaging';
 import CookiePromptManagement from './components/cookie-prompt-management';
 import NTPMessaging from './components/ntp-messaging';
 import NTPActivity from './components/ntp-activity';
+import CookiePopupStats from './components/cookie-popup-stats';
 import { InjectedMessaging } from './components/injected-messaging';
 import { NewTabTrackerStats } from './newtab-tracker-stats';
 import { TrackerStats } from './classes/tracker-stats';
@@ -154,7 +155,21 @@ if (BUILD_TARGET === 'chromium-embedded') {
     const statsRestored = newTabTrackerStats.restoreFromStorage();
     statsRestored.then(() => newTabTrackerStats.registerDataCollection());
     components.ntpActivity = new NTPActivity();
-    components.ntpMessaging = new NTPMessaging({ settings, newTabTrackerStats, statsRestored, ntpActivity: components.ntpActivity });
+    components.cookiePopupStats = new CookiePopupStats();
+    components.ntpMessaging = new NTPMessaging({
+        settings,
+        newTabTrackerStats,
+        statsRestored,
+        ntpActivity: components.ntpActivity,
+        cpm: components.cpm,
+        cookiePopupStats: components.cookiePopupStats,
+        cookiePopupStatsEnabled: async () => {
+            if (!remoteConfig.config) {
+                await remoteConfig.allLoadingFinished;
+            }
+            return remoteConfig.isSubFeatureEnabled('htmlNewTabPage', 'autoconsentStats');
+        },
+    });
     components.injectedMessaging = new InjectedMessaging();
 }
 console.log(new Date(), 'Loaded components:', components);

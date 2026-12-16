@@ -12,6 +12,8 @@ import { NTP_FEATURE_NAME, NTP_OTHER_COMPANY_IDENTIFIER, SPECIAL_PAGES_MESSAGING
  * @typedef {import('webextension-polyfill').Runtime.Port} Port
  * @typedef {import('./ntp-activity').default} NTPActivity
  * @typedef {import('./ntp-activity').SiteActivity} SiteActivity
+ * @typedef {import('./cookie-popup-stats').default} CookiePopupStats
+ * @typedef {import('./cookie-prompt-management').PopupHandledDetail} PopupHandledDetail
  */
 
 // Mirrors of the C-S-S NTP message types (special-pages/pages/new-tab/types/new-tab.ts).
@@ -35,12 +37,15 @@ import { NTP_FEATURE_NAME, NTP_OTHER_COMPANY_IDENTIFIER, SPECIAL_PAGES_MESSAGING
  *  trackersFound: boolean,
  *  history: { title: string, url: string, relativeTime: string }[],
  *  favorite: boolean,
+ *  cookiePopUpBlocked: boolean | null,
  * }} DomainActivity
  */
 
 /** Settings keys used to persist NTP UI configuration. */
 const FAVORITES_CONFIG_SETTING = 'ntpFavoritesConfig';
 const PROTECTIONS_CONFIG_SETTING = 'ntpProtectionsConfig';
+const NEW_LABEL_FIRST_SHOWN_SETTING = 'ntpCookiePopUpsNewLabelFirstShown';
+const NEW_LABEL_DAYS = 7;
 
 /**
  * Which of the page's widgets are shown: its Sections, as duck://settings shows them.
@@ -170,12 +175,26 @@ export default class NTPMessaging {
      *  newTabTrackerStats: NewTabTrackerStats,
      *  statsRestored?: Promise<void>,
      *  ntpActivity: NTPActivity,
+     *  cpm?: EventTarget,
+     *  cookiePopupStats?: CookiePopupStats,
+     *  cookiePopupStatsEnabled?: () => Promise<boolean>,
      * }} options - `statsRestored` resolves once `newTabTrackerStats` has been restored from storage
      */
-    constructor({ settings, newTabTrackerStats, statsRestored = Promise.resolve(), ntpActivity }) {
+    constructor({
+        settings,
+        newTabTrackerStats,
+        statsRestored = Promise.resolve(),
+        ntpActivity,
+        cpm,
+        cookiePopupStats,
+        cookiePopupStatsEnabled = async () => false,
+    }) {
         this.settings = settings;
         this.newTabTrackerStats = newTabTrackerStats;
+        this.statsRestored = statsRestored;
         this.ntpActivity = ntpActivity;
+        this.cookiePopupStats = cookiePopupStats;
+        this.cookiePopupStatsEnabled = cookiePopupStatsEnabled;
 
         browser.runtime.onConnect.addListener((port) => {
             if (port.name !== SPECIAL_PAGES_MESSAGING_CONTEXT) return;
@@ -224,13 +243,20 @@ export default class NTPMessaging {
 
         ntpActivity.addEventListener('change', (event) => this.queueActivityPush(/** @type {CustomEvent<string[]>} */ (event).detail));
 
+        cpm?.addEventListener('popupHandled', (event) =>
+            this.onPopupHandled(/** @type {CustomEvent<PopupHandledDetail>} */ (event).detail).catch((e) =>
+                console.error('Cookie pop-up not recorded:', e),
+            ),
+        );
+        cookiePopupStats?.addEventListener('change', () => this.pushDataUpdate());
+
         // As on Windows, a burn empties the tracker total and company list, here and in
         // storage, and pushes that at once. Not before the restore, which would undo it.
         if (chrome.ddg?.onBurnStarted) {
             chrome.ddg.onBurnStarted.addListener(async () => {
                 await statsRestored;
                 newTabTrackerStats.stats.clearAll();
-                this.pushDataUpdate();
+                await this.pushDataUpdate();
                 await newTabTrackerStats.syncToStorage();
             });
         } else {
@@ -310,7 +336,10 @@ export default class NTPMessaging {
             // Protections
             case 'protections_getConfig':
                 await this.settings.ready();
-                return this.settings.getSetting(PROTECTIONS_CONFIG_SETTING) || DEFAULT_PROTECTIONS_CONFIG;
+                return {
+                    ...(this.settings.getSetting(PROTECTIONS_CONFIG_SETTING) || DEFAULT_PROTECTIONS_CONFIG),
+                    showProtectionsReportNewLabel: await this.showNewLabel(),
+                };
             case 'protections_getData':
                 return this.getProtectionsData();
             case 'stats_getData':
@@ -426,12 +455,14 @@ export default class NTPMessaging {
             }
 
             // Protections
-            case 'protections_setConfig':
+            case 'protections_setConfig': {
                 await this.settings.ready();
-                this.settings.updateSetting(PROTECTIONS_CONFIG_SETTING, params);
+                const { showProtectionsReportNewLabel, ...config } = params || {};
+                this.settings.updateSetting(PROTECTIONS_CONFIG_SETTING, config);
                 // As on Windows, every open page is sent the new config, the sender included.
                 this.pushSubscriptionEvent('protections_onConfigUpdate', params);
                 break;
+            }
             case 'activity_open':
                 this.openUrl(params?.url, params?.target, port, false);
                 break;
@@ -540,11 +571,35 @@ export default class NTPMessaging {
     }
 
     /**
-     * @returns {ProtectionsData}
+     * Incognito is left out, like trackers, and as Windows leaves out Fire windows.
+     * @param {PopupHandledDetail} detail
      */
-    getProtectionsData() {
-        // null: the current report UI, without cookie pop-up stats
-        return { totalCount: this.newTabTrackerStats.stats.totalCount, totalCookiePopUpsBlocked: null };
+    async onPopupHandled({ tabUrl, incognito, duration, totalClicks }) {
+        if (incognito || !this.cookiePopupStats || !(await this.cookiePopupStatsEnabled())) return;
+        await Promise.all([this.cookiePopupStats.record({ duration, totalClicks }), this.ntpActivity.recordCookiePopUp(tabUrl)]);
+    }
+
+    /** As on Windows: for a week from the first time the page asks, while cookie pop-up stats are on. */
+    async showNewLabel() {
+        if (!(await this.cookiePopupStatsEnabled())) return false;
+        const firstShown = this.settings.getSetting(NEW_LABEL_FIRST_SHOWN_SETTING);
+        if (typeof firstShown !== 'number') {
+            this.settings.updateSetting(NEW_LABEL_FIRST_SHOWN_SETTING, Date.now());
+            return true;
+        }
+        return Date.now() - firstShown < NEW_LABEL_DAYS * 24 * 60 * 60 * 1000;
+    }
+
+    /**
+     * @returns {Promise<ProtectionsData>}
+     */
+    async getProtectionsData() {
+        const cookiePopupStats = (await this.cookiePopupStatsEnabled()) ? this.cookiePopupStats : undefined;
+        await Promise.all([this.statsRestored, cookiePopupStats?.restored]);
+        return {
+            totalCount: this.newTabTrackerStats.stats.totalCount,
+            totalCookiePopUpsBlocked: cookiePopupStats ? cookiePopupStats.totals.totalPopUpsBlocked : null,
+        };
     }
 
     /**
@@ -592,22 +647,30 @@ export default class NTPMessaging {
      * @returns {Promise<{ activity: DomainActivity[] }>}
      */
     async getActivityData(urls) {
-        const [sites, favoriteUrls] = await Promise.all([this.ntpActivity.getSites(), getFavoriteUrls()]);
+        const [sites, favoriteUrls, cookiePopUps] = await Promise.all([
+            this.ntpActivity.getSites(),
+            getFavoriteUrls(),
+            this.cookiePopupStatsEnabled(),
+        ]);
         await setToSessionStorage(STARRED_URLS_KEY, [...favoriteUrls]);
         const activity = [];
         for (const url of Array.isArray(urls) ? urls : []) {
             const domain = pageDomain(url);
             const site = sites.get(domain);
             if (site) {
-                activity.push(toDomainActivity(url, domain, site, favoriteUrls.has(url)));
+                activity.push(toDomainActivity(url, domain, site, favoriteUrls.has(url), cookiePopUps));
             }
         }
         return { activity };
     }
 
-    pushDataUpdate() {
-        this.pushSubscriptionEvent('protections_onDataUpdate', this.getProtectionsData());
-        this.pushSubscriptionEvent('stats_onDataUpdate', this.getPrivacyStatsData());
+    async pushDataUpdate() {
+        try {
+            this.pushSubscriptionEvent('protections_onDataUpdate', await this.getProtectionsData());
+            this.pushSubscriptionEvent('stats_onDataUpdate', this.getPrivacyStatsData());
+        } catch (e) {
+            console.error('NTP protections_onDataUpdate failed:', e);
+        }
     }
 
     /**
@@ -634,7 +697,11 @@ export default class NTPMessaging {
         const contexts = await chrome.runtime.getContexts({ contextTypes: [chrome.runtime.ContextType.TAB] });
         const ntpUrl = browser.runtime.getURL('ntp/index.html');
         if (!contexts.some((context) => context.documentUrl?.startsWith(ntpUrl))) return;
-        const [sites, favoriteUrls] = await Promise.all([this.ntpActivity.getSites(), getFavoriteUrls()]);
+        const [sites, favoriteUrls, cookiePopUps] = await Promise.all([
+            this.ntpActivity.getSites(),
+            getFavoriteUrls(),
+            this.cookiePopupStatsEnabled(),
+        ]);
         const urlInfo = toUrlInfo(sites);
         let patched = false;
         for (const domain of new Set(changedDomains)) {
@@ -643,7 +710,7 @@ export default class NTPMessaging {
             const url = siteUrl(domain, site);
             this.pushSubscriptionEvent('activity_onDataPatch', {
                 ...urlInfo,
-                patch: toDomainActivity(url, domain, site, favoriteUrls.has(url)),
+                patch: toDomainActivity(url, domain, site, favoriteUrls.has(url), cookiePopUps),
             });
             patched = true;
         }
@@ -845,9 +912,10 @@ function toUrlInfo(sites) {
  * @param {string} domain
  * @param {SiteActivity} site
  * @param {boolean} favorite
+ * @param {boolean} showCookiePopUps
  * @returns {DomainActivity}
  */
-function toDomainActivity(url, domain, site, favorite) {
+function toDomainActivity(url, domain, site, favorite, showCookiePopUps) {
     return {
         title: domain,
         url,
@@ -863,6 +931,7 @@ function toDomainActivity(url, domain, site, favorite) {
             .slice(0, MAX_SITE_HISTORY)
             .map((page) => ({ title: page.title, url: page.url, relativeTime: relativeTime(page.lastVisitTime) })),
         favorite,
+        cookiePopUpBlocked: showCookiePopUps ? site.cookiePopUpBlocked : null,
     };
 }
 

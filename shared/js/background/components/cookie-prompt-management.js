@@ -100,7 +100,15 @@ function getHeuristicPopupSearchTimeout(autoconsentSettings) {
  *     | import('@duckduckgo/autoconsent').EvalResponseMessage} AutoconsentReply
  */
 
-export default class CookiePromptManagement {
+/**
+ * @typedef {object} PopupHandledDetail
+ * @property {string} tabUrl
+ * @property {boolean} incognito
+ * @property {number} duration - in milliseconds
+ * @property {number} totalClicks
+ */
+
+export default class CookiePromptManagement extends EventTarget {
     static SUMMARY_ALARM_NAME = 'cpm-summary';
     static SUMMARY_DELAY_MINUTES = 2;
 
@@ -114,6 +122,7 @@ export default class CookiePromptManagement {
      * }} opts
      */
     constructor({ cpmMessaging, siteRankLookup }) {
+        super();
         this.cpmMessaging = cpmMessaging;
         this.siteRankLookup = siteRankLookup;
         this.scheduleConfigRefresh();
@@ -683,6 +692,9 @@ export default class CookiePromptManagement {
                 this.cpmMessaging.showCpmAnimation(tabId, tabUrl, msg.isCosmetic);
                 this.firePixel(msg.isCosmetic ? 'animation-shown_cosmetic' : 'animation-shown', siteRank);
                 this.cpmMessaging.notifyPopupHandled(tabId, msg);
+                /** @type {PopupHandledDetail} */
+                const detail = { tabUrl, incognito: sender.tab.incognito, duration: msg.duration, totalClicks: msg.totalClicks };
+                this.dispatchEvent(new CustomEvent('popupHandled', { detail }));
                 break;
             }
             case 'report': {
