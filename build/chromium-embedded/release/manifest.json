@@ -1,7 +1,7 @@
 {
     "name": "DuckDuckGo Embedded Extension",
     "description": "Embedded extension for chromium native integration",
-    "version": "2026.12.11",
+    "version": "2026.12.16",
     "manifest_version": 3,
     "default_locale": "en",
     "icons": {
@@ -40,7 +40,7 @@
         "rule_resources": [
             {
                 "id": "smarter_encryption",
-                "enabled": true,
+                "enabled": false,
                 "path": "data/bundled/smarter-encryption-rules.json"
             }
         ]
