@@ -1,12 +1,12 @@
 /**
- * Signs DuckDuckGo-branded Chromium in and out of Email Protection from its web app on duckduckgo.com/email.
+ * Signs in and out of Email Protection from its web app on duckduckgo.com/email.
  *
  * The web app talks to DuckDuckGo's browsers with window messages, as duckduckgo-autofill speaks them. This
  * speaks them for the browser, which keeps the account, and passes the web app's answers on over the message
- * bridge's `emailProtection` feature.
+ * bridge's `emailProtection` feature. The web app is told what duckduckgo-autofill's extension version tells it.
  *
- * To the web app: `{isApp: false}` first, then the account as `{deviceSignedIn: {value: true, shouldLog, userData,
- * capabilities}}`, `{signMeIn: true}` to ask for one, or `{deviceSignedIn: {value: false}}`.
+ * To the web app: `{isApp: false}`, then the account as `{deviceSignedIn: {value: true, shouldLog, userData,
+ * capabilities}}` or `{signMeIn: true}` to ask for one; `{deviceSignedIn: {value: false}}` once signed out.
  * From the web app: `{addUserData: {userName, token, cohort}}`, which counts only as the first answer to
  * `signMeIn`, and `{removeUserData: true}`.
  */
@@ -35,11 +35,9 @@ export async function pageReady(page = window) {
 
 export class EmailProtectionWebApp {
     /**
-     * What the web app was last told: nothing yet, to sign in, the account, that the browser is signed out, or
-     * nothing since its sign-in or sign-out, as the browser's answer was lost.
-     * Only the web app's first answer to an offer counts. A page that signed out, or was told of a sign-out,
-     * is offered a sign-in again only once it is reloaded.
-     * @type {'new' | 'offered' | 'signedIn' | 'signedOut' | 'unknown'}
+     * What the web app was last told: nothing yet, to sign in, nothing since it answered that, the account, or
+     * that the browser is signed out. A page is offered a sign-in once each time it loads.
+     * @type {'new' | 'offered' | 'answered' | 'signedIn' | 'signedOut'}
      */
     state = 'new';
 
@@ -49,13 +47,7 @@ export class EmailProtectionWebApp {
     /** Runs one exchange with the browser at a time, so each answer is shown in the order it was asked for. */
     queue = Promise.resolve();
 
-    /**
-     * The web app's account while the browser stores it. A sign-out waits for it, so it can't be stored after.
-     * @type {Promise<unknown>}
-     */
-    storing = Promise.resolve();
-
-    /** Counts the web app's sign-outs. One takes effect at once, and the exchange under way then shows nothing more. */
+    /** Counts the web app's sign-outs. One starts at once, and the exchange under way then shows nothing more. */
     signOuts = 0;
 
     /**
@@ -105,12 +97,16 @@ export class EmailProtectionWebApp {
         const account = await this.getAccount();
         if (!account) return false;
         if (this.signOuts !== signOuts) return true;
+        if (account.userData) {
+            this.showAccount(account.userData, false);
+            return true;
+        }
         this.post({ isApp: false });
-        if (!account.userData && (this.state === 'new' || this.state === 'offered')) {
+        if (this.state === 'new' || this.state === 'offered') {
             this.state = 'offered';
             this.post({ signMeIn: true });
-        } else {
-            this.show(account, { shouldLog: false, always: true });
+        } else if (this.state === 'signedIn') {
+            this.showSignedOut();
         }
         return true;
     }
@@ -121,11 +117,17 @@ export class EmailProtectionWebApp {
             await this.greet();
             return;
         }
-        if (this.state === 'signedOut') return;
         const signOuts = this.signOuts;
         const account = await this.getAccount();
-        if (account && this.signOuts === signOuts) {
-            this.show(account, { shouldLog: false, always: this.state === 'unknown' });
+        if (!account || this.signOuts !== signOuts) return;
+        if (account.userData) {
+            // As in duckduckgo-autofill, a new private address alone isn't shown.
+            if (this.state === 'signedIn' && isSameAccount(account.userData, this.shown)) return;
+            // shouldLog is true on every open page, not only the one that signed in: duckduckgo-autofill's
+            // extension version tells every tab of a sign-in the same way.
+            this.showAccount(account.userData, true);
+        } else if (this.state === 'signedIn') {
+            this.showSignedOut();
         }
     }
 
@@ -133,18 +135,20 @@ export class EmailProtectionWebApp {
      * @param {MessageEvent} event
      */
     onPageMessage(event) {
+        // Stricter than duckduckgo-autofill, which takes removeUserData from any window.
         if (event.source !== this.page || event.origin !== this.page.origin) return;
         const data = event.data;
         if (!data || typeof data !== 'object') return;
         if (data.addUserData && typeof data.addUserData === 'object') {
-            // Only an answer to an offer the web app has already been given counts.
+            // Only an answer to an offer that still stands counts. duckduckgo-autofill also takes one after a
+            // sign-in elsewhere, and it would replace that account.
             if (this.state !== 'offered') return;
             const { userName, token, cohort } = data.addUserData;
             this.enqueue(() => this.signIn({ userName, token, cohort }));
         } else if (data.removeUserData) {
-            // Until the web app is greeted, the browser may yet refuse the bridge.
-            if (this.state === 'new') this.enqueue(() => this.signOut());
-            else this.signOut();
+            // As in duckduckgo-autofill, only a page that was shown an account can sign out, so one whose
+            // sign-in is still being stored can't.
+            if (this.state === 'signedIn' || this.state === 'signedOut') this.signOut();
         }
     }
 
@@ -154,60 +158,47 @@ export class EmailProtectionWebApp {
     async signIn(account) {
         if (this.state !== 'offered') return;
         // The answer uses up the offer.
-        this.state = 'signedOut';
-        const signOuts = this.signOuts;
-        const store = this.messaging.request('storeUserData', account).then(
-            () => true,
-            () => false,
-        );
-        this.storing = store;
-        const stored = await store;
-        // A refused account leaves the browser as it was, and a lost answer leaves it unknown: show what it has.
+        this.state = 'answered';
+        try {
+            await this.messaging.request('storeUserData', account);
+        } catch {
+            // As in duckduckgo-autofill, the web app gets no answer to an account the browser refused. Where only
+            // the answer was lost, accountChanged shows the account.
+            return;
+        }
         const current = await this.getAccount();
-        if (this.signOuts !== signOuts) return;
-        if (current) this.show(current, { shouldLog: stored, always: true });
-        else this.state = 'unknown';
+        if (current?.userData) this.showAccount(current.userData, true);
     }
 
     async signOut() {
-        // The web app was never told of the browser.
-        if (this.state === 'new') return;
         const signOuts = ++this.signOuts;
-        this.state = 'signedOut';
-        this.shown = null;
-        await this.storing;
         try {
             await this.requestTwice('removeUserData');
         } catch {
-            // The browser kept the account, such as where it no longer lets this page use the feature.
-            const account = await this.getAccount();
-            if (this.signOuts !== signOuts) return;
-            if (account) this.show(account, { shouldLog: false, always: true });
-            else this.state = 'unknown';
+            // As in duckduckgo-autofill, the web app gets no answer to a sign-out the browser refused. Where only
+            // the answer was lost, accountChanged shows the sign-out.
             return;
         }
-        if (this.signOuts === signOuts) this.post({ deviceSignedIn: { value: false } });
+        // accountChanged may have shown the sign-out first.
+        if (this.signOuts === signOuts && this.state !== 'signedOut') this.showSignedOut();
     }
 
     /**
-     * Tells the web app of `account`. Unless `always`, only a change from what it was last told: an open offer
-     * stands while the browser is signed out.
-     * @param {Account} account
-     * @param {object} options
-     * @param {boolean} options.shouldLog Whether the web app signed the browser in itself.
-     * @param {boolean} [options.always]
+     * @param {UserData} userData
+     * @param {boolean} shouldLog True after a sign-in, false when the page is greeted.
      */
-    show({ userData }, { shouldLog, always = false }) {
-        if (userData) {
-            if (!always && this.state === 'signedIn' && isSameUserData(userData, this.shown)) return;
-            this.state = 'signedIn';
-            this.shown = userData;
-            this.post({ deviceSignedIn: { value: true, shouldLog, userData, capabilities: CAPABILITIES } });
-        } else if (always || this.state === 'signedIn') {
-            this.state = 'signedOut';
-            this.shown = null;
-            this.post({ deviceSignedIn: { value: false } });
-        }
+    showAccount(userData, shouldLog) {
+        this.state = 'signedIn';
+        this.shown = userData;
+        // duckduckgo-autofill repeats isApp before each account it shows.
+        this.post({ isApp: false });
+        this.post({ deviceSignedIn: { value: true, shouldLog, userData, capabilities: CAPABILITIES } });
+    }
+
+    showSignedOut() {
+        this.state = 'signedOut';
+        this.shown = null;
+        this.post({ deviceSignedIn: { value: false } });
     }
 
     /**
@@ -248,6 +239,6 @@ export class EmailProtectionWebApp {
  * @param {UserData} a
  * @param {UserData | null} b
  */
-function isSameUserData(a, b) {
-    return a.userName === b?.userName && a.nextAlias === b.nextAlias && a.token === b.token;
+function isSameAccount(a, b) {
+    return a.userName === b?.userName && a.token === b.token;
 }

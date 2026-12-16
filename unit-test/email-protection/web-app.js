@@ -146,7 +146,7 @@ describe('EmailProtectionWebApp', () => {
             { method: 'storeUserData', params: { userName: 'dax', token: 'secret-token', cohort: 'c' } },
         ]);
         // The account change the sign-in announced is not reported again.
-        expect(told).toEqual(['isApp', 'signMeIn', 'signedIn']);
+        expect(told).toEqual(['isApp', 'signMeIn', 'isApp', 'signedIn']);
         expect(lastSignIn).toEqual({
             value: true,
             shouldLog: true,
@@ -171,8 +171,9 @@ describe('EmailProtectionWebApp', () => {
         await settle();
 
         expect(browser.callsOf('storeUserData').length).toBe(1);
-        expect(told).toEqual(['isApp', 'signMeIn', 'signedIn']);
+        expect(told).toEqual(['isApp', 'signMeIn', 'isApp', 'signedIn']);
         expect(lastSignIn.userData).toEqual(ACCOUNT);
+        expect(lastSignIn.shouldLog).toBe(true);
     });
 
     it('greets the web app with the account of a signed-in browser', async () => {
@@ -236,18 +237,6 @@ describe('EmailProtectionWebApp', () => {
         expect(told).toEqual(['isApp', 'signMeIn']);
     });
 
-    it('shows the account the browser stored once it answers again', async () => {
-        await start();
-        // The answers to storeUserData and both getUserData that follow are lost.
-        browser.lostAnswers = 3;
-
-        fromWebApp({ addUserData: { userName: 'dax', token: 'secret-token' } });
-        await settle();
-
-        expect(told).toEqual(['isApp', 'signMeIn', 'signedIn']);
-        expect(lastSignIn.userData).toEqual(ACCOUNT);
-    });
-
     it('ignores an account the web app was not asked for', async () => {
         browser.account = ACCOUNT;
         await start();
@@ -259,7 +248,7 @@ describe('EmailProtectionWebApp', () => {
         expect(told).toEqual(['isApp', 'signedIn']);
     });
 
-    it('uses up the offer with an account the browser refuses', async () => {
+    it('tells the web app nothing of an account the browser refuses, and uses up the offer', async () => {
         await start();
 
         fromWebApp({ addUserData: { userName: 42 } });
@@ -268,11 +257,11 @@ describe('EmailProtectionWebApp', () => {
         await settle();
 
         expect(browser.callsOf('storeUserData').length).toBe(1);
-        expect(told).toEqual(['isApp', 'signMeIn', 'signedOut']);
+        expect(told).toEqual(['isApp', 'signMeIn']);
         expect(browser.account).toBeNull();
     });
 
-    it('signs out when the web app asks, and offers no sign-in until a reload', async () => {
+    it('signs out when the web app asks', async () => {
         browser.account = ACCOUNT;
         await start();
 
@@ -282,24 +271,39 @@ describe('EmailProtectionWebApp', () => {
         expect(browser.callsOf('removeUserData').length).toBe(1);
         expect(browser.account).toBeNull();
         expect(told).toEqual(['isApp', 'signedIn', 'signedOut']);
+    });
+
+    it('shows a page that signed out a sign-in elsewhere, but offers it none', async () => {
+        browser.account = ACCOUNT;
+        await start();
+        fromWebApp({ removeUserData: true });
+        await settle();
 
         browser.setAccount(ACCOUNT);
         await settle();
-        expect(told).toEqual(['isApp', 'signedIn', 'signedOut']);
+
+        expect(told).toEqual(['isApp', 'signedIn', 'signedOut', 'isApp', 'signedIn']);
+        expect(lastSignIn.shouldLog).toBe(true);
+
+        browser.setAccount(null);
+        await settle();
+
+        expect(told).toEqual(['isApp', 'signedIn', 'signedOut', 'isApp', 'signedIn', 'signedOut']);
     });
 
-    it('uses up the offer when the web app signs out', async () => {
+    it('ignores a sign-out from a page that was not shown an account', async () => {
         await start();
 
         fromWebApp({ removeUserData: true });
         await settle();
+
+        expect(browser.callsOf('removeUserData')).toEqual([]);
+        expect(told).toEqual(['isApp', 'signMeIn']);
+
         fromWebApp({ addUserData: { userName: 'dax', token: 'secret-token' } });
         await settle();
 
-        expect(browser.callsOf('removeUserData').length).toBe(1);
-        expect(browser.callsOf('storeUserData')).toEqual([]);
-        expect(told).toEqual(['isApp', 'signMeIn', 'signedOut']);
-        expect(browser.account).toBeNull();
+        expect(browser.account).toEqual(ACCOUNT);
     });
 
     it('signs out though the first answer is lost', async () => {
@@ -326,7 +330,7 @@ describe('EmailProtectionWebApp', () => {
         expect(told).toEqual(['isApp', 'signedIn']);
     });
 
-    it('tells the web app of a refused sign-out once the browser answers again', async () => {
+    it('tells the web app of a sign-out elsewhere after a sign-out the browser refused', async () => {
         browser.account = ACCOUNT;
         await start();
         browser.refuses = true;
@@ -334,14 +338,13 @@ describe('EmailProtectionWebApp', () => {
         await settle();
         browser.refuses = false;
 
-        browser.setAccount({ ...ACCOUNT, userName: 'duck' });
+        browser.setAccount(null);
         await settle();
 
-        expect(told).toEqual(['isApp', 'signedIn', 'signedIn']);
-        expect(lastSignIn.userData.userName).toBe('duck');
+        expect(told).toEqual(['isApp', 'signedIn', 'signedOut']);
     });
 
-    it('removes an account the browser stores after the web app signed out', async () => {
+    it('ignores a sign-out while the sign-in is being stored', async () => {
         await start();
         /** @type {() => void} */
         let store = () => {};
@@ -356,8 +359,9 @@ describe('EmailProtectionWebApp', () => {
         store();
         await settle();
 
-        expect(browser.account).toBeNull();
-        expect(told).toEqual(['isApp', 'signMeIn', 'signedOut']);
+        expect(browser.callsOf('removeUserData')).toEqual([]);
+        expect(browser.account).toEqual(ACCOUNT);
+        expect(told).toEqual(['isApp', 'signMeIn', 'isApp', 'signedIn']);
     });
 
     it('signs out at once while the browser is still answering, and shows that answer no more', async () => {
@@ -391,8 +395,8 @@ describe('EmailProtectionWebApp', () => {
         fromWebApp({ addUserData: { userName: 'mallory', token: 'other-token' } });
         await settle();
 
-        expect(told).toEqual(['isApp', 'signMeIn', 'signedIn']);
-        expect(lastSignIn.shouldLog).toBe(false);
+        expect(told).toEqual(['isApp', 'signMeIn', 'isApp', 'signedIn']);
+        expect(lastSignIn.shouldLog).toBe(true);
         expect(browser.callsOf('storeUserData')).toEqual([]);
     });
 
@@ -413,8 +417,19 @@ describe('EmailProtectionWebApp', () => {
         browser.setAccount({ ...ACCOUNT, userName: 'duck' });
         await settle();
 
-        expect(told).toEqual(['isApp', 'signedIn', 'signedIn']);
+        expect(told).toEqual(['isApp', 'signedIn', 'isApp', 'signedIn']);
         expect(lastSignIn.userData.userName).toBe('duck');
+        expect(lastSignIn.shouldLog).toBe(true);
+    });
+
+    it('does not tell the web app of a new private address alone', async () => {
+        browser.account = ACCOUNT;
+        await start();
+
+        browser.setAccount({ ...ACCOUNT, nextAlias: 'def456' });
+        await settle();
+
+        expect(told).toEqual(['isApp', 'signedIn']);
     });
 
     it('ignores messages from other windows and origins', async () => {

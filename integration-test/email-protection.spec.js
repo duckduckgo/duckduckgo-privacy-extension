@@ -64,11 +64,14 @@ function told(page) {
 test.describe('Email Protection web app', () => {
     test.skip(!isChromiumEmbedded(), 'Email Protection sign-in is only included in the chromium-embedded build');
 
+    // The pages duckduckgo-autofill speaks to the web app on: any path that starts with /email, so /emails too.
     for (const url of [
         'https://duckduckgo.com/email',
         'https://duckduckgo.com/email/',
         'https://duckduckgo.com/email?origin=extension',
         'https://duckduckgo.com/email/settings',
+        'https://duckduckgo.com/emails',
+        'https://www.duckduckgo.com/email/',
     ]) {
         test(`is offered a sign-in on ${url}`, async ({ backgroundPage, context, page }) => {
             await openWebApp({ backgroundPage, context, page }, null, url);
@@ -77,7 +80,7 @@ test.describe('Email Protection web app', () => {
         });
     }
 
-    for (const url of ['https://duckduckgo.com/', 'https://duckduckgo.com/emails', 'https://example.com/email/']) {
+    for (const url of ['https://duckduckgo.com/', 'https://duckduckgo.com/settings/email', 'https://example.com/email/']) {
         test(`is not reached from ${url}`, async ({ backgroundPage, context, page }) => {
             await openWebApp({ backgroundPage, context, page }, ACCOUNT, url);
             await page.waitForTimeout(1000);
@@ -100,6 +103,7 @@ test.describe('Email Protection web app', () => {
             .toEqual([
                 { isApp: false },
                 { signMeIn: true },
+                { isApp: false },
                 { deviceSignedIn: { value: true, shouldLog: true, userData: ACCOUNT, capabilities: CAPABILITIES } },
             ]);
         const calls = await backgroundPage.evaluate(() => globalThis.emailProtection.calls);

@@ -34,9 +34,7 @@
         },
         {
             "matches": [
-                "https://duckduckgo.com/email",
-                "https://duckduckgo.com/email?*",
-                "https://duckduckgo.com/email/*"
+                "https://*.duckduckgo.com/email*"
             ],
             "js": [
                 "public/js/content-scripts/email-protection.js"
