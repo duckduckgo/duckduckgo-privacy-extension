@@ -1,3 +1,4 @@
+/* global BUILD_TARGET */
 const settings = require('./settings');
 const utils = require('./utils');
 const BloomFilter = require('@duckduckgo/jsbloom').filter;
@@ -168,6 +169,13 @@ class HTTPS {
     }
 
     getUpgradedUrl(reqUrl, tab, isMainFrame, isPost) {
+        // HTTPS upgrades are off in chromium-embedded, along with the smarter_encryption
+        // ruleset in browsers/chromium-embedded/manifest.json.
+        // TODO: re-enable both: https://app.asana.com/1/137249556945/project/1209072995892220/task/1221533867999114
+        if (BUILD_TARGET === 'chromium-embedded') {
+            return reqUrl;
+        }
+
         if (!this.isReady) {
             console.warn('HTTPS: not ready');
             return reqUrl;
