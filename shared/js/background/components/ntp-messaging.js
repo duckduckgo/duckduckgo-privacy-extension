@@ -460,7 +460,11 @@ export default class NTPMessaging {
                 const { showProtectionsReportNewLabel, ...config } = params || {};
                 this.settings.updateSetting(PROTECTIONS_CONFIG_SETTING, config);
                 // As on Windows, every open page is sent the new config, the sender included.
-                this.pushSubscriptionEvent('protections_onConfigUpdate', params);
+                // The sender's New label may be days old, and each page takes what it is sent.
+                this.pushSubscriptionEvent('protections_onConfigUpdate', {
+                    ...config,
+                    showProtectionsReportNewLabel: await this.showNewLabel(),
+                });
                 break;
             }
             case 'activity_open':

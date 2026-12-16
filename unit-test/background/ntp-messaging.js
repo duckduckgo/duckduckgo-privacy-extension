@@ -763,18 +763,22 @@ describe('NTPMessaging component', () => {
         });
     });
 
-    it('broadcasts a new protections config to every open page', async () => {
+    it('broadcasts a new protections config to every open page, with the New label as it is now', async () => {
         const protectionsConfig = { expansion: 'collapsed', feed: 'activity' };
 
-        // @ts-ignore - fake port
-        await ntpMessaging.onMessage(notificationMessage('protections_setConfig', protectionsConfig), createFakePort());
+        await ntpMessaging.onMessage(
+            // A page opened while the label was still showing
+            notificationMessage('protections_setConfig', { ...protectionsConfig, showProtectionsReportNewLabel: true }),
+            // @ts-ignore - fake port
+            createFakePort(),
+        );
 
         expect(pushed).toEqual([
             {
                 context: 'specialPages',
                 featureName: 'newTabPage',
                 subscriptionName: 'protections_onConfigUpdate',
-                params: protectionsConfig,
+                params: { ...protectionsConfig, showProtectionsReportNewLabel: false },
             },
         ]);
     });
