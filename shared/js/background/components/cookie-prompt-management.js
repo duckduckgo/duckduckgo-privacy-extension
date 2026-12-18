@@ -581,8 +581,9 @@ export default class CookiePromptManagement extends EventTarget {
                     this.firePixel('init', siteRank);
                 }
 
+                const { compactRuleList, ...remoteSettings } = autoconsentSettings;
                 /**
-                 * @type {Partial<import('@duckduckgo/autoconsent').Config>}
+                 * @type {Partial<import('@duckduckgo/autoconsent').Config> & { remoteSettings: Record<string, unknown> }}
                  */
                 const autoconsentConfig = {
                     enabled: isEnabled,
@@ -601,8 +602,9 @@ export default class CookiePromptManagement extends EventTarget {
                     heuristicPopupSearchTimeout: getHeuristicPopupSearchTimeout(autoconsentSettings),
                     visualTest,
                     logs: logsConfig,
+                    // the library reads the settings it supports, so new settings need no changes here
+                    remoteSettings,
                 };
-                const compactRuleList = autoconsentSettings.compactRuleList;
                 const rules = {
                     autoconsent: [],
                 };

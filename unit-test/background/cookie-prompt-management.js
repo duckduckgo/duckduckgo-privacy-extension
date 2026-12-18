@@ -673,6 +673,16 @@ describe('CookiePromptManagement', () => {
             expect(config.heuristicPopupSearchTimeout).toBe(250);
         });
 
+        it('passes the remote settings to the init config, without the rules', async () => {
+            const config = await initConfigWithSettings({
+                disabledCMPs: ['some-cmp'],
+                detectMultipleCmps: true,
+                someFutureSetting: { a: 1 },
+                compactRuleList: { v: 1, s: [], r: [] },
+            });
+            expect(config.remoteSettings).toEqual({ disabledCMPs: ['some-cmp'], detectMultipleCmps: true, someFutureSetting: { a: 1 } });
+        });
+
         it('uses the library default when the setting is missing or invalid', async () => {
             for (const heuristicPopupSearchTimeout of [undefined, 0, -5, 12.5, '250']) {
                 const config = await initConfigWithSettings({ disabledCMPs: [], heuristicPopupSearchTimeout });
