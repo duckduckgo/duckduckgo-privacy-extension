@@ -23,23 +23,26 @@ jobs:
               run: |
                   npm run install-ci
                   npm run bundle-config
-                  node scripts/bumpVersion.js ${{ github.event.inputs.version }}
+                  VERSION=$(node scripts/bumpVersion.js "$INPUT_VERSION")
+                  echo "VERSION=$VERSION" >> $GITHUB_ENV
+              env:
+                  INPUT_VERSION: ${{ github.event.inputs.version }}
 
             - name: Create and checkout release branch
               run: |
-                  git checkout -b "release/${{ github.event.inputs.version }}"
+                  git checkout -b "release/${{ env.VERSION }}"
 
             - name: Commit config and version updates
               uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c
               with:
-                  commit_message: 'Release ${{ github.event.inputs.version }} [ci release]'
-                  branch: 'release/${{ github.event.inputs.version }}'
+                  commit_message: 'Release ${{ env.VERSION }} [ci release]'
+                  branch: 'release/${{ env.VERSION }}'
 
             - name: Push release branch
-              run: git push origin "release/${{ github.event.inputs.version }}"
+              run: git push origin "release/${{ env.VERSION }}"
 
             - name: Create Pull Request
               run: |
-                  gh pr create -B main --title "Prepare release ${{ github.event.inputs.version }}" --body "Updated version and bundled config."
+                  gh pr create -B main --title "Prepare release ${{ env.VERSION }}" --body "Updated version and bundled config."
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
