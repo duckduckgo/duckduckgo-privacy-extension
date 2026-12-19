@@ -18003,6 +18003,9 @@
           }
         }
         getUpgradedUrl(reqUrl, tab, isMainFrame, isPost) {
+          if (true) {
+            return reqUrl;
+          }
           if (!this.isReady) {
             console.warn("HTTPS: not ready");
             return reqUrl;
@@ -34943,6 +34946,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       return true;
     },
     EVAL_BIGCOMMERCE_CONSENT_MANAGER_DETECT: () => !!(window.consentManager && window.consentManager.version),
+    EVAL_BOBSWATCHES_DENY: () => {
+      if (!window.BWConsent) return false;
+      window.BWConsent.deny("banner_dismissed");
+      return true;
+    },
+    // Rocket Loader re-fires DOMContentLoaded, which re-opens the dialog; wait until it has finished
+    EVAL_BOBSWATCHES_READY: () => document.readyState === "complete" && (!window.__cfQR || !!window.__cfRLUnblockHandlers),
     EVAL_BORLABS_0: () => !JSON.parse(
       decodeURIComponent(
         document.cookie.split(";").find((c) => c.indexOf("borlabs-cookie") !== -1).split("=", 2)[1]
@@ -34971,6 +34981,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       return true;
     },
     EVAL_COOKIE_LAW_INFO_DETECT: () => !!window.CLI,
+    // plugin 1.5.x has no window.CLI; the script check covers pages where it failed to load
+    EVAL_COOKIE_LAW_INFO_LEGACY_DETECT: () => !window.CLI && (typeof window.cli_show_cookiebar === "function" || !!document.querySelector('script[src*="cookielawinfo"]')),
     EVAL_COOKIEFIRST_0: () => ((o) => o.performance === false && o.functional === false && o.advertising === false)(
       JSON.parse(
         decodeURIComponent(
@@ -35009,6 +35021,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }) || true,
     EVAL_ETSY_1: () => document.querySelector(".gdpr-overlay-view button[data-wt-overlay-close]").click() || true,
     EVAL_EZOIC_0: () => ezCMP.handleAcceptAllClick(),
+    // the sticky banner's close icon is an SVG, which has no click() method
+    EVAL_FAPHOUSE_STICKY_CLOSE: () => {
+      document.querySelector(".manage-cookie-sticky-banner .icon_close")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      return !document.querySelector(".manage-cookie-sticky-banner");
+    },
     EVAL_FIDES_DETECT_POPUP: () => window.Fides?.initialized,
     // Zero while the embedding page still keeps the consent iframe collapsed.
     EVAL_IFRAME_SHOWN: () => window.innerHeight > 0,
@@ -35020,6 +35037,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       const consent = window.Shopify.customerPrivacy.currentVisitorConsent();
       return consent.marketing === "no" && consent.analytics === "no";
     },
+    EVAL_KOODOMOBILE_TEST: () => decodeURIComponent(atob(document.cookie.match(/cookieAcknowledge2=([^;]+)/)[1])).includes('"analytics_storage":"denied"'),
     EVAL_KROWN_COOKIE_BANNER_TEST: () => localStorage.getItem("krown-cookie-banner") === "true",
     // the decline handler listens for mouseup/touchend, which element.click() does not dispatch
     EVAL_LETHPOLYTECH_DECLINE: () => document.querySelector(".consent-banner .cookie-decline").dispatchEvent(new MouseEvent("mouseup", { bubbles: true, cancelable: true, view: window })) || true,
@@ -35326,6 +35344,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     // "nei" / "nei takk" (no thanks)
     /^nei(,?\s+takk)?$/is
   ];
+  var REJECT_PATTERNS_FINNISH = [
+    // "hylkää" / "hylkää kaikki (evästeet)" / "kiellä kaikki" (reject (all) (cookies))
+    /^(hylkää|kiellä)(\s+kaikki)?(\s+(valinnaiset\s+)?evästeet)?$/is,
+    // "(salli/hyväksy/käytä) vain välttämättömät (evästeet)" ((allow/accept/use) only necessary (cookies))
+    /^((salli|hyväksy|käytä)\s+)?vain\s+(välttämättömät|välttämättömiä|pakolliset|tarpeelliset)(\s+(evästeet|evästeitä))?$/is
+  ];
   var REJECT_PATTERNS_GREEK = [
     // απόρριψη / απορρίπτω / απόρριψε (reject); not "απόρρητο" (privacy)
     /(^|\s)απ[οό]ρρ[ιί](ψ|πτ)/is,
@@ -35409,6 +35433,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     ...REJECT_PATTERNS_SWEDISH,
     ...REJECT_PATTERNS_DANISH,
     ...REJECT_PATTERNS_NORWEGIAN,
+    ...REJECT_PATTERNS_FINNISH,
     ...REJECT_PATTERNS_GREEK,
     ...REJECT_PATTERNS_CATALAN,
     ...REJECT_PATTERNS_GALICIAN,
@@ -35657,7 +35682,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     );
     return typeof timeout === "number" && Number.isInteger(timeout) && timeout > 0 ? timeout : DEFAULT_HEURISTIC_POPUP_SEARCH_TIMEOUT;
   }
-  var CookiePromptManagement = class _CookiePromptManagement {
+  var CookiePromptManagement = class _CookiePromptManagement extends EventTarget {
     static SUMMARY_ALARM_NAME = "cpm-summary";
     static SUMMARY_DELAY_MINUTES = 2;
     static CPM_CONTENT_SCRIPT_ID = "cookie-prompt-management-script";
@@ -35669,6 +35694,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * }} opts
      */
     constructor({ cpmMessaging, siteRankLookup }) {
+      super();
       this.cpmMessaging = cpmMessaging;
       this.siteRankLookup = siteRankLookup;
       this.scheduleConfigRefresh();
@@ -36140,6 +36166,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           this.cpmMessaging.showCpmAnimation(tabId, tabUrl, msg.isCosmetic);
           this.firePixel(msg.isCosmetic ? "animation-shown_cosmetic" : "animation-shown", siteRank);
           this.cpmMessaging.notifyPopupHandled(tabId, msg);
+          const detail = { tabUrl, incognito: sender.tab.incognito, duration: msg.duration, totalClicks: msg.totalClicks };
+          this.dispatchEvent(new CustomEvent("popupHandled", { detail }));
           break;
         }
         case "report": {
@@ -36372,7 +36400,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       super();
       this.db = new import_wrapper_default(dbName);
       this.db.version(1).stores({ trackersPerSite: "[domain+day], domain, day" });
+      this.db.version(2).stores({ trackersPerSite: "[domain+day], domain, day", cookiePopUpsPerSite: "[domain+day], domain, day" });
       this.trackersPerSite = this.db.table("trackersPerSite");
+      this.cookiePopUpsPerSite = this.db.table("cookiePopUpsPerSite");
       emitter.on(TrackerFoundEvent.eventName, (event) => {
         if (!(event instanceof TrackerFoundEvent)) return;
         const domain = pageDomain(event.pageUrl);
@@ -36415,15 +36445,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     async getSites() {
       const firstDay = daysSinceEpoch() - DAYS;
-      const [historyItems, trackers6] = await Promise.all([
+      const [historyItems, trackers6, cookiePopUps] = await Promise.all([
         import_webextension_polyfill24.default.history.search({ text: "", startTime: firstDay * DAY_MS, maxResults: MAX_PAGES }),
-        this.trackersPerSite.where("day").aboveOrEqual(firstDay).toArray()
+        this.trackersPerSite.where("day").aboveOrEqual(firstDay).toArray(),
+        this.cookiePopUpsPerSite.where("day").aboveOrEqual(firstDay).toArray()
       ]);
       const sites = /* @__PURE__ */ new Map();
       for (const { url = "", title = "", lastVisitTime = 0 } of historyItems) {
         const domain = pageDomain(url);
         if (!domain) continue;
-        const site = sites.get(domain) || { pages: [], trackersFound: false, trackersBlocked: 0, companies: [] };
+        const site = sites.get(domain) || {
+          pages: [],
+          trackersFound: false,
+          trackersBlocked: 0,
+          companies: [],
+          cookiePopUpBlocked: false
+        };
         site.pages.push({ url, title, lastVisitTime });
         sites.set(domain, site);
       }
@@ -36433,6 +36470,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           site.trackersFound = true;
           site.trackersBlocked += count;
           site.companies = [.../* @__PURE__ */ new Set([...site.companies, ...companies])];
+        }
+      }
+      for (const { domain } of cookiePopUps) {
+        const site = sites.get(domain);
+        if (site) {
+          site.cookiePopUpBlocked = true;
         }
       }
       return sites;
@@ -36445,7 +36488,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       this.pruneTimer = null;
       const firstDay = daysSinceEpoch() - DAYS;
       const sites = await this.getSites();
-      await this.trackersPerSite.filter(({ domain, day }) => day < firstDay || !sites.has(domain)).delete();
+      const expired = ({ domain, day }) => day < firstDay || !sites.has(domain);
+      await Promise.all([this.trackersPerSite.filter(expired).delete(), this.cookiePopUpsPerSite.filter(expired).delete()]);
+    }
+    /**
+     * @param {string} pageUrl
+     */
+    async recordCookiePopUp(pageUrl) {
+      const domain = pageDomain(pageUrl);
+      if (!domain) return;
+      await this.cookiePopUpsPerSite.put({ domain, day: daysSinceEpoch() });
+      this.dispatchEvent(new CustomEvent("change", { detail: [domain] }));
     }
     async flushTrackers() {
       clearTimeout(this.flushTimer ?? void 0);
@@ -36478,12 +36531,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       const site = (await this.getSites()).get(domain);
       await Promise.all((site?.pages || []).map(({ url }) => import_webextension_polyfill24.default.history.deleteUrl({ url })));
       this.pendingTrackers.delete(domain);
-      await this.trackersPerSite.where("domain").equals(domain).delete();
+      await Promise.all([
+        this.trackersPerSite.where("domain").equals(domain).delete(),
+        this.cookiePopUpsPerSite.where("domain").equals(domain).delete()
+      ]);
       this.dispatchEvent(new CustomEvent("change", { detail: [domain] }));
     }
     async clear() {
       this.pendingTrackers.clear();
-      await this.trackersPerSite.clear();
+      await Promise.all([this.trackersPerSite.clear(), this.cookiePopUpsPerSite.clear()]);
       this.dispatchEvent(new CustomEvent("change", { detail: [] }));
     }
   };
@@ -36503,6 +36559,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   // shared/js/background/components/ntp-messaging.js
   var FAVORITES_CONFIG_SETTING = "ntpFavoritesConfig";
   var PROTECTIONS_CONFIG_SETTING = "ntpProtectionsConfig";
+  var NEW_LABEL_FIRST_SHOWN_SETTING = "ntpCookiePopUpsNewLabelFirstShown";
+  var NEW_LABEL_DAYS = 7;
   var SECTION_PREFS = {
     search: "ddg.new_tab_page.search.visible",
     favorites: "ddg.new_tab_page.favorites.visible",
@@ -36578,12 +36636,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      *  newTabTrackerStats: NewTabTrackerStats,
      *  statsRestored?: Promise<void>,
      *  ntpActivity: NTPActivity,
+     *  cpm?: EventTarget,
+     *  cookiePopupStats?: CookiePopupStats,
+     *  cookiePopupStatsEnabled?: () => Promise<boolean>,
      * }} options - `statsRestored` resolves once `newTabTrackerStats` has been restored from storage
      */
-    constructor({ settings: settings21, newTabTrackerStats, statsRestored = Promise.resolve(), ntpActivity }) {
+    constructor({
+      settings: settings21,
+      newTabTrackerStats,
+      statsRestored = Promise.resolve(),
+      ntpActivity,
+      cpm,
+      cookiePopupStats,
+      cookiePopupStatsEnabled = async () => false
+    }) {
       this.settings = settings21;
       this.newTabTrackerStats = newTabTrackerStats;
+      this.statsRestored = statsRestored;
       this.ntpActivity = ntpActivity;
+      this.cookiePopupStats = cookiePopupStats;
+      this.cookiePopupStatsEnabled = cookiePopupStatsEnabled;
       import_webextension_polyfill25.default.runtime.onConnect.addListener((port) => {
         if (port.name !== SPECIAL_PAGES_MESSAGING_CONTEXT) return;
         port.onMessage.addListener((msg) => {
@@ -36623,11 +36695,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         /** @type {CustomEvent<string[]>} */
         event.detail
       ));
+      cpm?.addEventListener(
+        "popupHandled",
+        (event) => this.onPopupHandled(
+          /** @type {CustomEvent<PopupHandledDetail>} */
+          event.detail
+        ).catch(
+          (e) => console.error("Cookie pop-up not recorded:", e)
+        )
+      );
+      cookiePopupStats?.addEventListener("change", () => this.pushDataUpdate());
       if (chrome.ddg?.onBurnStarted) {
         chrome.ddg.onBurnStarted.addListener(async () => {
           await statsRestored;
           newTabTrackerStats.stats.clearAll();
-          this.pushDataUpdate();
+          await this.pushDataUpdate();
           await newTabTrackerStats.syncToStorage();
         });
       } else {
@@ -36704,7 +36786,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         // Protections
         case "protections_getConfig":
           await this.settings.ready();
-          return this.settings.getSetting(PROTECTIONS_CONFIG_SETTING) || DEFAULT_PROTECTIONS_CONFIG;
+          return {
+            ...this.settings.getSetting(PROTECTIONS_CONFIG_SETTING) || DEFAULT_PROTECTIONS_CONFIG,
+            showProtectionsReportNewLabel: await this.showNewLabel()
+          };
         case "protections_getData":
           return this.getProtectionsData();
         case "stats_getData":
@@ -36808,11 +36893,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           break;
         }
         // Protections
-        case "protections_setConfig":
+        case "protections_setConfig": {
           await this.settings.ready();
-          this.settings.updateSetting(PROTECTIONS_CONFIG_SETTING, params);
-          this.pushSubscriptionEvent("protections_onConfigUpdate", params);
+          const { showProtectionsReportNewLabel, ...config2 } = params || {};
+          this.settings.updateSetting(PROTECTIONS_CONFIG_SETTING, config2);
+          this.pushSubscriptionEvent("protections_onConfigUpdate", {
+            ...config2,
+            showProtectionsReportNewLabel: await this.showNewLabel()
+          });
           break;
+        }
         case "activity_open":
           this.openUrl(params?.url, params?.target, port, false);
           break;
@@ -36911,10 +37001,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       });
     }
     /**
-     * @returns {ProtectionsData}
+     * Incognito is left out, like trackers, and as Windows leaves out Fire windows.
+     * @param {PopupHandledDetail} detail
      */
-    getProtectionsData() {
-      return { totalCount: this.newTabTrackerStats.stats.totalCount, totalCookiePopUpsBlocked: null };
+    async onPopupHandled({ tabUrl, incognito, duration: duration2, totalClicks }) {
+      if (incognito || !this.cookiePopupStats || !await this.cookiePopupStatsEnabled()) return;
+      await Promise.all([this.cookiePopupStats.record({ duration: duration2, totalClicks }), this.ntpActivity.recordCookiePopUp(tabUrl)]);
+    }
+    /** As on Windows: for a week from the first time the page asks, while cookie pop-up stats are on. */
+    async showNewLabel() {
+      if (!await this.cookiePopupStatsEnabled()) return false;
+      const firstShown = this.settings.getSetting(NEW_LABEL_FIRST_SHOWN_SETTING);
+      if (typeof firstShown !== "number") {
+        this.settings.updateSetting(NEW_LABEL_FIRST_SHOWN_SETTING, Date.now());
+        return true;
+      }
+      return Date.now() - firstShown < NEW_LABEL_DAYS * 24 * 60 * 60 * 1e3;
+    }
+    /**
+     * @returns {Promise<ProtectionsData>}
+     */
+    async getProtectionsData() {
+      const cookiePopupStats = await this.cookiePopupStatsEnabled() ? this.cookiePopupStats : void 0;
+      await Promise.all([this.statsRestored, cookiePopupStats?.restored]);
+      return {
+        totalCount: this.newTabTrackerStats.stats.totalCount,
+        totalCookiePopUpsBlocked: cookiePopupStats ? cookiePopupStats.totals.totalPopUpsBlocked : null
+      };
     }
     /**
      * @returns {PrivacyStatsData}
@@ -36957,21 +37070,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * @returns {Promise<{ activity: DomainActivity[] }>}
      */
     async getActivityData(urls) {
-      const [sites, favoriteUrls] = await Promise.all([this.ntpActivity.getSites(), getFavoriteUrls()]);
+      const [sites, favoriteUrls, cookiePopUps] = await Promise.all([
+        this.ntpActivity.getSites(),
+        getFavoriteUrls(),
+        this.cookiePopupStatsEnabled()
+      ]);
       await setToSessionStorage(STARRED_URLS_KEY, [...favoriteUrls]);
       const activity = [];
       for (const url of Array.isArray(urls) ? urls : []) {
         const domain = pageDomain(url);
         const site = sites.get(domain);
         if (site) {
-          activity.push(toDomainActivity(url, domain, site, favoriteUrls.has(url)));
+          activity.push(toDomainActivity(url, domain, site, favoriteUrls.has(url), cookiePopUps));
         }
       }
       return { activity };
     }
-    pushDataUpdate() {
-      this.pushSubscriptionEvent("protections_onDataUpdate", this.getProtectionsData());
-      this.pushSubscriptionEvent("stats_onDataUpdate", this.getPrivacyStatsData());
+    async pushDataUpdate() {
+      try {
+        this.pushSubscriptionEvent("protections_onDataUpdate", await this.getProtectionsData());
+        this.pushSubscriptionEvent("stats_onDataUpdate", this.getPrivacyStatsData());
+      } catch (e) {
+        console.error("NTP protections_onDataUpdate failed:", e);
+      }
     }
     /**
      * Push the activity of the given domains within a second, at most one push a second.
@@ -36995,7 +37116,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       const contexts = await chrome.runtime.getContexts({ contextTypes: [chrome.runtime.ContextType.TAB] });
       const ntpUrl = import_webextension_polyfill25.default.runtime.getURL("ntp/index.html");
       if (!contexts.some((context) => context.documentUrl?.startsWith(ntpUrl))) return;
-      const [sites, favoriteUrls] = await Promise.all([this.ntpActivity.getSites(), getFavoriteUrls()]);
+      const [sites, favoriteUrls, cookiePopUps] = await Promise.all([
+        this.ntpActivity.getSites(),
+        getFavoriteUrls(),
+        this.cookiePopupStatsEnabled()
+      ]);
       const urlInfo = toUrlInfo(sites);
       let patched = false;
       for (const domain of new Set(changedDomains)) {
@@ -37004,7 +37129,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         const url = siteUrl(domain, site);
         this.pushSubscriptionEvent("activity_onDataPatch", {
           ...urlInfo,
-          patch: toDomainActivity(url, domain, site, favoriteUrls.has(url))
+          patch: toDomainActivity(url, domain, site, favoriteUrls.has(url), cookiePopUps)
         });
         patched = true;
       }
@@ -37136,7 +37261,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return { urls, totalTrackersBlocked };
   }
-  function toDomainActivity(url, domain, site, favorite) {
+  function toDomainActivity(url, domain, site, favorite, showCookiePopUps) {
     return {
       title: domain,
       url,
@@ -37148,7 +37273,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       },
       trackersFound: site.trackersFound,
       history: site.pages.filter((page) => page.title.trim()).slice(0, MAX_SITE_HISTORY).map((page) => ({ title: page.title, url: page.url, relativeTime: relativeTime(page.lastVisitTime) })),
-      favorite
+      favorite,
+      cookiePopUpBlocked: showCookiePopUps ? site.cookiePopUpBlocked : null
     };
   }
   async function getFavoriteUrls() {
@@ -37169,6 +37295,63 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (minutes < 24 * 60) return relativeTimeFormat.format(-Math.floor(minutes / 60), "hour");
     return relativeTimeFormat.format(-Math.floor(minutes / (24 * 60)), "day");
   }
+
+  // shared/js/background/components/cookie-popup-stats.js
+  init_wrapper();
+  var EMPTY = Object.freeze({ totalPopUpsBlocked: 0, totalClicks: 0, totalSeconds: 0 });
+  var CookiePopupStats = class _CookiePopupStats extends EventTarget {
+    static storageKey = "cookiePopupStats";
+    /** @type {CookiePopupTotals} */
+    totals = { ...EMPTY };
+    /**
+     * Must be constructed on the first tick of the service worker, so that its
+     * burn listener wakes it.
+     */
+    constructor() {
+      super();
+      this.restored = this.restore();
+      this.queue = this.restored;
+      if (chrome.ddg?.onBurnStarted) {
+        chrome.ddg.onBurnStarted.addListener(() => this.clear());
+      } else {
+        console.error("chrome.ddg.onBurnStarted is unavailable: the cookie pop-up count will survive a burn");
+      }
+    }
+    async restore() {
+      try {
+        const saved = await getFromStorage(_CookiePopupStats.storageKey);
+        if (saved) {
+          this.totals = { ...EMPTY, ...saved };
+        }
+      } catch (e) {
+        console.error("Cookie pop-up stats could not be loaded:", e);
+      }
+    }
+    /**
+     * @param {{ duration: number, totalClicks: number }} popup - `duration` in milliseconds
+     */
+    record({ duration: duration2, totalClicks }) {
+      return this.change((totals) => ({
+        totalPopUpsBlocked: totals.totalPopUpsBlocked + 1,
+        totalClicks: totals.totalClicks + (Number.isFinite(totalClicks) ? totalClicks : 0),
+        totalSeconds: totals.totalSeconds + (Number.isFinite(duration2) ? duration2 / 1e3 : 0)
+      }));
+    }
+    clear() {
+      return this.change(() => ({ ...EMPTY }));
+    }
+    /**
+     * @param {(totals: CookiePopupTotals) => CookiePopupTotals} update
+     */
+    change(update) {
+      this.queue = this.queue.then(async () => {
+        this.totals = update(this.totals);
+        await syncToStorage({ [_CookiePopupStats.storageKey]: this.totals });
+        this.dispatchEvent(new Event("change"));
+      }).catch((e) => console.error("Cookie pop-up stats could not be saved:", e));
+      return this.queue;
+    }
+  };
 
   // shared/js/background/components/injected-messaging.js
   var import_webextension_polyfill26 = __toESM(require_browser_polyfill());
@@ -37328,7 +37511,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const statsRestored = newTabTrackerStats.restoreFromStorage();
     statsRestored.then(() => newTabTrackerStats.registerDataCollection());
     components.ntpActivity = new NTPActivity();
-    components.ntpMessaging = new NTPMessaging({ settings: settings20, newTabTrackerStats, statsRestored, ntpActivity: components.ntpActivity });
+    components.cookiePopupStats = new CookiePopupStats();
+    components.ntpMessaging = new NTPMessaging({
+      settings: settings20,
+      newTabTrackerStats,
+      statsRestored,
+      ntpActivity: components.ntpActivity,
+      cpm: components.cpm,
+      cookiePopupStats: components.cookiePopupStats,
+      cookiePopupStatsEnabled: async () => {
+        if (!remoteConfig.config) {
+          await remoteConfig.allLoadingFinished;
+        }
+        return remoteConfig.isSubFeatureEnabled("htmlNewTabPage", "autoconsentStats");
+      }
+    });
     components.injectedMessaging = new InjectedMessaging();
   }
   console.log(/* @__PURE__ */ new Date(), "Loaded components:", components);
