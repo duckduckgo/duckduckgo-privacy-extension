@@ -1,5 +1,6 @@
 /**
- * Relays message bridge traffic between web pages (public/js/isolated.js) and the browser (chrome.ddg).
+ * Relays message bridge traffic between content scripts on the `injected` port (public/js/isolated.js for web
+ * pages, and shared/js/email-protection/content-script.js) and the browser (chrome.ddg).
  * Pushes use tabs.sendMessage because the port closes when the service worker stops.
  */
 

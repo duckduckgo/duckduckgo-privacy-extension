@@ -33,6 +33,7 @@ const SUITES = {
                 ...listFiles('unit-test/background', '.js', { recursive: true }),
                 ...listFiles('unit-test/ui', '.js', { recursive: true }),
                 ...listFiles('unit-test/shared-utils', '.js'),
+                ...listFiles('unit-test/email-protection', '.js'),
             ],
             outdir: TEST_BUILD_DIRS.unit,
             sourcemap: 'inline',
