@@ -6,8 +6,8 @@ import { isFeatureEnabled } from './utils';
 import { ensureGPCHeaderRule } from './dnr-gpc';
 import { ensureServiceWorkerInitiatedRequestExceptions } from './dnr-service-worker-initiated';
 import { getDenylistedDomains } from './dnr-user-allowlist';
-import { SETTING_PREFIX, ruleIdRangeByConfigName } from './dnr-utils';
-import { configRulesNeedUpdate, updateConfigRules } from './dnr-config-rules-state';
+import { ruleIdRangeByConfigName } from './dnr-utils';
+import { configRulesNeedUpdate, getConfigRulesState, updateConfigRules } from './dnr-config-rules-state';
 import { generateExtensionConfigurationRuleset } from '@duckduckgo/ddg2dnr/lib/extensionConfiguration';
 import { generateTdsRuleset } from '@duckduckgo/ddg2dnr/lib/tds';
 import { generateCombinedConfigBlocklistRuleset } from '@duckduckgo/ddg2dnr/lib/combined';
@@ -57,8 +57,7 @@ export async function updateExtensionConfigRules(etag = null, configValue = null
     }
 
     if (!etag) {
-        const settingName = SETTING_PREFIX + 'config';
-        const settingValue = settings.getSetting(settingName);
+        const settingValue = getConfigRulesState('config');
         if (!settingValue?.etag) {
             // Should not be possible, but if the etag is unknown at this point
             // there's not much that can be done.

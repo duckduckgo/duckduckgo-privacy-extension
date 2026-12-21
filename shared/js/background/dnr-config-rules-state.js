@@ -21,7 +21,7 @@ import { generateDNRRule } from '@duckduckgo/ddg2dnr/lib/utils';
  * @param {string} etag
  * @returns {chrome.declarativeNetRequest.Rule}
  */
-export function generateEtagRule(id, etag) {
+function generateEtagRule(id, etag) {
     return generateDNRRule({
         id,
         priority: 1,
@@ -83,16 +83,40 @@ export async function configRulesNeedUpdate(configName, expectedState) {
 }
 
 /**
+ * All the rule IDs in a configuration's range.
+ * @param {string} configName
+ * @returns {number[]}
+ */
+function ruleIdsInRange(configName) {
+    const [ruleIdStart, ruleIdEnd] = ruleIdRangeByConfigName[configName];
+    const ruleIds = [];
+    for (let i = ruleIdStart; i <= ruleIdEnd; i++) {
+        ruleIds.push(i);
+    }
+    return ruleIds;
+}
+
+/**
+ * Remove a configuration's declarativeNetRequest rules and the state saved for them.
+ * @param {string} configName
+ * @returns {Promise<void>}
+ */
+export async function clearConfigRules(configName) {
+    await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: ruleIdsInRange(configName), addRules: [] });
+    settings.removeSetting(SETTING_PREFIX + configName);
+}
+
+/**
  * Update the declarativeNetRequest rules and corresponding state in settings
  * for a configuration.
  * @param {string} configName
  * @param {Object} latestState
  * @param {chrome.declarativeNetRequest.Rule[]} rules
- * @param {Object} matchDetailsByRuleId
+ * @param {Object} [matchDetailsByRuleId]
  * @returns {Promise<boolean>}
  *   True if the rules were installed, false if they were not (e.g. too many).
  */
-export async function updateConfigRules(configName, latestState, rules, matchDetailsByRuleId) {
+export async function updateConfigRules(configName, latestState, rules, matchDetailsByRuleId = {}) {
     const [ruleIdStart, ruleIdEnd] = ruleIdRangeByConfigName[configName];
     const etagRuleId = ruleIdStart;
     const maxNumberOfRules = ruleIdEnd - ruleIdStart;
@@ -120,15 +144,9 @@ export async function updateConfigRules(configName, latestState, rules, matchDet
         return false;
     }
 
-    // Ensure any existing rules for the configuration are removed.
-    const removeRuleIds = [];
-    for (let i = ruleIdStart; i <= ruleIdEnd; i++) {
-        removeRuleIds.push(i);
-    }
-
-    // Install the updated rules.
+    // Install the updated rules, removing any existing rules for the configuration.
     await chrome.declarativeNetRequest.updateDynamicRules({
-        removeRuleIds,
+        removeRuleIds: ruleIdsInRange(configName),
         addRules: rules,
     });
 

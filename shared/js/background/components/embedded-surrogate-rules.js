@@ -29,16 +29,15 @@ import { generateTrackerAllowlistRules } from '@duckduckgo/ddg2dnr/lib/trackerAl
 import { getTrackerEntryDomain } from '@duckduckgo/ddg2dnr/lib/utils';
 import settings from '../settings';
 import { getExtensionVersion } from '../wrapper';
-import { SETTING_PREFIX, USER_ALLOWLIST_RULE_ID, generateUserAllowlistRule, normalizeUntrustedDomain, ruleIdRangeByConfigName } from '../dnr-utils';
-import { configRulesNeedUpdate, getConfigRulesState, updateConfigRules } from '../dnr-config-rules-state';
+import { USER_ALLOWLIST_RULE_ID, generateUserAllowlistRule, normalizeUntrustedDomain, ruleIdRangeByConfigName } from '../dnr-utils';
+import { clearConfigRules, configRulesNeedUpdate, getConfigRulesState, updateConfigRules } from '../dnr-config-rules-state';
 
 /** Name of the getResourceIfNew resource with the surrogate subset of the native TDS. */
 const RESOURCE_NAME = 'surrogateTds';
 /** The rule ID range (and settings entry) the rules are kept in. */
 const CONFIG_NAME = 'tds';
-/** The first ID of the range is the etag rule's, recording the TDS and config versions the rules were made from. */
+/** The first ID of the range is the etag rule's, recording the TDS version the rules were made from. */
 const FIRST_RULE_ID = ruleIdRangeByConfigName[CONFIG_NAME][0] + 1;
-const ETAG_SEPARATOR = '::';
 const UNKNOWN_VERSION = 'unknown';
 /** Config version used when no privacy configuration is available. */
 const NO_CONFIG_VERSION = 'none';
@@ -64,7 +63,7 @@ const ALWAYS_ENABLED = { enabled: true, ready: Promise.resolve(), onChange() {} 
  * @param {InstalledVersions} versions
  */
 function rulesState({ tds, config }) {
-    return { etag: `${tds}${ETAG_SEPARATOR}${config}`, extensionVersion: getExtensionVersion() };
+    return { etag: tds, config, extensionVersion: getExtensionVersion() };
 }
 
 /**
@@ -195,13 +194,12 @@ export default class EmbeddedSurrogateRules {
 
     /**
      * The TDS and config versions the current dynamic rules were generated from.
-     * @returns {Promise<InstalledVersions>}
+     * Settings must be ready.
+     * @returns {InstalledVersions}
      */
-    async getInstalledVersions() {
-        await settings.ready();
-        const etag = getConfigRulesState(CONFIG_NAME)?.etag;
-        const [tds, config] = etag?.split(ETAG_SEPARATOR) || [];
-        return { tds: tds || UNKNOWN_VERSION, config: config || UNKNOWN_VERSION };
+    getInstalledVersions() {
+        const state = getConfigRulesState(CONFIG_NAME);
+        return { tds: state?.etag ?? UNKNOWN_VERSION, config: state?.config ?? UNKNOWN_VERSION };
     }
 
     /**
@@ -244,22 +242,18 @@ export default class EmbeddedSurrogateRules {
     }
 
     async _removeAllRules() {
-        const existingRules = await chrome.declarativeNetRequest.getDynamicRules();
-        if (existingRules.length === 0) {
-            return;
-        }
-        await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existingRules.map((rule) => rule.id), addRules: [] });
-        await settings.ready();
-        settings.removeSetting(SETTING_PREFIX + CONFIG_NAME);
-        this.log(`surrogate rules: removed ${existingRules.length} rules, as surrogate redirection is disabled`);
+        await clearConfigRules(CONFIG_NAME);
+        await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [USER_ALLOWLIST_RULE_ID], addRules: [] });
+        this.log('surrogate rules: removed, as surrogate redirection is disabled');
     }
 
     async _refresh() {
+        await settings.ready();
         if (!this.redirectionSetting.enabled) {
             await this._removeAllRules();
             return;
         }
-        const installed = await this.getInstalledVersions();
+        const installed = this.getInstalledVersions();
 
         /** @type {PrivacyConfiguration | null} */
         let config = null;
@@ -271,8 +265,9 @@ export default class EmbeddedSurrogateRules {
         }
         const configVersion = config ? `${config.version}` : NO_CONFIG_VERSION;
 
-        // The installed rules can be kept if they are still in place, and were made for this config and extension
-        // version. Otherwise, the TDS is requested again, as the extension doesn't keep it.
+        // The installed rules can be kept if they are still in place (their etag rule matches the saved TDS version),
+        // and were made for this config and extension version. Otherwise, the TDS is requested again, as the extension
+        // doesn't keep it.
         const rulesCurrent = !(await configRulesNeedUpdate(CONFIG_NAME, rulesState({ tds: installed.tds, config: configVersion })));
         const result = await this.nativeMessaging.request('getResourceIfNew', {
             name: RESOURCE_NAME,
@@ -302,8 +297,7 @@ export default class EmbeddedSurrogateRules {
         }));
 
         const versions = { tds: result.version, config: configVersion };
-        // Matches aren't reported, so no match details are kept.
-        if (!(await updateConfigRules(CONFIG_NAME, rulesState(versions), [...ruleset, ...allowlistRules], {}))) {
+        if (!(await updateConfigRules(CONFIG_NAME, rulesState(versions), [...ruleset, ...allowlistRules]))) {
             throw new Error(`rules not installed (${ruleset.length + allowlistRules.length} generated)`);
         }
         this.log(

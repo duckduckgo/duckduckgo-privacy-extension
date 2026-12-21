@@ -133,7 +133,7 @@ describe('EmbeddedSurrogateRules', () => {
         await surrogateRules.ready;
 
         expect(settings.getSetting('declarative_net_request-tds')).toEqual(
-            jasmine.objectContaining({ etag: 'etag-1::none', extensionVersion: getExtensionVersion() }),
+            jasmine.objectContaining({ etag: 'etag-1', config: 'none', extensionVersion: getExtensionVersion() }),
         );
         expect(dynamicRules.find(isEtagRule)).toEqual(jasmine.objectContaining({ id: 1 }));
         expect(dynamicRules.every((rule) => rule.id >= 1 && rule.id <= 10000)).toBeTrue();
@@ -298,10 +298,10 @@ describe('EmbeddedSurrogateRules', () => {
                     id: 1,
                     priority: 1,
                     action: { type: 'allow' },
-                    condition: { urlFilter: 'etag-1::none', requestDomains: ['etag.invalid'] },
+                    condition: { urlFilter: 'etag-1', requestDomains: ['etag.invalid'] },
                 },
             ];
-            settings.updateSetting('declarative_net_request-tds', { etag: 'etag-1::none', extensionVersion: getExtensionVersion() });
+            settings.updateSetting('declarative_net_request-tds', { etag: 'etag-1', config: 'none', extensionVersion: getExtensionVersion() });
             const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, redirectionSetting });
             await Promise.resolve();
             expect(chrome.declarativeNetRequest.updateDynamicRules).not.toHaveBeenCalled();
