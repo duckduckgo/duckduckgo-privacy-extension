@@ -1,6 +1,9 @@
 import browser from 'webextension-polyfill';
 import EmbeddedSurrogateRules, { generateSurrogateAllowlistRules } from '../../shared/js/background/components/embedded-surrogate-rules';
 import { USER_ALLOWLIST_RULE_ID } from '../../shared/js/background/dnr-utils';
+import { forgetExtensionVersion, getExtensionVersion } from '../../shared/js/background/wrapper';
+import settings from '../../shared/js/background/settings';
+const settingHelper = require('../helpers/settings');
 
 const SURROGATE_LIST = 'domain.com/analytics.js application/javascript\n\ndomain.com/ga.js application/javascript\n\n';
 
@@ -60,6 +63,7 @@ describe('EmbeddedSurrogateRules', () => {
     let dynamicRules;
 
     beforeEach(() => {
+        settingHelper.stub();
         dynamicRules = [];
         nativeMessaging = {
             notify: jasmine.createSpy('notify').and.resolveTo(),
@@ -122,6 +126,46 @@ describe('EmbeddedSurrogateRules', () => {
         expect(urlFilters).toContain('||google-analytics.com/analytics.js');
         expect(urlFilters).not.toContain('||google-analytics.com/ga.js');
         expect(new Set(dynamicRules.map((rule) => rule.id)).size).toBe(dynamicRules.length);
+    });
+
+    it('saves the versions the rules were made from with the etag rule, in the tds rule ID range', async () => {
+        const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging });
+        await surrogateRules.ready;
+
+        expect(settings.getSetting('declarative_net_request-tds')).toEqual(
+            jasmine.objectContaining({ etag: 'etag-1::none', extensionVersion: getExtensionVersion() }),
+        );
+        expect(dynamicRules.find(isEtagRule)).toEqual(jasmine.objectContaining({ id: 1 }));
+        expect(dynamicRules.every((rule) => rule.id >= 1 && rule.id <= 10000)).toBeTrue();
+    });
+
+    it('regenerates the rules when the extension version changes', async () => {
+        const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging });
+        await surrogateRules.ready;
+        nativeMessaging.request.calls.reset();
+
+        spyOn(browser.runtime, 'getManifest').and.returnValue(/** @type {any} */ ({ version: '9999.1.1' }));
+        forgetExtensionVersion();
+        try {
+            await surrogateRules.refresh();
+        } finally {
+            forgetExtensionVersion();
+        }
+
+        expect(nativeMessaging.request).toHaveBeenCalledWith('getResourceIfNew', { name: 'surrogateTds', version: 'unknown' });
+        expect(settings.getSetting('declarative_net_request-tds').extensionVersion).toBe('9999.1.1');
+    });
+
+    it('regenerates the rules when they were removed', async () => {
+        const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging });
+        await surrogateRules.ready;
+        nativeMessaging.request.calls.reset();
+        dynamicRules = [];
+
+        await surrogateRules.refresh();
+
+        expect(nativeMessaging.request).toHaveBeenCalledWith('getResourceIfNew', { name: 'surrogateTds', version: 'unknown' });
+        expect(dynamicRules.some((rule) => rule.action.type === 'redirect')).toBeTrue();
     });
 
     it('logs and keeps working when the native request fails', async () => {
@@ -230,6 +274,7 @@ describe('EmbeddedSurrogateRules', () => {
             redirectionSetting.set(false);
             await surrogateRules.refresh();
             expect(dynamicRules).toEqual([]);
+            expect(settings.getSetting('declarative_net_request-tds')).toBeUndefined();
 
             // Turning on again regenerates the rules, as the versions they were made from were removed too.
             nativeMessaging.request.calls.reset();
@@ -256,6 +301,7 @@ describe('EmbeddedSurrogateRules', () => {
                     condition: { urlFilter: 'etag-1::none', requestDomains: ['etag.invalid'] },
                 },
             ];
+            settings.updateSetting('declarative_net_request-tds', { etag: 'etag-1::none', extensionVersion: getExtensionVersion() });
             const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, redirectionSetting });
             await Promise.resolve();
             expect(chrome.declarativeNetRequest.updateDynamicRules).not.toHaveBeenCalled();

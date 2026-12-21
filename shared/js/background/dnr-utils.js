@@ -1,4 +1,6 @@
 import settings from './settings';
+import { USER_ALLOWLISTED_PRIORITY } from '@duckduckgo/ddg2dnr/lib/rulePriorities';
+import { generateDNRRule } from '@duckduckgo/ddg2dnr/lib/utils';
 
 // Rule IDs notes:
 // - Individual hardcoded rule IDs live here.
@@ -54,6 +56,40 @@ const RESERVED_DYNAMIC_RULE_IDS = [
     HOME_PAGE_RULE_ID,
     NEWTAB_NO_AI_PARAM_RULE_ID,
 ];
+
+/**
+ * Normalize and validate the given untrusted domain (e.g. from user input).
+ * Returns the normalized domain, or null should the domain be considered
+ * invalid.
+ * @param {string} domain
+ * @return {null|string}
+ */
+export function normalizeUntrustedDomain(domain) {
+    try {
+        return new URL('https://' + domain).hostname;
+    } catch (e) {
+        return null;
+    }
+}
+
+/**
+ * The user allowlisting declarativeNetRequest rule for the given (normalized)
+ * domains, or null if there are none.
+ * @param {string[]} allowlistedDomains
+ * @returns {chrome.declarativeNetRequest.Rule | null}
+ */
+export function generateUserAllowlistRule(allowlistedDomains) {
+    if (allowlistedDomains.length === 0) {
+        return null;
+    }
+    return generateDNRRule({
+        id: USER_ALLOWLIST_RULE_ID,
+        priority: USER_ALLOWLISTED_PRIORITY,
+        actionType: 'allowAllRequests',
+        resourceTypes: ['main_frame'],
+        requestDomains: allowlistedDomains,
+    });
+}
 
 /**
  * Find an existing session or dynamic declarativeNetRequest rule with the given rule ID

@@ -18,24 +18,30 @@
  * The rules are only installed while the native app has handed surrogates to
  * the extension (see SurrogateRedirectionSetting). Otherwise, all of them are
  * removed.
+ *
+ * The rules use the 'tds' rule ID range and state bookkeeping that the full
+ * extension uses for its tracker blocking rules (see dnr-config-rules-state.js),
+ * so they are also regenerated when the extension's version changes.
  */
 import browser from 'webextension-polyfill';
 import { generateTdsRuleset } from '@duckduckgo/ddg2dnr/lib/tds';
 import { generateTrackerAllowlistRules } from '@duckduckgo/ddg2dnr/lib/trackerAllowlist';
-import { generateDNRRule, getTrackerEntryDomain } from '@duckduckgo/ddg2dnr/lib/utils';
-import { USER_ALLOWLISTED_PRIORITY } from '@duckduckgo/ddg2dnr/lib/rulePriorities';
-import { USER_ALLOWLIST_RULE_ID } from '../dnr-utils';
+import { getTrackerEntryDomain } from '@duckduckgo/ddg2dnr/lib/utils';
+import settings from '../settings';
+import { getExtensionVersion } from '../wrapper';
+import { SETTING_PREFIX, USER_ALLOWLIST_RULE_ID, generateUserAllowlistRule, normalizeUntrustedDomain, ruleIdRangeByConfigName } from '../dnr-utils';
+import { configRulesNeedUpdate, getConfigRulesState, updateConfigRules } from '../dnr-config-rules-state';
 
 /** Name of the getResourceIfNew resource with the surrogate subset of the native TDS. */
 const RESOURCE_NAME = 'surrogateTds';
-/** Records the TDS and config versions the current rules were generated from. */
-const ETAG_RULE_ID = 1;
+/** The rule ID range (and settings entry) the rules are kept in. */
+const CONFIG_NAME = 'tds';
+/** The first ID of the range is the etag rule's, recording the TDS and config versions the rules were made from. */
+const FIRST_RULE_ID = ruleIdRangeByConfigName[CONFIG_NAME][0] + 1;
 const ETAG_SEPARATOR = '::';
 const UNKNOWN_VERSION = 'unknown';
 /** Config version used when no privacy configuration is available. */
 const NO_CONFIG_VERSION = 'none';
-const FIRST_RULE_ID = ETAG_RULE_ID + 1;
-const ETAG_REQUEST_DOMAIN = 'etag.invalid';
 const SURROGATE_PATH_PREFIX = '/web_accessible_resources/';
 const SURROGATE_LIST_PATH = '/data/surrogates.txt';
 const REFRESH_ALARM_NAME = 'refreshSurrogateRules';
@@ -54,17 +60,11 @@ const VALID_HOSTNAME = /^[a-z0-9-]+(\.[a-z0-9-]+)*$/;
 const ALWAYS_ENABLED = { enabled: true, ready: Promise.resolve(), onChange() {} };
 
 /**
+ * The state saved with the rules, which must match for the rules to be kept.
  * @param {InstalledVersions} versions
- * @returns {chrome.declarativeNetRequest.Rule}
  */
-function generateEtagRule({ tds, config }) {
-    return generateDNRRule({
-        id: ETAG_RULE_ID,
-        priority: 1,
-        actionType: 'allow',
-        urlFilter: `${tds}${ETAG_SEPARATOR}${config}`,
-        requestDomains: [ETAG_REQUEST_DOMAIN],
-    });
+function rulesState({ tds, config }) {
+    return { etag: `${tds}${ETAG_SEPARATOR}${config}`, extensionVersion: getExtensionVersion() };
 }
 
 /**
@@ -109,27 +109,16 @@ export function generateSurrogateAllowlistRules(config, tds) {
  * @param {string[]} domains
  * @returns {chrome.declarativeNetRequest.Rule | null}
  */
-export function generateUserAllowlistRule(domains) {
+export function generateEmbeddedUserAllowlistRule(domains) {
     const requestDomains = new Set();
     for (const domain of domains) {
         // Native's list is checked: an invalid domain would make the whole rule update fail.
-        try {
-            const hostname = new URL(`https://${domain}`).hostname;
-            if (VALID_HOSTNAME.test(hostname)) {
-                requestDomains.add(hostname);
-            }
-        } catch (e) {}
+        const hostname = normalizeUntrustedDomain(domain);
+        if (hostname && VALID_HOSTNAME.test(hostname)) {
+            requestDomains.add(hostname);
+        }
     }
-    if (requestDomains.size === 0) {
-        return null;
-    }
-    return generateDNRRule({
-        id: USER_ALLOWLIST_RULE_ID,
-        priority: USER_ALLOWLISTED_PRIORITY,
-        actionType: 'allowAllRequests',
-        resourceTypes: ['main_frame'],
-        requestDomains: [...requestDomains],
-    });
+    return generateUserAllowlistRule([...requestDomains]);
 }
 
 /**
@@ -209,8 +198,8 @@ export default class EmbeddedSurrogateRules {
      * @returns {Promise<InstalledVersions>}
      */
     async getInstalledVersions() {
-        const rules = await chrome.declarativeNetRequest.getDynamicRules();
-        const etag = rules.find((rule) => rule.id === ETAG_RULE_ID)?.condition.urlFilter;
+        await settings.ready();
+        const etag = getConfigRulesState(CONFIG_NAME)?.etag;
         const [tds, config] = etag?.split(ETAG_SEPARATOR) || [];
         return { tds: tds || UNKNOWN_VERSION, config: config || UNKNOWN_VERSION };
     }
@@ -225,16 +214,16 @@ export default class EmbeddedSurrogateRules {
     }
 
     /**
-     * Updates only the user allowlist rule, when surrogate rules are installed.
+     * Updates only the user allowlist rule, while surrogate redirection is enabled.
+     * (When it is disabled, all rules are removed.)
      * @returns {Promise<void>}
      */
     updateUserAllowlistRule() {
         return this._enqueue('user allowlist update', async () => {
-            const rules = await chrome.declarativeNetRequest.getDynamicRules();
-            if (!this.redirectionSetting.enabled || !rules.some((rule) => rule.id === ETAG_RULE_ID)) {
+            if (!this.redirectionSetting.enabled) {
                 return;
             }
-            const rule = this._userAllowlistRule();
+            const rule = generateEmbeddedUserAllowlistRule(this.userAllowlist?.domains ?? []);
             await chrome.declarativeNetRequest.updateDynamicRules({
                 removeRuleIds: [USER_ALLOWLIST_RULE_ID],
                 addRules: rule ? [rule] : [],
@@ -254,17 +243,14 @@ export default class EmbeddedSurrogateRules {
         return this._lock;
     }
 
-    /** @returns {chrome.declarativeNetRequest.Rule | null} */
-    _userAllowlistRule() {
-        return generateUserAllowlistRule(this.userAllowlist?.domains ?? []);
-    }
-
     async _removeAllRules() {
         const existingRules = await chrome.declarativeNetRequest.getDynamicRules();
         if (existingRules.length === 0) {
             return;
         }
         await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existingRules.map((rule) => rule.id), addRules: [] });
+        await settings.ready();
+        settings.removeSetting(SETTING_PREFIX + CONFIG_NAME);
         this.log(`surrogate rules: removed ${existingRules.length} rules, as surrogate redirection is disabled`);
     }
 
@@ -284,12 +270,13 @@ export default class EmbeddedSurrogateRules {
             this.log(`surrogate rules: no privacy config, tracker allowlist not applied: ${e}`);
         }
         const configVersion = config ? `${config.version}` : NO_CONFIG_VERSION;
-        const configChanged = configVersion !== installed.config;
 
-        // The TDS isn't kept by the extension, so it is requested again if only the config changed.
+        // The installed rules can be kept if they are still in place, and were made for this config and extension
+        // version. Otherwise, the TDS is requested again, as the extension doesn't keep it.
+        const rulesCurrent = !(await configRulesNeedUpdate(CONFIG_NAME, rulesState({ tds: installed.tds, config: configVersion })));
         const result = await this.nativeMessaging.request('getResourceIfNew', {
             name: RESOURCE_NAME,
-            version: configChanged ? UNKNOWN_VERSION : installed.tds,
+            version: rulesCurrent ? installed.tds : UNKNOWN_VERSION,
         });
         if (!result?.updated) {
             return;
@@ -314,20 +301,13 @@ export default class EmbeddedSurrogateRules {
             id: FIRST_RULE_ID + ruleset.length + i,
         }));
 
-        if (FIRST_RULE_ID + ruleset.length + allowlistRules.length > USER_ALLOWLIST_RULE_ID) {
-            throw new Error(`too many rules (${ruleset.length + allowlistRules.length})`);
-        }
-        const userAllowlistRule = this._userAllowlistRule();
-
         const versions = { tds: result.version, config: configVersion };
-        const existingRules = await chrome.declarativeNetRequest.getDynamicRules();
-        await chrome.declarativeNetRequest.updateDynamicRules({
-            removeRuleIds: existingRules.map((rule) => rule.id),
-            addRules: [generateEtagRule(versions), ...ruleset, ...allowlistRules, ...(userAllowlistRule ? [userAllowlistRule] : [])],
-        });
+        // Matches aren't reported, so no match details are kept.
+        if (!(await updateConfigRules(CONFIG_NAME, rulesState(versions), [...ruleset, ...allowlistRules], {}))) {
+            throw new Error(`rules not installed (${ruleset.length + allowlistRules.length} generated)`);
+        }
         this.log(
-            `surrogate rules: installed ${ruleset.length} surrogate and ${allowlistRules.length} allowlist rules, ` +
-                `${userAllowlistRule ? 'with' : 'without'} a user allowlist rule, ` +
+            `surrogate rules: installed ${ruleset.length} surrogate and ${allowlistRules.length} allowlist rules ` +
                 `for TDS ${versions.tds}, config ${versions.config} (was ${installed.tds}, ${installed.config})`,
         );
     }
