@@ -52,13 +52,15 @@ describe('SurrogateRedirectionSetting', () => {
         const setting = createSetting();
         await setting.ready;
         const listener = jasmine.createSpy('listener');
-        setting.onChange(listener);
+        const values = [];
+        listener.and.callFake(() => values.push(setting.enabled));
+        setting.addEventListener('change', listener);
 
         subscriptionMessaging.emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, { enabled: true });
         subscriptionMessaging.emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, { enabled: true });
         subscriptionMessaging.emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, { enabled: false });
 
-        expect(listener.calls.allArgs()).toEqual([[true], [false]]);
+        expect(values).toEqual([true, false]);
         expect(setting.enabled).toBeFalse();
     });
 

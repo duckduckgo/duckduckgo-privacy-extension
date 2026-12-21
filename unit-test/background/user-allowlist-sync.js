@@ -104,7 +104,7 @@ describe('UserAllowlistSync', () => {
     it('tells listeners about a new list, but not about an unchanged one', async () => {
         const sync = createSync();
         const listener = jasmine.createSpy('listener');
-        sync.onChange(listener);
+        sync.addEventListener('change', listener);
         settingsApi.load();
         await sync.ready;
 
@@ -113,7 +113,8 @@ describe('UserAllowlistSync', () => {
         nativeMessaging.emit(ALLOWLIST_CHANGED_SUBSCRIPTION, { version: 'v2', domains: ['a.com'] });
         await settingsApi.ready();
 
-        expect(listener.calls.allArgs()).toEqual([[['a.com']]]);
+        expect(listener).toHaveBeenCalledTimes(1);
+        expect(sync.domains).toEqual(['a.com']);
     });
 
     it('applies a change event that arrives before settings load', async () => {

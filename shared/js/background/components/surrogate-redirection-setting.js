@@ -16,7 +16,10 @@ export const SURROGATE_REDIRECTION_SUBFEATURE = 'appleSurrogateRedirection';
  * @typedef {import('./native-messaging').NativeMessagingInterface} NativeMessagingInterface
  */
 
-export class SurrogateRedirectionSetting {
+/**
+ * Dispatches a `change` event each time the setting changes.
+ */
+export class SurrogateRedirectionSetting extends EventTarget {
     /**
      * @param {object} options
      * @param {NativeMessagingInterface} options.subscriptionMessaging - messaging for the native `trackerProtection`
@@ -26,13 +29,12 @@ export class SurrogateRedirectionSetting {
      * @param {(message: string) => void} [options.log]
      */
     constructor({ subscriptionMessaging, queryMessaging, log = () => {} }) {
+        super();
         this.queryMessaging = queryMessaging;
         this.log = log;
         this._enabled = false;
         /** Counts received change events, so a pull that started before one can't overwrite it. */
         this._eventCount = 0;
-        /** @type {Set<(enabled: boolean) => void>} */
-        this._listeners = new Set();
 
         // Subscribed synchronously, so native can wake the background to deliver changes.
         subscriptionMessaging.subscribe(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, (params) => {
@@ -70,21 +72,11 @@ export class SurrogateRedirectionSetting {
         }
         this._enabled = enabled;
         this.log(`surrogate redirection ${enabled ? 'enabled' : 'disabled'}`);
-        for (const listener of this._listeners) {
-            listener(enabled);
-        }
+        this.dispatchEvent(new Event('change'));
     }
 
     /** @returns {boolean} */
     get enabled() {
         return this._enabled;
-    }
-
-    /**
-     * Calls `listener` each time the setting changes.
-     * @param {(enabled: boolean) => void} listener
-     */
-    onChange(listener) {
-        this._listeners.add(listener);
     }
 }

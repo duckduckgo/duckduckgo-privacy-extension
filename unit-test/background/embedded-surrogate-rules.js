@@ -50,12 +50,22 @@ function fakeSource(key, value, ready = Promise.resolve()) {
     return {
         [key]: value,
         ready,
-        onChange: (listener) => listeners.push(listener),
+        addEventListener: (type, listener) => listeners.push(listener),
         set(newValue) {
             this[key] = newValue;
-            listeners.forEach((listener) => listener(newValue));
+            listeners.forEach((listener) => listener());
         },
     };
+}
+
+/** Redirection on, no user allowlist and no config, unless `options` says otherwise. */
+function createRules(options) {
+    return new EmbeddedSurrogateRules({
+        getConfig: async () => null,
+        redirectionSetting: fakeSource('enabled', true),
+        userAllowlist: fakeSource('domains', []),
+        ...options,
+    });
 }
 
 describe('EmbeddedSurrogateRules', () => {
@@ -74,11 +84,12 @@ describe('EmbeddedSurrogateRules', () => {
             dynamicRules = dynamicRules.filter((rule) => !removeRuleIds.includes(rule.id)).concat(addRules);
         });
         spyOn(globalThis, 'fetch').and.callFake(async () => new Response(SURROGATE_LIST));
+        spyOn(browser.alarms, 'get').and.resolveTo(undefined);
         spyOn(browser.alarms, 'create');
     });
 
     it('installs surrogate redirect rules from the native tracker data', async () => {
-        const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging });
+        const surrogateRules = createRules({ nativeMessaging });
         await surrogateRules.ready;
 
         expect(nativeMessaging.request).toHaveBeenCalledWith('getResourceIfNew', { name: 'surrogateTds', version: 'unknown' });
@@ -92,14 +103,19 @@ describe('EmbeddedSurrogateRules', () => {
         ]);
     });
 
-    it('schedules periodic refreshes', () => {
-        // eslint-disable-next-line no-new
-        new EmbeddedSurrogateRules({ nativeMessaging });
+    it('schedules periodic refreshes', async () => {
+        await createRules({ nativeMessaging }).ready;
         expect(browser.alarms.create).toHaveBeenCalledWith('refreshSurrogateRules', jasmine.objectContaining({ periodInMinutes: 30 }));
     });
 
+    it('keeps an existing refresh alarm', async () => {
+        browser.alarms.get.and.resolveTo({ name: 'refreshSurrogateRules', scheduledTime: 0, periodInMinutes: 30 });
+        await createRules({ nativeMessaging }).ready;
+        expect(browser.alarms.create).not.toHaveBeenCalled();
+    });
+
     it('keeps the installed rules when the tracker data is unchanged', async () => {
-        const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging });
+        const surrogateRules = createRules({ nativeMessaging });
         await surrogateRules.ready;
         const installed = dynamicRules;
         chrome.declarativeNetRequest.updateDynamicRules.calls.reset();
@@ -113,7 +129,7 @@ describe('EmbeddedSurrogateRules', () => {
     });
 
     it('replaces all rules when the tracker data changes', async () => {
-        const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging });
+        const surrogateRules = createRules({ nativeMessaging });
         await surrogateRules.ready;
         const tds = surrogateTds();
         tds.trackers['google-analytics.com'].rules = [{ rule: 'google-analytics\\.com\\/analytics\\.js', surrogate: 'analytics.js' }];
@@ -129,7 +145,7 @@ describe('EmbeddedSurrogateRules', () => {
     });
 
     it('saves the versions the rules were made from with the etag rule, in the tds rule ID range', async () => {
-        const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging });
+        const surrogateRules = createRules({ nativeMessaging });
         await surrogateRules.ready;
 
         expect(settings.getSetting('declarative_net_request-tds')).toEqual(
@@ -140,7 +156,7 @@ describe('EmbeddedSurrogateRules', () => {
     });
 
     it('regenerates the rules when the extension version changes', async () => {
-        const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging });
+        const surrogateRules = createRules({ nativeMessaging });
         await surrogateRules.ready;
         nativeMessaging.request.calls.reset();
 
@@ -157,7 +173,7 @@ describe('EmbeddedSurrogateRules', () => {
     });
 
     it('regenerates the rules when they were removed', async () => {
-        const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging });
+        const surrogateRules = createRules({ nativeMessaging });
         await surrogateRules.ready;
         nativeMessaging.request.calls.reset();
         dynamicRules = [];
@@ -171,7 +187,7 @@ describe('EmbeddedSurrogateRules', () => {
     it('logs and keeps working when the native request fails', async () => {
         const log = jasmine.createSpy('log');
         nativeMessaging.request.and.rejectWith(new Error('no data'));
-        const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, log });
+        const surrogateRules = createRules({ nativeMessaging, log });
         await surrogateRules.ready;
 
         expect(log).toHaveBeenCalledWith(jasmine.stringContaining('no data'));
@@ -185,7 +201,7 @@ describe('EmbeddedSurrogateRules', () => {
     describe('tracker allowlist', () => {
         it('adds allow rules that take priority over the surrogate redirects', async () => {
             const getConfig = async () => privacyConfig(42, GA_ALLOWLIST);
-            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, getConfig });
+            const surrogateRules = createRules({ nativeMessaging, getConfig });
             await surrogateRules.ready;
 
             const redirect = dynamicRules.find((rule) => rule.action.type === 'redirect');
@@ -214,7 +230,7 @@ describe('EmbeddedSurrogateRules', () => {
 
         it('regenerates the rules when only the config changes', async () => {
             let config = privacyConfig(1, {});
-            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, getConfig: async () => config });
+            const surrogateRules = createRules({ nativeMessaging, getConfig: async () => config });
             await surrogateRules.ready;
             expect(dynamicRules.filter((rule) => rule.action.type === 'allow' && !isEtagRule(rule))).toEqual([]);
 
@@ -229,7 +245,7 @@ describe('EmbeddedSurrogateRules', () => {
 
         it('does not regenerate the rules when neither the config nor the TDS changes', async () => {
             const getConfig = async () => privacyConfig(1, GA_ALLOWLIST);
-            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, getConfig });
+            const surrogateRules = createRules({ nativeMessaging, getConfig });
             await surrogateRules.ready;
             chrome.declarativeNetRequest.updateDynamicRules.calls.reset();
             nativeMessaging.request.and.resolveTo({ updated: false });
@@ -243,7 +259,7 @@ describe('EmbeddedSurrogateRules', () => {
         it('still installs the surrogate redirects when the config is unavailable', async () => {
             const log = jasmine.createSpy('log');
             const getConfig = () => Promise.reject(new Error('config unavailable'));
-            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, getConfig, log });
+            const surrogateRules = createRules({ nativeMessaging, getConfig, log });
             await surrogateRules.ready;
 
             expect(log).toHaveBeenCalledWith(jasmine.stringContaining('config unavailable'));
@@ -255,7 +271,7 @@ describe('EmbeddedSurrogateRules', () => {
     describe('surrogate redirection setting', () => {
         it('installs nothing while redirection is disabled', async () => {
             const redirectionSetting = fakeSource('enabled', false);
-            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, redirectionSetting });
+            const surrogateRules = createRules({ nativeMessaging, redirectionSetting });
             await surrogateRules.ready;
 
             expect(nativeMessaging.request).not.toHaveBeenCalled();
@@ -264,7 +280,7 @@ describe('EmbeddedSurrogateRules', () => {
 
         it('installs the rules when redirection turns on, and removes them all when it turns off', async () => {
             const redirectionSetting = fakeSource('enabled', false);
-            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, redirectionSetting });
+            const surrogateRules = createRules({ nativeMessaging, redirectionSetting });
             await surrogateRules.ready;
 
             redirectionSetting.set(true);
@@ -282,6 +298,13 @@ describe('EmbeddedSurrogateRules', () => {
             await surrogateRules.refresh();
             expect(nativeMessaging.request).toHaveBeenCalledWith('getResourceIfNew', { name: 'surrogateTds', version: 'unknown' });
             expect(dynamicRules.some((rule) => rule.action.type === 'redirect')).toBeTrue();
+        });
+
+        it('writes nothing while disabled when there is nothing to remove', async () => {
+            const surrogateRules = createRules({ nativeMessaging, redirectionSetting: fakeSource('enabled', false) });
+            await surrogateRules.ready;
+            await surrogateRules.refresh();
+            expect(chrome.declarativeNetRequest.updateDynamicRules).not.toHaveBeenCalled();
         });
 
         it('leaves the installed rules alone until the setting is known', async () => {
@@ -302,7 +325,7 @@ describe('EmbeddedSurrogateRules', () => {
                 },
             ];
             settings.updateSetting('declarative_net_request-tds', { etag: 'etag-1', config: 'none', extensionVersion: getExtensionVersion() });
-            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, redirectionSetting });
+            const surrogateRules = createRules({ nativeMessaging, redirectionSetting });
             await Promise.resolve();
             expect(chrome.declarativeNetRequest.updateDynamicRules).not.toHaveBeenCalled();
 
@@ -318,7 +341,7 @@ describe('EmbeddedSurrogateRules', () => {
 
         it('stops redirects on allowlisted sites with a higher priority allowAllRequests rule', async () => {
             const userAllowlist = fakeSource('domains', ['Example.COM', 'not a domain', 'other.example']);
-            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, userAllowlist });
+            const surrogateRules = createRules({ nativeMessaging, userAllowlist });
             await surrogateRules.ready;
 
             const rule = userAllowlistRule();
@@ -332,7 +355,7 @@ describe('EmbeddedSurrogateRules', () => {
 
         it('updates only the user allowlist rule when the allowlist changes', async () => {
             const userAllowlist = fakeSource('domains', []);
-            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, userAllowlist });
+            const surrogateRules = createRules({ nativeMessaging, userAllowlist });
             await surrogateRules.ready;
             expect(userAllowlistRule()).toBeUndefined();
             const otherRules = [...dynamicRules];
@@ -351,10 +374,20 @@ describe('EmbeddedSurrogateRules', () => {
             expect(userAllowlistRule()).toBeUndefined();
         });
 
+        it('does not rewrite an unchanged user allowlist rule', async () => {
+            const userAllowlist = fakeSource('domains', ['site.example']);
+            const surrogateRules = createRules({ nativeMessaging, userAllowlist });
+            await surrogateRules.ready;
+            chrome.declarativeNetRequest.updateDynamicRules.calls.reset();
+
+            await surrogateRules.updateUserAllowlistRule();
+            expect(chrome.declarativeNetRequest.updateDynamicRules).not.toHaveBeenCalled();
+        });
+
         it('adds no rule while redirection is disabled', async () => {
             const redirectionSetting = fakeSource('enabled', false);
             const userAllowlist = fakeSource('domains', []);
-            const surrogateRules = new EmbeddedSurrogateRules({ nativeMessaging, redirectionSetting, userAllowlist });
+            const surrogateRules = createRules({ nativeMessaging, redirectionSetting, userAllowlist });
             await surrogateRules.ready;
 
             userAllowlist.set(['site.example']);

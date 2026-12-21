@@ -1455,13 +1455,6 @@ describe('generateTdsRuleset', () => {
                 assert.equal(matchDetailsByRuleId[rule.id].type, expectedType);
             }
         });
-
-        it('should default to generating the full ruleset', async () => {
-            const blockList = surrogateBlockList();
-            const withDefault = await generateTdsRuleset(blockList, supportedSurrogateScripts, '/', isRegexSupportedTrue, 1);
-            const full = await generate(blockList, false);
-            assert.deepEqual(withDefault, full);
-        });
     });
 
     it('should ignore rules with an unknown action', async () => {

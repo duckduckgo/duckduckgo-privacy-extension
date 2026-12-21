@@ -17,7 +17,6 @@ export function copyStaticFiles({
     browser,
     platform,
     ui,
-    surrogates,
     autofill,
     ntp,
     htmlExcludes = [],
@@ -39,9 +38,7 @@ export function copyStaticFiles({
         fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 4));
     }
 
-    if (surrogates) {
-        copyEntries(SURROGATES_DIR, out.surrogates);
-    }
+    copyEntries(SURROGATES_DIR, out.surrogates);
 
     if (!ui) {
         return;

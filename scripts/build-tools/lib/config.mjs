@@ -63,7 +63,6 @@ const CONTENT_SCOPE_SCRIPTS_BUILDS = { chrome: 'chrome-mv3', firefox: 'firefox' 
  * @typedef {object} BrowserProfile
  * @property {'chrome'|'firefox'} platform Chrome-like or Firefox, for platform-specific dependencies.
  * @property {boolean} ui Ships the shared pages, dashboard, styles and fonts.
- * @property {boolean} surrogates Ships the surrogate scripts (web_accessible_resources).
  * @property {boolean} autofill Ships the autofill assets.
  * @property {boolean} smarterEncryption Bundles Smarter Encryption declarativeNetRequest rules.
  * @property {boolean} [ntp] Ships the New Tab Page.
@@ -80,7 +79,6 @@ const CONTENT_SCOPE_SCRIPTS_BUILDS = { chrome: 'chrome-mv3', firefox: 'firefox' 
 const CHROME = {
     platform: 'chrome',
     ui: true,
-    surrogates: true,
     autofill: true,
     smarterEncryption: true,
     bundledConfig: 'extension-config.json',
@@ -96,7 +94,6 @@ const BROWSER_PROFILES = {
     embedded: {
         platform: 'chrome',
         ui: false,
-        surrogates: true,
         autofill: false,
         smarterEncryption: false,
         bundledConfig: 'extension-config.json',

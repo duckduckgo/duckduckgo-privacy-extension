@@ -1,27 +1,10 @@
 /**
- * Surrogate script redirects for the embedded extension, as declarativeNetRequest
- * dynamic rules.
+ * Surrogate script redirects for the embedded extension, as declarativeNetRequest dynamic rules.
  *
- * The native app's content blocker doesn't block tracker rules that have a
- * surrogate script. Instead, this component redirects those requests to the
- * surrogate scripts bundled with the extension. The rules are generated with
- * ddg2dnr from the surrogate subset of the native app's tracker data set (TDS),
- * so that both use the same TDS version.
- *
- * Tracker Allowlist entries from the privacy configuration for those trackers
- * become allow rules, which take priority over the redirects, so that
- * allowlisted surrogate scripts load as normal (as the native content blocker
- * doesn't block them either). On sites on the user's allowlist, an
- * allowAllRequests rule stops all redirects, as the native content blocker
- * blocks nothing there.
- *
- * The rules are only installed while the native app has handed surrogates to
- * the extension (see SurrogateRedirectionSetting). Otherwise, all of them are
- * removed.
- *
- * The rules use the 'tds' rule ID range and state bookkeeping that the full
- * extension uses for its tracker blocking rules (see dnr-config-rules-state.js),
- * so they are also regenerated when the extension's version changes.
+ * While the native app has handed surrogates to the extension (see SurrogateRedirectionSetting), its content blocker
+ * no longer blocks tracker rules with a surrogate script, and this component redirects those requests to the
+ * surrogate scripts bundled with the extension instead. The rules are generated with ddg2dnr from the surrogate subset
+ * of the native app's tracker data set (TDS), so that both use the same TDS version.
  */
 import browser from 'webextension-polyfill';
 import { generateTdsRuleset } from '@duckduckgo/ddg2dnr/lib/tds';
@@ -29,7 +12,7 @@ import { generateTrackerAllowlistRules } from '@duckduckgo/ddg2dnr/lib/trackerAl
 import { getTrackerEntryDomain } from '@duckduckgo/ddg2dnr/lib/utils';
 import settings from '../settings';
 import { getExtensionVersion } from '../wrapper';
-import { USER_ALLOWLIST_RULE_ID, generateUserAllowlistRule, normalizeUntrustedDomain, ruleIdRangeByConfigName } from '../dnr-utils';
+import { USER_ALLOWLIST_RULE_ID, findExistingDynamicRule, generateUserAllowlistRule, normalizeUntrustedDomain, ruleIdRangeByConfigName } from '../dnr-utils';
 import { clearConfigRules, configRulesNeedUpdate, getConfigRulesState, updateConfigRules } from '../dnr-config-rules-state';
 
 /** Name of the getResourceIfNew resource with the surrogate subset of the native TDS. */
@@ -51,12 +34,9 @@ const VALID_HOSTNAME = /^[a-z0-9-]+(\.[a-z0-9-]+)*$/;
 /**
  * @typedef {{ tds: string, config: string }} InstalledVersions
  * @typedef {import('@duckduckgo/ddg2dnr/lib/utils').PrivacyConfiguration} PrivacyConfiguration
- * @typedef {Pick<import('./surrogate-redirection-setting').SurrogateRedirectionSetting, 'enabled' | 'ready' | 'onChange'>} RedirectionSetting
- * @typedef {Pick<import('./user-allowlist-sync').UserAllowlistSync, 'domains' | 'onChange'>} UserAllowlist
+ * @typedef {Pick<import('./surrogate-redirection-setting').SurrogateRedirectionSetting, 'enabled' | 'ready' | 'addEventListener'>} RedirectionSetting
+ * @typedef {Pick<import('./user-allowlist-sync').UserAllowlistSync, 'domains' | 'addEventListener'>} UserAllowlist
  */
-
-/** For callers that don't follow the native setting: redirection is always on. */
-const ALWAYS_ENABLED = { enabled: true, ready: Promise.resolve(), onChange() {} };
 
 /**
  * The state saved with the rules, which must match for the rules to be kept.
@@ -155,19 +135,13 @@ export default class EmbeddedSurrogateRules {
     /**
      * @param {{
      *  nativeMessaging: import('./native-messaging').NativeMessagingInterface;
-     *  getConfig?: () => Promise<PrivacyConfiguration | null>;
-     *  redirectionSetting?: RedirectionSetting;
-     *  userAllowlist?: UserAllowlist | null;
+     *  getConfig: () => Promise<PrivacyConfiguration | null>;
+     *  redirectionSetting: RedirectionSetting;
+     *  userAllowlist: UserAllowlist;
      *  log?: (message: string) => void;
      * }} options
      */
-    constructor({
-        nativeMessaging,
-        getConfig = async () => null,
-        redirectionSetting = ALWAYS_ENABLED,
-        userAllowlist = null,
-        log = () => {},
-    }) {
+    constructor({ nativeMessaging, getConfig, redirectionSetting, userAllowlist, log = () => {} }) {
         this.nativeMessaging = nativeMessaging;
         this.getConfig = getConfig;
         this.redirectionSetting = redirectionSetting;
@@ -184,9 +158,14 @@ export default class EmbeddedSurrogateRules {
                 this.refresh();
             }
         });
-        browser.alarms.create(REFRESH_ALARM_NAME, { periodInMinutes: REFRESH_PERIOD_MINUTES });
-        redirectionSetting.onChange(() => this.refresh());
-        userAllowlist?.onChange(() => this.updateUserAllowlistRule());
+        // Created only if missing, so that background restarts don't keep postponing it.
+        browser.alarms.get(REFRESH_ALARM_NAME).then((alarm) => {
+            if (!alarm) {
+                browser.alarms.create(REFRESH_ALARM_NAME, { periodInMinutes: REFRESH_PERIOD_MINUTES });
+            }
+        });
+        redirectionSetting.addEventListener('change', () => this.refresh());
+        userAllowlist.addEventListener('change', () => this.updateUserAllowlistRule());
         // Until the setting is known, the installed rules are left as they are. A refresh that finds nothing new
         // leaves the user allowlist rule alone, so it is brought up to date separately.
         this.ready = redirectionSetting.ready.then(() => this.refresh()).then(() => this.updateUserAllowlistRule());
@@ -212,7 +191,7 @@ export default class EmbeddedSurrogateRules {
     }
 
     /**
-     * Updates only the user allowlist rule, while surrogate redirection is enabled.
+     * Updates only the user allowlist rule, if it changed, while surrogate redirection is enabled.
      * (When it is disabled, all rules are removed.)
      * @returns {Promise<void>}
      */
@@ -221,7 +200,11 @@ export default class EmbeddedSurrogateRules {
             if (!this.redirectionSetting.enabled) {
                 return;
             }
-            const rule = generateEmbeddedUserAllowlistRule(this.userAllowlist?.domains ?? []);
+            const rule = generateEmbeddedUserAllowlistRule(this.userAllowlist.domains);
+            const existingRule = await findExistingDynamicRule(USER_ALLOWLIST_RULE_ID);
+            if (JSON.stringify(rule?.condition.requestDomains) === JSON.stringify(existingRule?.condition.requestDomains)) {
+                return;
+            }
             await chrome.declarativeNetRequest.updateDynamicRules({
                 removeRuleIds: [USER_ALLOWLIST_RULE_ID],
                 addRules: rule ? [rule] : [],
@@ -242,6 +225,10 @@ export default class EmbeddedSurrogateRules {
     }
 
     async _removeAllRules() {
+        // Usually there are none, as redirection is disabled for most users: skip the writes.
+        if ((await chrome.declarativeNetRequest.getDynamicRules()).length === 0 && !getConfigRulesState(CONFIG_NAME)) {
+            return;
+        }
         await clearConfigRules(CONFIG_NAME);
         await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [USER_ALLOWLIST_RULE_ID], addRules: [] });
         this.log('surrogate rules: removed, as surrogate redirection is disabled');
