@@ -6,6 +6,7 @@
  * every background start the setting is also pulled with an `isSubFeatureEnabled` request. Until that answers, the
  * setting is off.
  */
+import NativeMessaging from './native-messaging';
 
 /** Subscription event native sends, with `{ enabled }`, when surrogate redirection turns on or off. */
 export const SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION = 'onSurrogateRedirectionChanged';
@@ -13,53 +14,47 @@ export const SURROGATE_REDIRECTION_FEATURE = 'trackerProtection';
 export const SURROGATE_REDIRECTION_SUBFEATURE = 'appleSurrogateRedirection';
 
 /**
- * @typedef {import('./native-messaging').NativeMessagingInterface} NativeMessagingInterface
- */
-
-/**
  * Dispatches a `change` event each time the setting changes.
  */
 export class SurrogateRedirectionSetting extends EventTarget {
     /**
      * @param {object} options
-     * @param {NativeMessagingInterface} options.subscriptionMessaging - messaging for the native `trackerProtection`
-     *   feature, which sends the change events
-     * @param {NativeMessagingInterface} options.queryMessaging - messaging for the native feature that answers
-     *   `isSubFeatureEnabled` (`autoconsent`)
+     * @param {(featureName: string, subfeatureName: string) => Promise<boolean>} options.isSubFeatureEnabled - asks
+     *   native for a sub-feature's state (see EmbeddedMessaging)
      * @param {(message: string) => void} [options.log]
      */
-    constructor({ subscriptionMessaging, queryMessaging, log = () => {} }) {
+    constructor({ isSubFeatureEnabled, log = () => {} }) {
         super();
-        this.queryMessaging = queryMessaging;
+        this.isSubFeatureEnabled = isSubFeatureEnabled;
         this.log = log;
         this._enabled = false;
         /** Counts received change events, so a pull that started before one can't overwrite it. */
         this._eventCount = 0;
 
         // Subscribed synchronously, so native can wake the background to deliver changes.
-        subscriptionMessaging.subscribe(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, (params) => {
-            this._eventCount++;
-            this._set(params?.enabled);
-        });
+        new NativeMessaging('ddgInternalExtension', SURROGATE_REDIRECTION_FEATURE).subscribe(
+            SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION,
+            (params) => {
+                this._eventCount++;
+                this._set(params?.enabled);
+            },
+        );
 
         this.ready = this._pull();
     }
 
     async _pull() {
         const eventCount = this._eventCount;
-        let result;
+        let enabled;
         try {
-            result = await this.queryMessaging.request('isSubFeatureEnabled', {
-                featureName: SURROGATE_REDIRECTION_FEATURE,
-                subfeatureName: SURROGATE_REDIRECTION_SUBFEATURE,
-            });
+            enabled = await this.isSubFeatureEnabled(SURROGATE_REDIRECTION_FEATURE, SURROGATE_REDIRECTION_SUBFEATURE);
         } catch (e) {
             this.log(`surrogate redirection: failed to query setting: ${e}`);
             return;
         }
         // A change event that arrived during the request may be newer than this response.
         if (eventCount === this._eventCount) {
-            this._set(result?.enabled);
+            this._set(enabled);
         }
     }
 

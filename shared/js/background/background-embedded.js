@@ -25,7 +25,8 @@ import CookiePromptManagement from './components/cookie-prompt-management';
 import { CPMEmbeddedMessaging } from './components/cpm-embedded-messaging';
 import { createSiteRankLookup } from './components/cpm-site-rank';
 import EmbeddedSurrogateRules from './components/embedded-surrogate-rules';
-import { SurrogateRedirectionSetting, SURROGATE_REDIRECTION_FEATURE } from './components/surrogate-redirection-setting';
+import { SurrogateRedirectionSetting } from './components/surrogate-redirection-setting';
+import { EmbeddedMessaging } from './components/embedded-messaging';
 import MessageRouter from './components/message-router';
 import initReloader from './devbuild-reloader';
 import topSites from '../../data/bundled/site-buckets.json';
@@ -58,14 +59,14 @@ globalThis.addEventListener('unhandledrejection', (event) => {
 });
 
 const cpmMessaging = new CPMEmbeddedMessaging(nativeMessaging);
+const embeddedMessaging = new EmbeddedMessaging(nativeMessaging);
 
 // Created synchronously at the top level so it subscribes in the background's first turn, which lets WebKit wake
 // the background to deliver native subscription events.
 const userAllowlist = new UserAllowlistSync(new NativeMessaging('ddgInternalExtension', 'userAllowlist'));
 // Also subscribes in the first turn, for the same reason.
 const surrogateRedirection = new SurrogateRedirectionSetting({
-    subscriptionMessaging: new NativeMessaging('ddgInternalExtension', SURROGATE_REDIRECTION_FEATURE),
-    queryMessaging: nativeMessaging,
+    isSubFeatureEnabled: (featureName, subfeatureName) => embeddedMessaging.isSubFeatureEnabled(featureName, subfeatureName),
     log: (message) => cpmMessaging.logMessage(message),
 });
 
@@ -79,7 +80,7 @@ const cpm = new CookiePromptManagement({
 });
 
 const surrogateRules = new EmbeddedSurrogateRules({
-    nativeMessaging,
+    getSurrogateTds: (version) => embeddedMessaging.getSurrogateTds(version),
     getConfig: () => cpmMessaging.refreshRemoteConfig(),
     redirectionSetting: surrogateRedirection,
     userAllowlist,

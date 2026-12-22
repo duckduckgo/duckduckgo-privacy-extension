@@ -12,11 +12,15 @@ import { generateTrackerAllowlistRules } from '@duckduckgo/ddg2dnr/lib/trackerAl
 import { getTrackerEntryDomain } from '@duckduckgo/ddg2dnr/lib/utils';
 import settings from '../settings';
 import { getExtensionVersion } from '../wrapper';
-import { USER_ALLOWLIST_RULE_ID, findExistingDynamicRule, generateUserAllowlistRule, normalizeUntrustedDomain, ruleIdRangeByConfigName } from '../dnr-utils';
+import {
+    USER_ALLOWLIST_RULE_ID,
+    findExistingDynamicRule,
+    generateUserAllowlistRule,
+    normalizeUntrustedDomain,
+    ruleIdRangeByConfigName,
+} from '../dnr-utils';
 import { clearConfigRules, configRulesNeedUpdate, getConfigRulesState, updateConfigRules } from '../dnr-config-rules-state';
 
-/** Name of the getResourceIfNew resource with the surrogate subset of the native TDS. */
-const RESOURCE_NAME = 'surrogateTds';
 /** The rule ID range (and settings entry) the rules are kept in. */
 const CONFIG_NAME = 'tds';
 /** The first ID of the range is the etag rule's, recording the TDS version the rules were made from. */
@@ -36,6 +40,7 @@ const VALID_HOSTNAME = /^[a-z0-9-]+(\.[a-z0-9-]+)*$/;
  * @typedef {import('@duckduckgo/ddg2dnr/lib/utils').PrivacyConfiguration} PrivacyConfiguration
  * @typedef {Pick<import('./surrogate-redirection-setting').SurrogateRedirectionSetting, 'enabled' | 'ready' | 'addEventListener'>} RedirectionSetting
  * @typedef {Pick<import('./user-allowlist-sync').UserAllowlistSync, 'domains' | 'addEventListener'>} UserAllowlist
+ * @typedef {import('./embedded-messaging').ResourceResult} ResourceResult
  */
 
 /**
@@ -134,15 +139,15 @@ async function isRegexSupported(options) {
 export default class EmbeddedSurrogateRules {
     /**
      * @param {{
-     *  nativeMessaging: import('./native-messaging').NativeMessagingInterface;
+     *  getSurrogateTds: (version: string) => Promise<ResourceResult>;
      *  getConfig: () => Promise<PrivacyConfiguration | null>;
      *  redirectionSetting: RedirectionSetting;
      *  userAllowlist: UserAllowlist;
      *  log?: (message: string) => void;
      * }} options
      */
-    constructor({ nativeMessaging, getConfig, redirectionSetting, userAllowlist, log = () => {} }) {
-        this.nativeMessaging = nativeMessaging;
+    constructor({ getSurrogateTds, getConfig, redirectionSetting, userAllowlist, log = () => {} }) {
+        this.getSurrogateTds = getSurrogateTds;
         this.getConfig = getConfig;
         this.redirectionSetting = redirectionSetting;
         this.userAllowlist = userAllowlist;
@@ -256,11 +261,8 @@ export default class EmbeddedSurrogateRules {
         // and were made for this config and extension version. Otherwise, the TDS is requested again, as the extension
         // doesn't keep it.
         const rulesCurrent = !(await configRulesNeedUpdate(CONFIG_NAME, rulesState({ tds: installed.tds, config: configVersion })));
-        const result = await this.nativeMessaging.request('getResourceIfNew', {
-            name: RESOURCE_NAME,
-            version: rulesCurrent ? installed.tds : UNKNOWN_VERSION,
-        });
-        if (!result?.updated) {
+        const result = await this.getSurrogateTds(rulesCurrent ? installed.tds : UNKNOWN_VERSION);
+        if (!result.updated) {
             return;
         }
 

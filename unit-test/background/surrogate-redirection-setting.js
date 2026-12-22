@@ -1,50 +1,41 @@
+import NativeMessaging from '../../shared/js/background/components/native-messaging';
 import {
     SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION,
     SurrogateRedirectionSetting,
 } from '../../shared/js/background/components/surrogate-redirection-setting';
 
-function createMockNativeMessaging() {
-    /** @type {Map<string, (params: any) => void>} */
-    const subscriptions = new Map();
-    return {
-        notify: jasmine.createSpy('notify').and.resolveTo(),
-        request: jasmine.createSpy('request').and.resolveTo({ enabled: false }),
-        subscribe: jasmine.createSpy('subscribe').and.callFake((name, callback) => {
-            subscriptions.set(name, callback);
-            return () => subscriptions.delete(name);
-        }),
-        emit: (name, params) => subscriptions.get(name)?.(params),
-    };
-}
-
 describe('SurrogateRedirectionSetting', () => {
-    let subscriptionMessaging;
-    let queryMessaging;
+    /** @type {Map<string, { featureName: string, callback: (params: any) => void }>} */
+    let subscriptions;
+    let isSubFeatureEnabled;
+
+    const emit = (name, params) => subscriptions.get(name)?.callback(params);
 
     function createSetting() {
-        return new SurrogateRedirectionSetting({ subscriptionMessaging, queryMessaging });
+        return new SurrogateRedirectionSetting({ isSubFeatureEnabled });
     }
 
     beforeEach(() => {
-        subscriptionMessaging = createMockNativeMessaging();
-        queryMessaging = createMockNativeMessaging();
+        subscriptions = new Map();
+        spyOn(NativeMessaging.prototype, 'subscribe').and.callFake(function (name, callback) {
+            subscriptions.set(name, { featureName: this._featureName, callback });
+            return () => subscriptions.delete(name);
+        });
+        isSubFeatureEnabled = jasmine.createSpy('isSubFeatureEnabled').and.resolveTo(false);
     });
 
     it('subscribes synchronously, and is off until native answers', () => {
         const setting = createSetting();
-        expect(subscriptionMessaging.subscribe).toHaveBeenCalledWith(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, jasmine.any(Function));
+        expect(subscriptions.get(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION)?.featureName).toBe('trackerProtection');
         expect(setting.enabled).toBeFalse();
     });
 
     it('pulls the setting from native on start', async () => {
-        queryMessaging.request.and.resolveTo({ enabled: true });
+        isSubFeatureEnabled.and.resolveTo(true);
         const setting = createSetting();
         await setting.ready;
 
-        expect(queryMessaging.request).toHaveBeenCalledWith('isSubFeatureEnabled', {
-            featureName: 'trackerProtection',
-            subfeatureName: 'appleSurrogateRedirection',
-        });
+        expect(isSubFeatureEnabled).toHaveBeenCalledWith('trackerProtection', 'appleSurrogateRedirection');
         expect(setting.enabled).toBeTrue();
     });
 
@@ -56,9 +47,9 @@ describe('SurrogateRedirectionSetting', () => {
         listener.and.callFake(() => values.push(setting.enabled));
         setting.addEventListener('change', listener);
 
-        subscriptionMessaging.emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, { enabled: true });
-        subscriptionMessaging.emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, { enabled: true });
-        subscriptionMessaging.emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, { enabled: false });
+        emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, { enabled: true });
+        emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, { enabled: true });
+        emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, { enabled: false });
 
         expect(values).toEqual([true, false]);
         expect(setting.enabled).toBeFalse();
@@ -66,25 +57,25 @@ describe('SurrogateRedirectionSetting', () => {
 
     it('discards a startup pull that a change event overtook', async () => {
         let answer;
-        queryMessaging.request.and.returnValue(
+        isSubFeatureEnabled.and.returnValue(
             new Promise((resolve) => {
                 answer = resolve;
             }),
         );
         const setting = createSetting();
-        subscriptionMessaging.emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, { enabled: true });
-        answer({ enabled: false });
+        emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, { enabled: true });
+        answer(false);
         await setting.ready;
 
         expect(setting.enabled).toBeTrue();
     });
 
     it('ignores malformed values, and stays off when the query fails', async () => {
-        queryMessaging.request.and.rejectWith(new Error('no handler'));
+        isSubFeatureEnabled.and.rejectWith(new Error('no handler'));
         const setting = createSetting();
         await setting.ready;
-        subscriptionMessaging.emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, { enabled: 'yes' });
-        subscriptionMessaging.emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, undefined);
+        emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, { enabled: 'yes' });
+        emit(SURROGATE_REDIRECTION_CHANGED_SUBSCRIPTION, undefined);
 
         expect(setting.enabled).toBeFalse();
     });
