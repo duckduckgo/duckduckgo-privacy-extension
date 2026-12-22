@@ -653,7 +653,7 @@ describe('CookiePromptManagement', () => {
         });
     });
 
-    describe('heuristic popup search timeout', () => {
+    describe('remote defaults', () => {
         async function initConfigWithSettings(settings) {
             const mockMessaging = createMockMessaging();
             mockMessaging.refreshRemoteConfig.and.returnValue(
@@ -668,26 +668,31 @@ describe('CookiePromptManagement', () => {
             return resp.config;
         }
 
-        it('passes the heuristicPopupSearchTimeout setting to the init config', async () => {
-            const config = await initConfigWithSettings({ disabledCMPs: [], heuristicPopupSearchTimeout: 250 });
-            expect(config.heuristicPopupSearchTimeout).toBe(250);
-        });
-
-        it('passes the remote settings to the init config, without the rules', async () => {
+        it('passes the remote settings as defaults, without the rules', async () => {
             const config = await initConfigWithSettings({
                 disabledCMPs: ['some-cmp'],
                 detectMultipleCmps: true,
                 someFutureSetting: { a: 1 },
                 compactRuleList: { v: 1, s: [], r: [] },
             });
-            expect(config.remoteSettings).toEqual({ disabledCMPs: ['some-cmp'], detectMultipleCmps: true, someFutureSetting: { a: 1 } });
+            expect(config.remoteDefaults).toEqual({ disabledCMPs: ['some-cmp'], detectMultipleCmps: true, someFutureSetting: { a: 1 } });
         });
 
-        it('uses the library default when the setting is missing or invalid', async () => {
-            for (const heuristicPopupSearchTimeout of [undefined, 0, -5, 12.5, '250']) {
-                const config = await initConfigWithSettings({ disabledCMPs: [], heuristicPopupSearchTimeout });
-                expect(config.heuristicPopupSearchTimeout).withContext(String(heuristicPopupSearchTimeout)).toBe(100);
-            }
+        it('leaves the keys that the remote config can set out of the explicit config', async () => {
+            const config = await initConfigWithSettings({ heuristicPopupSearchTimeout: 250 });
+            expect(Object.keys(config).sort()).toEqual([
+                'autoAction',
+                'disabledCmps',
+                'enableHeuristicHitTest',
+                'enablePopupMutationObserver',
+                'enabled',
+                'heuristicMode',
+                'isMainWorld',
+                'logs',
+                'remoteDefaults',
+                'visualTest',
+            ]);
+            expect(config.remoteDefaults.heuristicPopupSearchTimeout).toBe(250);
         });
     });
 

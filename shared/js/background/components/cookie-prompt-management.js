@@ -81,18 +81,6 @@ const logsConfig = {
     waits: !!DEBUG,
 };
 
-const DEFAULT_HEURISTIC_POPUP_SEARCH_TIMEOUT = 100;
-
-/**
- * Reads the heuristic popup search budget (in ms) from the autoconsent remote config settings.
- * @param {object | undefined} autoconsentSettings
- * @returns {number}
- */
-function getHeuristicPopupSearchTimeout(autoconsentSettings) {
-    const timeout = /** @type {{ heuristicPopupSearchTimeout?: unknown } | undefined} */ (autoconsentSettings)?.heuristicPopupSearchTimeout;
-    return typeof timeout === 'number' && Number.isInteger(timeout) && timeout > 0 ? timeout : DEFAULT_HEURISTIC_POPUP_SEARCH_TIMEOUT;
-}
-
 /**
  * A reply to a content script's autoconsent message. initResp carries a partial config, as the content script fills in
  * the defaults.
@@ -581,29 +569,22 @@ export default class CookiePromptManagement extends EventTarget {
                     this.firePixel('init', siteRank);
                 }
 
-                const { compactRuleList, ...remoteSettings } = autoconsentSettings;
+                const { compactRuleList, ...remoteDefaults } = autoconsentSettings;
                 /**
-                 * @type {Partial<import('@duckduckgo/autoconsent').Config> & { remoteSettings: Record<string, unknown> }}
+                 * @type {Partial<import('@duckduckgo/autoconsent').Config> & { remoteDefaults: Record<string, unknown> }}
                  */
                 const autoconsentConfig = {
                     enabled: isEnabled,
                     autoAction,
-                    detectRetries: 20,
                     isMainWorld: false,
                     disabledCmps: autoconsentSettings.disabledCMPs || [],
-                    enablePrehide: true,
-                    prehideTimeout: 2000,
-                    enableCosmeticRules: true,
-                    enableGeneratedRules: true,
-                    enableHeuristicDetection: true,
                     heuristicMode,
                     enableHeuristicHitTest: !!settings.featureFlags?.heuristicHitTest,
                     enablePopupMutationObserver: !!settings.featureFlags?.popupMutationObserver,
-                    heuristicPopupSearchTimeout: getHeuristicPopupSearchTimeout(autoconsentSettings),
                     visualTest,
                     logs: logsConfig,
-                    // the library reads the settings it supports, so new settings need no changes here
-                    remoteSettings,
+                    // used for the config keys that are not set above, so new settings need no changes here
+                    remoteDefaults,
                 };
                 const rules = {
                     autoconsent: [],
