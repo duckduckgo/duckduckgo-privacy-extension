@@ -15,16 +15,15 @@ export const ESBUILD_TARGET = ['firefox91', 'chrome92'];
 
 /**
  * The compile-time constants the extension's sources test.
- * @param {{browser: string, dev: boolean, reloader: boolean, bundledConfig: string, debug?: boolean}} config
+ * @param {{browser: string, dev: boolean, reloader: boolean, bundledConfig: string}} config
  */
-export function esbuildDefines({ browser, dev, reloader, bundledConfig, debug = false }) {
+export function esbuildDefines({ browser, dev, reloader, bundledConfig }) {
     return {
         BUILD_TARGET: JSON.stringify(browser),
         BUNDLED_CONFIG_FILE: JSON.stringify(bundledConfig),
         // Developer builds include the devbuilds module for debugging, and
-        // (unless disabled) the auto-reload module. --debug turns on DEBUG
-        // (e.g. logging) for release builds too.
-        DEBUG: String(dev || debug),
+        // (unless disabled) the auto-reload module.
+        DEBUG: String(dev),
         RELOADER: String(reloader),
     };
 }
