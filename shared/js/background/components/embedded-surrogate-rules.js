@@ -3,8 +3,9 @@
  *
  * While the native app has handed surrogates to the extension (see SurrogateRedirectionSetting), its content blocker
  * no longer blocks tracker rules with a surrogate script, and this component redirects those requests to the
- * surrogate scripts bundled with the extension instead. The rules are generated with ddg2dnr from the surrogate subset
- * of the native app's tracker data set (TDS), so that both use the same TDS version.
+ * surrogate scripts bundled with the extension instead. The rules are generated with ddg2dnr from the tracker data the
+ * native app hands to the extension (today, its TDS's trackers with surrogate scripts), so that both use the same TDS
+ * version. Only the surrogate rules are generated: native still blocks those trackers' other rules.
  */
 import browser from 'webextension-polyfill';
 import { generateTdsRuleset } from '@duckduckgo/ddg2dnr/lib/tds';
@@ -52,7 +53,7 @@ function rulesState({ tds, config }) {
 }
 
 /**
- * Tracker Allowlist rules for the trackers in the given (surrogate-only) TDS.
+ * Tracker Allowlist rules for the trackers in the given TDS.
  * Entries for other trackers can't affect a surrogate redirect, so are left out.
  *
  * The native content blocker applies the allowlist entries regardless of the
@@ -60,7 +61,7 @@ function rulesState({ tds, config }) {
  * @param {PrivacyConfiguration | null} config
  *   The privacy configuration.
  * @param {{ trackers: Record<string, object> }} tds
- *   The surrogate subset of the TDS.
+ *   The tracker data from native.
  * @returns {Omit<chrome.declarativeNetRequest.Rule, 'id'>[]}
  */
 export function generateSurrogateAllowlistRules(config, tds) {
@@ -139,15 +140,15 @@ async function isRegexSupported(options) {
 export default class EmbeddedSurrogateRules {
     /**
      * @param {{
-     *  getSurrogateTds: (version: string) => Promise<ResourceResult>;
+     *  getTds: (version: string) => Promise<ResourceResult>;
      *  getConfig: () => Promise<PrivacyConfiguration | null>;
      *  redirectionSetting: RedirectionSetting;
      *  userAllowlist: UserAllowlist;
      *  log?: (message: string) => void;
      * }} options
      */
-    constructor({ getSurrogateTds, getConfig, redirectionSetting, userAllowlist, log = () => {} }) {
-        this.getSurrogateTds = getSurrogateTds;
+    constructor({ getTds, getConfig, redirectionSetting, userAllowlist, log = () => {} }) {
+        this.getTds = getTds;
         this.getConfig = getConfig;
         this.redirectionSetting = redirectionSetting;
         this.userAllowlist = userAllowlist;
@@ -187,7 +188,7 @@ export default class EmbeddedSurrogateRules {
     }
 
     /**
-     * Fetches the surrogate tracker data and the privacy configuration, and if
+     * Fetches the tracker data from native and the privacy configuration, and if
      * either changed, replaces the dynamic rules with ones generated from them.
      * @returns {Promise<void>}
      */
@@ -261,7 +262,7 @@ export default class EmbeddedSurrogateRules {
         // and were made for this config and extension version. Otherwise, the TDS is requested again, as the extension
         // doesn't keep it.
         const rulesCurrent = !(await configRulesNeedUpdate(CONFIG_NAME, rulesState({ tds: installed.tds, config: configVersion })));
-        const result = await this.getSurrogateTds(rulesCurrent ? installed.tds : UNKNOWN_VERSION);
+        const result = await this.getTds(rulesCurrent ? installed.tds : UNKNOWN_VERSION);
         if (!result.updated) {
             return;
         }

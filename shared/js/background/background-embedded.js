@@ -80,7 +80,7 @@ const cpm = new CookiePromptManagement({
 });
 
 const surrogateRules = new EmbeddedSurrogateRules({
-    getSurrogateTds: (version) => embeddedMessaging.getSurrogateTds(version),
+    getTds: (version) => embeddedMessaging.getTds(version),
     getConfig: () => cpmMessaging.refreshRemoteConfig(),
     redirectionSetting: surrogateRedirection,
     userAllowlist,

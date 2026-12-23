@@ -29,17 +29,17 @@ describe('EmbeddedMessaging', () => {
         });
     });
 
-    describe('getSurrogateTds', () => {
+    describe('getTds', () => {
         it('requests the surrogate TDS resource with the given version', async () => {
             const result = { updated: true, version: 'etag-2', data: { trackers: {} } };
             nativeMessaging.request.and.resolveTo(result);
-            expect(await messaging.getSurrogateTds('etag-1')).toEqual(result);
-            expect(nativeMessaging.request).toHaveBeenCalledWith('getResourceIfNew', { name: 'surrogateTds', version: 'etag-1' });
+            expect(await messaging.getTds('etag-1')).toEqual(result);
+            expect(nativeMessaging.request).toHaveBeenCalledWith('getResourceIfNew', { name: 'tds', version: 'etag-1' });
         });
 
         it('treats an empty answer as not updated', async () => {
             nativeMessaging.request.and.resolveTo(undefined);
-            expect(await messaging.getSurrogateTds('etag-1')).toEqual({ updated: false });
+            expect(await messaging.getTds('etag-1')).toEqual({ updated: false });
         });
     });
 });
