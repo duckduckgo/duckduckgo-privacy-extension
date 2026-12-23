@@ -84,7 +84,7 @@ const logsConfig = {
 /**
  * A reply to a content script's autoconsent message. initResp carries a partial config, as the content script fills in
  * the defaults.
- * @typedef {(Omit<import('@duckduckgo/autoconsent').InitResponseMessage, 'config'> & { config: Partial<import('@duckduckgo/autoconsent').Config> })
+ * @typedef {(Omit<import('@duckduckgo/autoconsent').InitResponseMessage, 'config'> & { config: Partial<import('@duckduckgo/autoconsent').Config>, defaults?: Record<string, unknown> })
  *     | import('@duckduckgo/autoconsent').EvalResponseMessage} AutoconsentReply
  */
 
@@ -569,9 +569,9 @@ export default class CookiePromptManagement extends EventTarget {
                     this.firePixel('init', siteRank);
                 }
 
-                const { compactRuleList, ...remoteDefaults } = autoconsentSettings;
+                const { compactRuleList, ...defaults } = autoconsentSettings;
                 /**
-                 * @type {Partial<import('@duckduckgo/autoconsent').Config> & { remoteDefaults: Record<string, unknown> }}
+                 * @type {Partial<import('@duckduckgo/autoconsent').Config>}
                  */
                 const autoconsentConfig = {
                     enabled: isEnabled,
@@ -583,8 +583,6 @@ export default class CookiePromptManagement extends EventTarget {
                     enablePopupMutationObserver: !!settings.featureFlags?.popupMutationObserver,
                     visualTest,
                     logs: logsConfig,
-                    // used for the config keys that are not set above, so new settings need no changes here
-                    remoteDefaults,
                 };
                 const rules = {
                     autoconsent: [],
@@ -610,6 +608,8 @@ export default class CookiePromptManagement extends EventTarget {
                     type: 'initResp',
                     rules,
                     config: autoconsentConfig,
+                    // used for the keys that are not set in config, so new settings need no changes here
+                    defaults,
                 };
             }
             case 'cmpDetected': {

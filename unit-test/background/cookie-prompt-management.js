@@ -654,7 +654,7 @@ describe('CookiePromptManagement', () => {
     });
 
     describe('remote defaults', () => {
-        async function initConfigWithSettings(settings) {
+        async function initRespWithSettings(settings) {
             const mockMessaging = createMockMessaging();
             mockMessaging.refreshRemoteConfig.and.returnValue(
                 Promise.resolve({
@@ -664,22 +664,21 @@ describe('CookiePromptManagement', () => {
             );
             const cpm = new CookiePromptManagement({ cpmMessaging: mockMessaging });
             await cpm.remoteConfigJson;
-            const resp = await messageHandlers.autoconsent({}, makeSender(), { autoconsentPayload: makeInitMessage() });
-            return resp.config;
+            return await messageHandlers.autoconsent({}, makeSender(), { autoconsentPayload: makeInitMessage() });
         }
 
         it('passes the remote settings as defaults, without the rules', async () => {
-            const config = await initConfigWithSettings({
+            const { defaults } = await initRespWithSettings({
                 disabledCMPs: ['some-cmp'],
                 detectMultipleCmps: true,
                 someFutureSetting: { a: 1 },
                 compactRuleList: { v: 1, s: [], r: [] },
             });
-            expect(config.remoteDefaults).toEqual({ disabledCMPs: ['some-cmp'], detectMultipleCmps: true, someFutureSetting: { a: 1 } });
+            expect(defaults).toEqual({ disabledCMPs: ['some-cmp'], detectMultipleCmps: true, someFutureSetting: { a: 1 } });
         });
 
         it('leaves the keys that the remote config can set out of the explicit config', async () => {
-            const config = await initConfigWithSettings({ heuristicPopupSearchTimeout: 250 });
+            const { config, defaults } = await initRespWithSettings({ heuristicPopupSearchTimeout: 250 });
             expect(Object.keys(config).sort()).toEqual([
                 'autoAction',
                 'disabledCmps',
@@ -689,10 +688,9 @@ describe('CookiePromptManagement', () => {
                 'heuristicMode',
                 'isMainWorld',
                 'logs',
-                'remoteDefaults',
                 'visualTest',
             ]);
-            expect(config.remoteDefaults.heuristicPopupSearchTimeout).toBe(250);
+            expect(defaults.heuristicPopupSearchTimeout).toBe(250);
         });
     });
 
