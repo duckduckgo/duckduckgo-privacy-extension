@@ -8,12 +8,8 @@
  * @typedef {{ updated: false } | { updated: true, version: string, data: any }} ResourceResult
  */
 
-/**
- * Name of the getResourceIfNew resource with the part of the native tracker data set (TDS) that the native app wants
- * the extension to enforce with DNR rules. It is in the TDS format, and comes from the TDS native compiled its content
- * blocker from.
- */
-export const TDS_RESOURCE = 'tds';
+/** getResourceIfNew resource with the trackers native hands to the extension, in TDS format (not the extension's own TDS). */
+export const NATIVE_TDS_RESOURCE = 'tds';
 
 export class EmbeddedMessaging {
     /**
@@ -40,12 +36,12 @@ export class EmbeddedMessaging {
     }
 
     /**
-     * The tracker data native hands to the extension (see TDS_RESOURCE), if its version differs from `version`.
+     * The tracker data native hands to the extension (see NATIVE_TDS_RESOURCE), if its version differs from `version`.
      * @param {string} version - the version the caller already has
      * @returns {Promise<ResourceResult>}
      */
-    async getTds(version) {
-        const result = await this.nativeMessaging.request('getResourceIfNew', { name: TDS_RESOURCE, version });
+    async getNativeTds(version) {
+        const result = await this.nativeMessaging.request('getResourceIfNew', { name: NATIVE_TDS_RESOURCE, version });
         return result ?? { updated: false };
     }
 }

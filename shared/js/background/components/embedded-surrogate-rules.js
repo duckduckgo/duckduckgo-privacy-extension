@@ -140,15 +140,15 @@ async function isRegexSupported(options) {
 export default class EmbeddedSurrogateRules {
     /**
      * @param {{
-     *  getTds: (version: string) => Promise<ResourceResult>;
+     *  getNativeTds: (version: string) => Promise<ResourceResult>;
      *  getConfig: () => Promise<PrivacyConfiguration | null>;
      *  redirectionSetting: RedirectionSetting;
      *  userAllowlist: UserAllowlist;
      *  log?: (message: string) => void;
      * }} options
      */
-    constructor({ getTds, getConfig, redirectionSetting, userAllowlist, log = () => {} }) {
-        this.getTds = getTds;
+    constructor({ getNativeTds, getConfig, redirectionSetting, userAllowlist, log = () => {} }) {
+        this.getNativeTds = getNativeTds;
         this.getConfig = getConfig;
         this.redirectionSetting = redirectionSetting;
         this.userAllowlist = userAllowlist;
@@ -262,7 +262,7 @@ export default class EmbeddedSurrogateRules {
         // and were made for this config and extension version. Otherwise, the TDS is requested again, as the extension
         // doesn't keep it.
         const rulesCurrent = !(await configRulesNeedUpdate(CONFIG_NAME, rulesState({ tds: installed.tds, config: configVersion })));
-        const result = await this.getTds(rulesCurrent ? installed.tds : UNKNOWN_VERSION);
+        const result = await this.getNativeTds(rulesCurrent ? installed.tds : UNKNOWN_VERSION);
         if (!result.updated) {
             return;
         }
