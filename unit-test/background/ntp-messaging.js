@@ -67,15 +67,26 @@ describe('NTPMessaging component', () => {
     const PROTECTIONS = 'ddg.new_tab_page.protections_report.visible';
     const DUCK_AI = 'ddg.new_tab_page.search.duck_ai.visible';
     const THEME = 'browser.theme.color_scheme2';
+    const BACKGROUND = 'ddg.new_tab_page.background';
+    const USER_COLOR = 'ddg.new_tab_page.user_color';
 
     /**
-     * Stands in for chrome.settingsPrivate over the prefs for the theme, Sections
+     * Stands in for chrome.settingsPrivate over the prefs for the theme, background, Sections
      * and Duck.ai choice the browser keeps. Like the browser, it refuses any other
      * pref and a value of the wrong type.
      */
     function fakeSettingsPrivate() {
         /** @type {Record<string, unknown>} */
-        const prefs = { [SEARCH]: true, [FAVORITES]: true, [PROTECTIONS]: true, [DUCK_AI]: true, [THEME]: 0 };
+        const prefs = {
+            [SEARCH]: true,
+            [FAVORITES]: true,
+            [PROTECTIONS]: true,
+            [DUCK_AI]: true,
+            [THEME]: 0,
+            // Empty until one is picked.
+            [BACKGROUND]: {},
+            [USER_COLOR]: '',
+        };
         /** @type {((prefs: {key: string, value: unknown}[]) => void)[]} */
         const listeners = [];
         const fake = {
@@ -174,7 +185,7 @@ describe('NTPMessaging component', () => {
             { id: 'favorites', visibility: 'visible' },
             { id: 'protections', visibility: 'visible' },
         ]);
-        // The browser stores only the theme; the rest are the page's defaults.
+        // No background or custom color is picked yet, and images are not supported.
         expect(result.customizer).toEqual({ theme: 'dark', userColor: null, background: { kind: 'default' }, userImages: [] });
         expect(result.settings).toEqual({ customizerDrawer: { state: 'enabled', autoOpen: true } });
         expect(result.platform).toEqual({ name: 'windows' });
@@ -237,6 +248,128 @@ describe('NTPMessaging component', () => {
         expect(pushed).toEqual([]);
         await settle();
         expect(pushed.map((msg) => [msg.subscriptionName, msg.params])).toEqual([['customizer_onThemeUpdate', { theme: 'dark' }]]);
+    });
+
+    describe('background', () => {
+        it('answers initialSetup with the background and custom color the browser keeps', async () => {
+            await chrome.settingsPrivate.setPref(BACKGROUND, { kind: 'gradient', value: 'gradient02.01' });
+            await chrome.settingsPrivate.setPref(USER_COLOR, '#17afa8');
+
+            const result = await ntpMessaging.handleRequest('initialSetup', undefined, createTabPort());
+
+            expect(result.customizer.background).toEqual({ kind: 'gradient', value: 'gradient02.01' });
+            expect(result.customizer.userColor).toEqual({ kind: 'hex', value: '#17afa8' });
+        });
+
+        it("sends a new color or gradient to the browser, leaving the pages to the browser's report", async () => {
+            const sender = createTabPort();
+
+            // @ts-ignore - fake port
+            await ntpMessaging.onMessage(
+                notificationMessage('customizer_setBackground', { background: { kind: 'color', value: 'color05' } }),
+                sender,
+            );
+
+            // The custom color is left as it is.
+            expect(chrome.settingsPrivate.setPref).toHaveBeenCalledOnceWith(BACKGROUND, { kind: 'color', value: 'color05' });
+            expect(pushed).toEqual([]);
+            await settle();
+            expect(pushed.map((msg) => [msg.subscriptionName, msg.params])).toEqual([
+                ['customizer_onBackgroundUpdate', { background: { kind: 'color', value: 'color05' } }],
+            ]);
+        });
+
+        it('keeps a custom color as the one the page offers again', async () => {
+            // @ts-ignore - fake port
+            await ntpMessaging.onMessage(
+                notificationMessage('customizer_setBackground', { background: { kind: 'hex', value: '#17afa8' } }),
+                createTabPort(),
+            );
+
+            expect(chrome.settingsPrivate.setPref.calls.allArgs()).toEqual([
+                [BACKGROUND, { kind: 'hex', value: '#17afa8' }],
+                [USER_COLOR, '#17afa8'],
+            ]);
+            await settle();
+            expect(pushed.map((msg) => [msg.subscriptionName, msg.params])).toEqual([
+                ['customizer_onBackgroundUpdate', { background: { kind: 'hex', value: '#17afa8' } }],
+                ['customizer_onColorUpdate', { userColor: { kind: 'hex', value: '#17afa8' } }],
+            ]);
+        });
+
+        it('sends the default back to the browser', async () => {
+            await chrome.settingsPrivate.setPref(BACKGROUND, { kind: 'color', value: 'color05' });
+
+            // @ts-ignore - fake port
+            await ntpMessaging.onMessage(
+                notificationMessage('customizer_setBackground', { background: { kind: 'default' } }),
+                createTabPort(),
+            );
+
+            expect(chrome.settingsPrivate.setPref).toHaveBeenCalledWith(BACKGROUND, { kind: 'default' });
+            expect((await ntpMessaging.handleRequest('initialSetup', undefined, createTabPort())).customizer.background).toEqual({
+                kind: 'default',
+            });
+        });
+
+        it('sends only the sender the background and custom color the browser keeps, when it refuses a background', async () => {
+            await chrome.settingsPrivate.setPref(BACKGROUND, { kind: 'color', value: 'color05' });
+            await chrome.settingsPrivate.setPref(USER_COLOR, '#17afa8');
+            await settle();
+            pushed = [];
+            const sender = createTabPort();
+            const consoleError = spyOn(console, 'error');
+            chrome.settingsPrivate.setPref.and.resolveTo(false);
+
+            // @ts-ignore - fake port
+            await ntpMessaging.onMessage(
+                notificationMessage('customizer_setBackground', { background: { kind: 'hex', value: '#000000' } }),
+                sender,
+            );
+            await settle();
+
+            expect(consoleError).toHaveBeenCalledOnceWith(
+                'NTP customizer_setBackground failed:',
+                jasmine.objectContaining({ message: `the browser refused ${BACKGROUND}` }),
+            );
+            expect(sender.posted.map(({ subscriptionName, params }) => [subscriptionName, params])).toEqual([
+                ['customizer_onBackgroundUpdate', { background: { kind: 'color', value: 'color05' } }],
+                ['customizer_onColorUpdate', { userColor: { kind: 'hex', value: '#17afa8' } }],
+            ]);
+            expect(pushed).toEqual([]);
+        });
+
+        it('still sets up the page, with the default background and no custom color, on a browser without their prefs', async () => {
+            const getPref = chrome.settingsPrivate.getPref;
+            chrome.settingsPrivate.getPref = async (name) => {
+                if (name === BACKGROUND || name === USER_COLOR) {
+                    throw new Error(`Pref ${name} does not exist`);
+                }
+                return getPref(name);
+            };
+            const consoleWarn = spyOn(console, 'warn');
+
+            const result = await ntpMessaging.handleRequest('initialSetup', undefined, createTabPort());
+
+            expect(result.customizer.background).toEqual({ kind: 'default' });
+            expect(result.customizer.userColor).toBeNull();
+            expect(consoleWarn).toHaveBeenCalledWith('NTP background unknown, showing the default:', jasmine.any(Error));
+            expect(consoleWarn).toHaveBeenCalledWith('NTP custom color unknown, offering none:', jasmine.any(Error));
+        });
+
+        it("shows the default for a color or gradient the page doesn't have", async () => {
+            for (const background of [
+                { kind: 'color', value: 'color20' },
+                { kind: 'gradient', value: 'gradient08' },
+                { kind: 'color', value: 'toString' },
+            ]) {
+                await chrome.settingsPrivate.setPref(BACKGROUND, background);
+
+                const result = await ntpMessaging.handleRequest('initialSetup', undefined, createTabPort());
+
+                expect(result.customizer.background).withContext(background.value).toEqual({ kind: 'default' });
+            }
+        });
     });
 
     it('sends every open page the changes the browser reports, made anywhere', async () => {
