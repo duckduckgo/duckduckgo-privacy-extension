@@ -31,6 +31,7 @@ import { settleAll } from './lib/run.mjs';
 import { generateSmarterEncryptionRules } from './lib/smarterEncryption.mjs';
 import { compileStyles } from './lib/styles.mjs';
 import { writeSurrogatesList } from './lib/surrogates.mjs';
+import { writeTrackerData } from './lib/trackerData.mjs';
 
 const USAGE = `Usage: node scripts/build-tools/build.mjs ${TARGET_USAGE} [--clean] [--watch] [--no-reloader]`;
 
@@ -72,6 +73,9 @@ async function build(config) {
             writeSurrogatesList(config);
             buildInjectScript(config);
             steps.push(copyFonts(config));
+        }
+        if (config.browser === 'chromium-embedded' && !config.dev) {
+            steps.push(writeTrackerData(config.out.dataBundled));
         }
         if (config.smarterEncryption) {
             steps.push(generateSmarterEncryptionRules(config));
