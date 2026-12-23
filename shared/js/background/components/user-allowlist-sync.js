@@ -35,14 +35,17 @@ export const ALLOWLIST_VERSION_SETTING = 'userAllowlistVersion';
  * the extension also pulls the list, sending the version it holds so native answers with the list only when it
  * differs. That covers changes made while the extension was not loaded, or before an app restart. Both the list and
  * its version are kept in settings, which persist across background restarts.
+ *
+ * Dispatches a `change` event each time the allowlist changes.
  */
-export class UserAllowlistSync {
+export class UserAllowlistSync extends EventTarget {
     /**
      * @param {NativeMessagingInterface} nativeMessaging - messaging for the native `userAllowlist` feature
      * @param {object} [options]
      * @param {SettingsApi} [options.settingsApi] - defaults to the extension's settings
      */
     constructor(nativeMessaging, { settingsApi = settings } = {}) {
+        super();
         this.nativeMessaging = nativeMessaging;
         this._settings = settingsApi;
         /** Counts received change events, so a pull that started before one can't overwrite it. */
@@ -102,6 +105,7 @@ export class UserAllowlistSync {
         }
         this._settings.updateSetting(ALLOWLIST_SETTING, allowlist);
         this._settings.updateSetting(ALLOWLIST_VERSION_SETTING, result.version);
+        this.dispatchEvent(new Event('change'));
     }
 
     /** @returns {string[]} */

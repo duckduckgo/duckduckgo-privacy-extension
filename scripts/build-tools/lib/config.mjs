@@ -62,7 +62,7 @@ const CONTENT_SCOPE_SCRIPTS_BUILDS = { chrome: 'chrome-mv3', firefox: 'firefox' 
 /**
  * @typedef {object} BrowserProfile
  * @property {'chrome'|'firefox'} platform Chrome-like or Firefox, for platform-specific dependencies.
- * @property {boolean} ui Ships the shared pages, dashboard, styles, fonts and surrogates.
+ * @property {boolean} ui Ships the shared pages, dashboard, styles and fonts.
  * @property {boolean} autofill Ships the autofill assets.
  * @property {boolean} smarterEncryption Bundles Smarter Encryption declarativeNetRequest rules.
  * @property {boolean} [ntp] Ships the New Tab Page.

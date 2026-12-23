@@ -1,26 +1,8 @@
 import settings from './settings';
 
-import { USER_ALLOWLISTED_PRIORITY } from '@duckduckgo/ddg2dnr/lib/rulePriorities';
-
 import { updateExtensionConfigRules, updateCombinedConfigBlocklistRules } from './dnr-config-rulesets';
 
-import { USER_ALLOWLIST_RULE_ID, findExistingDynamicRule } from './dnr-utils';
-import { generateDNRRule } from '@duckduckgo/ddg2dnr/lib/utils';
-
-/**
- * Normalize and validate the given untrusted domain (e.g. from user input).
- * Returns the normalized domain, or null should the domain be considered
- * invalid.
- * @param {string} domain
- * @return {null|string}
- */
-function normalizeUntrustedDomain(domain) {
-    try {
-        return new URL('https://' + domain).hostname;
-    } catch (e) {
-        return null;
-    }
-}
+import { USER_ALLOWLIST_RULE_ID, findExistingDynamicRule, generateUserAllowlistRule, normalizeUntrustedDomain } from './dnr-utils';
 
 /**
  * Update the user allowlisting declarativeNetRequest rule to ensure the correct
@@ -29,24 +11,10 @@ function normalizeUntrustedDomain(domain) {
  * @return {Promise}
  */
 async function updateUserAllowlistRule(allowlistedDomains) {
-    const addRules = [];
-    const removeRuleIds = [USER_ALLOWLIST_RULE_ID];
-
-    if (allowlistedDomains.length > 0) {
-        addRules.push(
-            generateDNRRule({
-                id: USER_ALLOWLIST_RULE_ID,
-                priority: USER_ALLOWLISTED_PRIORITY,
-                actionType: 'allowAllRequests',
-                resourceTypes: ['main_frame'],
-                requestDomains: allowlistedDomains,
-            }),
-        );
-    }
-
+    const rule = generateUserAllowlistRule(allowlistedDomains);
     await chrome.declarativeNetRequest.updateDynamicRules({
-        removeRuleIds,
-        addRules,
+        removeRuleIds: [USER_ALLOWLIST_RULE_ID],
+        addRules: rule ? [rule] : [],
     });
 }
 

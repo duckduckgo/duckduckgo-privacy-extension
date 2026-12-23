@@ -35,10 +35,23 @@
         "storage",
         "tabs",
         "webNavigation",
-        "nativeMessaging"
+        "nativeMessaging",
+        "declarativeNetRequest",
+        "declarativeNetRequestFeedback",
+        "declarativeNetRequestWithHostAccess"
     ],
     "host_permissions": [
         "*://*/*"
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "/web_accessible_resources/*"
+            ],
+            "matches": [
+                "<all_urls>"
+            ]
+        }
     ],
     "browser_specific_settings": {
         "duckduckgo": {

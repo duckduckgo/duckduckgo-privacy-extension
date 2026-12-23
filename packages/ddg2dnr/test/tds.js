@@ -1386,6 +1386,77 @@ describe('generateTdsRuleset', () => {
         });
     });
 
+    describe('surrogatesOnly option', () => {
+        const generate = (blockList, surrogatesOnly) =>
+            generateTdsRuleset(blockList, supportedSurrogateScripts, '/', isRegexSupportedTrue, 1, { surrogatesOnly });
+        const withoutId = ({ id, ...rule }) => rule;
+
+        function surrogateBlockList() {
+            const blockList = emptyBlockList();
+            addDomain(
+                blockList,
+                'block.invalid',
+                'Block entity',
+                'block',
+                [
+                    { rule: 'block\\.invalid\\/plain\\.js' },
+                    { rule: 'block\\.invalid\\/ignored\\.js', action: 'ignore' },
+                    { rule: 'block\\.invalid\\/ctl\\.js', surrogate: 'supported.js', action: 'block-ctl-fb' },
+                    {
+                        rule: 'block\\.invalid\\/options\\.js',
+                        surrogate: 'supported.js',
+                        options: { domains: ['option.invalid'], types: ['script'] },
+                    },
+                    {
+                        rule: 'block\\.invalid\\/exceptions\\.js',
+                        surrogate: 'supported2.js',
+                        exceptions: { domains: ['exception.invalid'] },
+                    },
+                    { rule: 'block\\.invalid\\/unsupported\\.js', surrogate: 'not-supported.js' },
+                ].reverse(),
+            );
+            addDomain(blockList, 'ignore.invalid', 'Ignore entity', 'ignore', [
+                { rule: 'ignore\\.invalid\\/plain\\.js' },
+                { rule: 'ignore\\.invalid\\/surrogate\\.js', surrogate: 'supported.js' },
+            ]);
+            return blockList;
+        }
+
+        it('should only generate surrogate redirects, their exceptions and blocks for unsupported surrogates', async () => {
+            const { ruleset } = await generate(surrogateBlockList(), true);
+            const summary = ruleset
+                .map(({ action, condition }) => [action.type, condition.urlFilter, condition.initiatorDomains || null])
+                .sort((a, b) => `${a[1]} ${a[0]}`.localeCompare(`${b[1]} ${b[0]}`));
+
+            // No default block rule, no non-surrogate rules and no click-to-load rules.
+            assert.deepEqual(summary, [
+                ['allow', '||block.invalid/exceptions.js', ['exception.invalid']],
+                ['redirect', '||block.invalid/exceptions.js', null],
+                ['redirect', '||block.invalid/options.js', ['option.invalid']],
+                ['block', '||block.invalid/unsupported.js', null],
+                ['redirect', '||ignore.invalid/surrogate.js', null],
+            ]);
+        });
+
+        it('should generate the same rules as a full ruleset for surrogate rules', async () => {
+            const full = await generate(surrogateBlockList(), false);
+            const surrogatesOnly = await generate(surrogateBlockList(), true);
+
+            const fullSurrogateRules = full.ruleset.filter(
+                ({ condition }) => condition.urlFilter && /(options|exceptions|unsupported|surrogate)\.js$/.test(condition.urlFilter),
+            );
+            assert.deepEqual(surrogatesOnly.ruleset.map(withoutId), fullSurrogateRules.map(withoutId));
+        });
+
+        it('should label redirects as surrogate script matches', async () => {
+            const { ruleset, matchDetailsByRuleId } = await generate(surrogateBlockList(), true);
+            for (const rule of ruleset) {
+                const expectedType = rule.action.type === 'redirect' ? 'surrogateScript' : 'trackerBlocking';
+                assert.equal(matchDetailsByRuleId[rule.id].type, expectedType);
+            }
+        });
+    });
+
     it('should ignore rules with an unknown action', async () => {
         const randAction = () => Math.random().toString();
 

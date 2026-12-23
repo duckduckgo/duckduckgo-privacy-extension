@@ -6,73 +6,11 @@ import { isFeatureEnabled } from './utils';
 import { ensureGPCHeaderRule } from './dnr-gpc';
 import { ensureServiceWorkerInitiatedRequestExceptions } from './dnr-service-worker-initiated';
 import { getDenylistedDomains } from './dnr-user-allowlist';
-import { findExistingDynamicRule, SETTING_PREFIX, ruleIdRangeByConfigName } from './dnr-utils';
+import { ruleIdRangeByConfigName } from './dnr-utils';
+import { configRulesNeedUpdate, getConfigRulesState, updateConfigRules } from './dnr-config-rules-state';
 import { generateExtensionConfigurationRuleset } from '@duckduckgo/ddg2dnr/lib/extensionConfiguration';
 import { generateTdsRuleset } from '@duckduckgo/ddg2dnr/lib/tds';
-import { generateDNRRule } from '@duckduckgo/ddg2dnr/lib/utils';
 import { generateCombinedConfigBlocklistRuleset } from '@duckduckgo/ddg2dnr/lib/combined';
-
-/**
- * A dummy etag rule is saved with the declarativeNetRequest rules generated for
- * each configuration. That way, a consistent extension state (between tds
- * configurations, extension settings and declarativeNetRequest rules) can be
- * ensured.
- * @param {number} id
- * @param {string} etag
- * @returns {chrome.declarativeNetRequest.Rule}
- */
-function generateEtagRule(id, etag) {
-    return generateDNRRule({
-        id,
-        priority: 1,
-        actionType: 'allow',
-        urlFilter: etag,
-        requestDomains: ['etag.invalid'],
-    });
-}
-
-/**
- * Check if the declarativeNetRequest rules for a configuration need to be
- * updated. Returns true if so, false if they are already up to date.
- * @param {string} configName
- * @param {Object} expectedState
- * @returns {Promise<boolean>}
- */
-async function configRulesNeedUpdate(configName, expectedState) {
-    const settingName = SETTING_PREFIX + configName;
-    const settingValue = settings.getSetting(settingName);
-
-    // No setting saved for the configuration yet, this is likely the first time
-    // it has been updated - rules definitely need to be updated.
-    if (!settingValue) {
-        return true;
-    }
-
-    // To be sure the rules are up to date, there must be an expected etag.
-    if (!expectedState.etag) {
-        return true;
-    }
-
-    // If any of the setting values aren't as expected, the rules could be out
-    // of date.
-    for (const [key, value] of Object.entries(expectedState)) {
-        if (settingValue[key] !== value) {
-            return true;
-        }
-    }
-
-    // Find the etag rule for this configuration.
-    const [etagRuleId] = ruleIdRangeByConfigName[configName];
-    const existingEtagRule = await findExistingDynamicRule(etagRuleId);
-
-    // If none exists, the rules definitely need to be updated.
-    if (!existingEtagRule) {
-        return true;
-    }
-
-    // Otherwise, the rules only need be updated if the etags no longer match.
-    return existingEtagRule.condition.urlFilter !== expectedState.etag;
-}
 
 /**
  * Utility function that takes the extension config, and returns a minimal
@@ -93,67 +31,6 @@ function minimalConfig({ unprotectedTemporary, features }) {
     }
 
     return result;
-}
-
-/**
- * Update the declarativeNetRequest rules and corresponding state in settings
- * for a configuration.
- * @param {string} configName
- * @param {Object} latestState
- * @param {chrome.declarativeNetRequest.Rule[]} rules
- * @param {Object} matchDetailsByRuleId
- * @returns {Promise<void>}
- */
-async function updateConfigRules(configName, latestState, rules, matchDetailsByRuleId) {
-    const [ruleIdStart, ruleIdEnd] = ruleIdRangeByConfigName[configName];
-    const etagRuleId = ruleIdStart;
-    const maxNumberOfRules = ruleIdEnd - ruleIdStart;
-
-    const { etag } = latestState;
-
-    if (!rules) {
-        console.error('No declarativeNetRequest rules generated for configuration: ', configName, '(Etag: ', etag, ')');
-        return;
-    }
-
-    // Add the new etag rule.
-    rules.push(generateEtagRule(etagRuleId, etag));
-
-    if (rules.length > maxNumberOfRules) {
-        console.error(
-            'Too many declarativeNetRequest rules generated for configuration: ',
-            configName,
-            '(Etag: ',
-            etag,
-            ', Rules generated: ',
-            rules.length,
-            ')',
-        );
-        return;
-    }
-
-    // Ensure any existing rules for the configuration are removed.
-    const removeRuleIds = [];
-    for (let i = ruleIdStart; i <= ruleIdEnd; i++) {
-        removeRuleIds.push(i);
-    }
-
-    // Install the updated rules.
-    await chrome.declarativeNetRequest.updateDynamicRules({
-        removeRuleIds,
-        addRules: rules,
-    });
-
-    // Then update the setting entry.
-    const settingName = SETTING_PREFIX + configName;
-    const settingValue = {
-        matchDetailsByRuleId,
-    };
-    for (const key of Object.keys(latestState)) {
-        settingValue[key] = latestState[key];
-    }
-
-    settings.updateSetting(settingName, settingValue);
 }
 
 /**
@@ -180,8 +57,7 @@ export async function updateExtensionConfigRules(etag = null, configValue = null
     }
 
     if (!etag) {
-        const settingName = SETTING_PREFIX + 'config';
-        const settingValue = settings.getSetting(settingName);
+        const settingValue = getConfigRulesState('config');
         if (!settingValue?.etag) {
             // Should not be possible, but if the etag is unknown at this point
             // there's not much that can be done.

@@ -38,6 +38,8 @@ export function copyStaticFiles({
         fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 4));
     }
 
+    copyEntries(SURROGATES_DIR, out.surrogates);
+
     if (!ui) {
         return;
     }
@@ -49,7 +51,6 @@ export function copyStaticFiles({
     copy('shared/data', out.data, (source) => !dataExcludes.includes(path.basename(source)));
     copyEntries(DASHBOARD_DIR, out.dashboard);
     copyEntries('shared/js/content-scripts', out.contentScripts, isJs);
-    copyEntries(SURROGATES_DIR, out.surrogates);
 
     if (autofill) {
         copy(`${AUTOFILL_DIR}/autofill.css`, `${out.css}/autofill.css`);

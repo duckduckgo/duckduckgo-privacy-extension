@@ -68,8 +68,8 @@ async function build(config) {
     const steps = [bundleJs(config), compileStyles(config)];
     try {
         copyStaticFiles(config);
+        writeSurrogatesList(config);
         if (config.ui) {
-            writeSurrogatesList(config);
             buildInjectScript(config);
             steps.push(copyFonts(config));
         }

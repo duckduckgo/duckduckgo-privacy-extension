@@ -187,6 +187,7 @@ async function generateDNRRulesForTrackerEntry(
     isRegexSupported,
     surrogatePathPrefix,
     supportedSurrogateScripts,
+    surrogatesOnly = false,
 ) {
     const dnrRules = [];
 
@@ -204,15 +205,18 @@ async function generateDNRRulesForTrackerEntry(
     const trackerEntryRules = trackerEntry.rules || [];
 
     // Create the declarativeNetRequest rule for the tracker entry's default
-    // action.
-    dnrRules.push(
-        generateDNRRule({
-            priority,
-            actionType: defaultAction,
-            requestDomains,
-            excludedInitiatorDomains,
-        }),
-    );
+    // action. In surrogates-only mode, blocking is done elsewhere (e.g. by the
+    // native content blocker), so only the surrogate rules are generated.
+    if (!surrogatesOnly) {
+        dnrRules.push(
+            generateDNRRule({
+                priority,
+                actionType: defaultAction,
+                requestDomains,
+                excludedInitiatorDomains,
+            }),
+        );
+    }
 
     const matchCnames = requestDomains.length > 1;
 
@@ -278,6 +282,12 @@ async function generateDNRRulesForTrackerEntry(
 
         priority += TRACKER_RULE_PRIORITY_INCREMENT;
 
+        // Skipped only after the priority increment, so that surrogate rules
+        // get the same priorities as in a full ruleset.
+        if (surrogatesOnly && !surrogate) {
+            continue;
+        }
+
         // Handle tracker entry rules with 'options'. These rules turn blocking on
         // only for listed domains and types.
         let initiatorDomains = null;
@@ -323,7 +333,9 @@ async function generateDNRRulesForTrackerEntry(
         }
     }
 
-    return removeRedundantDNRRules(dnrRules);
+    // Redundancy is judged against the default action rule (the first rule),
+    // which isn't generated in surrogates-only mode.
+    return surrogatesOnly ? dnrRules : removeRedundantDNRRules(dnrRules);
 }
 
 function finalizeDNRRulesAndLookup(startingRuleId, dnrRules) {
@@ -439,9 +451,22 @@ function finalizeDNRRulesAndLookup(startingRuleId, dnrRules) {
  * @param {number} [startingRuleId = 1]
  *   Rule ID for the generated declarativeNetRequest rules to start from. Rule
  *   IDs are incremented sequentially from the starting point.
+ * @param {object} [options]
+ * @param {boolean} [options.surrogatesOnly = false]
+ *   Only generate the rules for tracker entry rules with a surrogate script:
+ *   the redirect (or block, for unsupported surrogate scripts) and its
+ *   exceptions. Use when other tracker blocking is done elsewhere, e.g. by a
+ *   native content blocker that no longer blocks surrogate rules.
  * @return {Promise<generateTdsRulesetResult>}
  */
-async function generateTdsRuleset(tds, supportedSurrogateScripts, surrogatePathPrefix, isRegexSupported, startingRuleId = 1) {
+async function generateTdsRuleset(
+    tds,
+    supportedSurrogateScripts,
+    surrogatePathPrefix,
+    isRegexSupported,
+    startingRuleId = 1,
+    { surrogatesOnly = false } = {},
+) {
     if (
         typeof tds !== 'object' ||
         typeof tds.cnames !== 'object' ||
@@ -482,6 +507,7 @@ async function generateTdsRuleset(tds, supportedSurrogateScripts, surrogatePathP
             isRegexSupported,
             surrogatePathPrefix,
             supportedSurrogateScripts,
+            surrogatesOnly,
         );
 
         for (const rule of trackerRules) {
