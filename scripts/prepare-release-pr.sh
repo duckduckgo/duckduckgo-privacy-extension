@@ -8,7 +8,7 @@ set -ex
 # Update version and bundled config
 npm run install-ci
 npm run bundle-config
-VERSION=$(node scripts/bumpVersion.js $1)
+VERSION=$(node scripts/bumpVersion.js "$1")
 
 # Create release commit
 git checkout -b release/$VERSION
