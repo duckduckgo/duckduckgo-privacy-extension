@@ -114,6 +114,14 @@ const PREF_UPDATES = {
 // The parts of the customizer the browser does not store: images the user adds are not supported.
 const DEFAULT_CUSTOMIZER = { userImages: [] };
 const DEFAULT_BACKGROUND = { kind: 'default' };
+// The browser's event for each kind of background picked, which it sends a pixel for.
+/** @type {Record<string, string>} */
+const BACKGROUND_PICKED_EVENTS = {
+    default: 'ntp_background_reset',
+    color: 'ntp_background_selected_solid_color',
+    hex: 'ntp_background_selected_solid_color',
+    gradient: 'ntp_background_selected_gradient',
+};
 const DEFAULT_FAVORITES_CONFIG = { expansion: 'expanded' };
 const DEFAULT_PROTECTIONS_CONFIG = { expansion: 'expanded', feed: 'privacy-stats' };
 
@@ -868,6 +876,24 @@ async function setBackground(background) {
     await setPref(BACKGROUND_PREF, background);
     if (background?.kind === 'hex') {
         await setPref(USER_COLOR_PREF, background.value);
+    }
+    await reportBackgroundPicked(background.kind);
+}
+
+/**
+ * Tells the browser a background was picked, for the pixel it sends, as on Windows:
+ * one for a color, custom ones included, one for a gradient and one for the default.
+ * Reported with no tab, so each pick counts, the same one again included.
+ * @param {string} kind - the kind of background picked, which the browser accepted
+ */
+async function reportBackgroundPicked(kind) {
+    const event = BACKGROUND_PICKED_EVENTS[kind];
+    if (!event) return;
+    try {
+        await ddgApi().reportEvent(event);
+    } catch (e) {
+        // The background is set all the same.
+        console.warn(`NTP ${event} not reported:`, e);
     }
 }
 

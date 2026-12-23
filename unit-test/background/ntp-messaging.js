@@ -148,6 +148,7 @@ describe('NTPMessaging component', () => {
             onFavoritesChanged: { addListener: (listener) => changedListeners.push(listener) },
             onBurnStarted: { addListener() {} },
             isNewTabPageCustomizerRequested: jasmine.createSpy('isNewTabPageCustomizerRequested').and.resolveTo(false),
+            reportEvent: jasmine.createSpy('reportEvent').and.resolveTo(),
         };
         chrome.settingsPrivate = fakeSettingsPrivate();
         settings = new MockSettings();
@@ -369,6 +370,60 @@ describe('NTPMessaging component', () => {
 
                 expect(result.customizer.background).withContext(background.value).toEqual({ kind: 'default' });
             }
+        });
+
+        it('reports each background picked to the browser, for its pixel, every time', async () => {
+            for (const background of [
+                { kind: 'color', value: 'color05' },
+                { kind: 'hex', value: '#17afa8' },
+                { kind: 'gradient', value: 'gradient02.01' },
+                { kind: 'gradient', value: 'gradient02.01' },
+                { kind: 'default' },
+            ]) {
+                // @ts-ignore - fake port
+                await ntpMessaging.onMessage(notificationMessage('customizer_setBackground', { background }), createTabPort());
+            }
+
+            // With no tab, so the browser counts the same pick twice.
+            expect(chrome.ddg.reportEvent.calls.allArgs()).toEqual([
+                ['ntp_background_selected_solid_color'],
+                ['ntp_background_selected_solid_color'],
+                ['ntp_background_selected_gradient'],
+                ['ntp_background_selected_gradient'],
+                ['ntp_background_reset'],
+            ]);
+        });
+
+        it('reports no background the browser refuses', async () => {
+            spyOn(console, 'error');
+            chrome.settingsPrivate.setPref.and.resolveTo(false);
+
+            // @ts-ignore - fake port
+            await ntpMessaging.onMessage(
+                notificationMessage('customizer_setBackground', { background: { kind: 'color', value: 'color05' } }),
+                createTabPort(),
+            );
+
+            expect(chrome.ddg.reportEvent).not.toHaveBeenCalled();
+        });
+
+        it('keeps the background picked when the browser cannot take its report', async () => {
+            chrome.ddg.reportEvent.and.rejectWith(new Error('chrome.ddg.reportEvent is unavailable'));
+            const consoleWarn = spyOn(console, 'warn');
+            const consoleError = spyOn(console, 'error');
+            const sender = createTabPort();
+
+            // @ts-ignore - fake port
+            await ntpMessaging.onMessage(
+                notificationMessage('customizer_setBackground', { background: { kind: 'color', value: 'color05' } }),
+                sender,
+            );
+
+            expect(consoleWarn).toHaveBeenCalledWith('NTP ntp_background_selected_solid_color not reported:', jasmine.any(Error));
+            expect(consoleError).not.toHaveBeenCalled();
+            // Not undone on the page.
+            expect(sender.posted).toEqual([]);
+            expect((await chrome.settingsPrivate.getPref(BACKGROUND)).value).toEqual({ kind: 'color', value: 'color05' });
         });
     });
 
