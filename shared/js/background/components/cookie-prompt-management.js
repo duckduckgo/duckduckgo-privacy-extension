@@ -81,22 +81,10 @@ const logsConfig = {
     waits: !!DEBUG,
 };
 
-const DEFAULT_HEURISTIC_POPUP_SEARCH_TIMEOUT = 100;
-
-/**
- * Reads the heuristic popup search budget (in ms) from the autoconsent remote config settings.
- * @param {object | undefined} autoconsentSettings
- * @returns {number}
- */
-function getHeuristicPopupSearchTimeout(autoconsentSettings) {
-    const timeout = /** @type {{ heuristicPopupSearchTimeout?: unknown } | undefined} */ (autoconsentSettings)?.heuristicPopupSearchTimeout;
-    return typeof timeout === 'number' && Number.isInteger(timeout) && timeout > 0 ? timeout : DEFAULT_HEURISTIC_POPUP_SEARCH_TIMEOUT;
-}
-
 /**
  * A reply to a content script's autoconsent message. initResp carries a partial config, as the content script fills in
  * the defaults.
- * @typedef {(Omit<import('@duckduckgo/autoconsent').InitResponseMessage, 'config'> & { config: Partial<import('@duckduckgo/autoconsent').Config> })
+ * @typedef {(Omit<import('@duckduckgo/autoconsent').InitResponseMessage, 'config'> & { config: Partial<import('@duckduckgo/autoconsent').Config>, defaults?: Record<string, unknown> })
  *     | import('@duckduckgo/autoconsent').EvalResponseMessage} AutoconsentReply
  */
 
@@ -581,28 +569,21 @@ export default class CookiePromptManagement extends EventTarget {
                     this.firePixel('init', siteRank);
                 }
 
+                const { compactRuleList, ...defaults } = autoconsentSettings;
                 /**
                  * @type {Partial<import('@duckduckgo/autoconsent').Config>}
                  */
                 const autoconsentConfig = {
                     enabled: isEnabled,
                     autoAction,
-                    detectRetries: 20,
                     isMainWorld: false,
                     disabledCmps: autoconsentSettings.disabledCMPs || [],
-                    enablePrehide: true,
-                    prehideTimeout: 2000,
-                    enableCosmeticRules: true,
-                    enableGeneratedRules: true,
-                    enableHeuristicDetection: true,
                     heuristicMode,
                     enableHeuristicHitTest: !!settings.featureFlags?.heuristicHitTest,
                     enablePopupMutationObserver: !!settings.featureFlags?.popupMutationObserver,
-                    heuristicPopupSearchTimeout: getHeuristicPopupSearchTimeout(autoconsentSettings),
                     visualTest,
                     logs: logsConfig,
                 };
-                const compactRuleList = autoconsentSettings.compactRuleList;
                 const rules = {
                     autoconsent: [],
                 };
@@ -627,6 +608,8 @@ export default class CookiePromptManagement extends EventTarget {
                     type: 'initResp',
                     rules,
                     config: autoconsentConfig,
+                    // used for the keys that are not set in config, so new settings need no changes here
+                    defaults,
                 };
             }
             case 'cmpDetected': {
