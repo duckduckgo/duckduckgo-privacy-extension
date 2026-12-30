@@ -29,6 +29,22 @@ test.describe('navigatorInterface', () => {
         expect(await page.locator('#platform').innerText()).toBe(`platform: ${expectedPlatform}`);
     });
 
+    // duckduckgo.com gets the interface before the background has answered.
+    test('names the platform on duckduckgo.com', async ({ backgroundPage, page, context, manifestVersion }) => {
+        await backgroundWait.forExtensionLoaded(context);
+        await backgroundWait.forAllConfiguration(backgroundPage);
+        if (manifestVersion === 3) {
+            await backgroundPage.evaluate(() => globalThis.components.scriptInjection.ready);
+        }
+        const url = 'https://duckduckgo.com/navigator-interface-test';
+        await page.route(url, (route) =>
+            route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>navigator interface</title>' }),
+        );
+        await page.goto(url);
+        await page.waitForFunction(() => 'duckduckgo' in navigator);
+        expect(await page.evaluate(() => navigator.duckduckgo.platform)).toBe(expectedPlatform);
+    });
+
     test('does not inject into localhost', async ({ page, context }) => {
         await backgroundWait.forExtensionLoaded(context);
         await page.goto(`${TEST_SERVER_ORIGIN}/features/navigator-interface.html`);

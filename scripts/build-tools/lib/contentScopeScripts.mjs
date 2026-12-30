@@ -97,6 +97,22 @@ export function bundleContentScopeScripts(targetPath, sourcePath, trackerLookupP
 }
 
 /**
+ * Changes the platform that inject.js starts with. duckduckgo.com gets
+ * navigator.duckduckgo at that point, before the background has sent the
+ * platform, and it isn't changed after that.
+ * @param {string} injectPath
+ * @param {string} platformName
+ */
+function setPlatformName(injectPath, platformName) {
+    const utf8 = { encoding: 'utf-8' };
+    const parts = fs.readFileSync(injectPath, utf8).split(/(?<=\bplatform: \{\s*name: )"extension"/);
+    if (parts.length !== 2) {
+        throw new Error(`Expected one platform name in ${injectPath}, found ${parts.length - 1}`);
+    }
+    fs.writeFileSync(injectPath, parts.join(JSON.stringify(platformName)), utf8);
+}
+
+/**
  * Writes the messageBridge part of the bundled config into the bridge bundle.
  * @param {string} targetPath
  * @param {string} sourcePath
@@ -124,6 +140,9 @@ export function buildInjectScript(config) {
         rebuildLinkedCheckout(config);
     }
     bundleContentScopeScripts(`${config.out.js}/inject.js`, prebuiltInject(config.cssPlatform));
+    if (config.platformName) {
+        setPlatformName(`${config.out.js}/inject.js`, config.platformName);
+    }
     if (config.messageBridge) {
         bundleMessageBridge(`${config.out.js}/isolated.js`, prebuiltIsolated(config.cssPlatform), `${BUNDLED_DIR}/${config.bundledConfig}`);
     }
