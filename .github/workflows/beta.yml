@@ -29,7 +29,7 @@ jobs:
                   git checkout -b "release/beta/${{ env.VERSION }}"
 
             - name: Commit config and version updates
-              uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c
+              uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6
               with:
                   commit_message: 'Prepare release ${{ env.VERSION }}'
                   branch: 'release/beta/${{ env.VERSION }}'
